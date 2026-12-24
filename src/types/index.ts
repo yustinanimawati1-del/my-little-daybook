@@ -36,6 +36,10 @@ export type NavSection =
   | 'budget'
   | 'notes'
   | 'reminders'
+  | 'photos'
+  | 'stickers'
+  | 'collection'
+  | 'trash'
   | 'settings';
 
 export type DashboardWidgetId =

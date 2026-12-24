@@ -12,6 +12,10 @@ export type TranslationKey =
   | 'nav.budget'
   | 'nav.notes'
   | 'nav.reminders'
+  | 'nav.photos'
+  | 'nav.stickers'
+  | 'nav.collection'
+  | 'nav.trash'
   | 'nav.settings'
   | 'nav.more'
   | 'nav.signOut'
@@ -67,6 +71,10 @@ const EN: Record<TranslationKey, string> = {
   'nav.budget': 'Budget Tracker',
   'nav.notes': 'Notes',
   'nav.reminders': 'Reminders',
+  'nav.photos': 'Photo Journal',
+  'nav.stickers': 'Sticker Studio',
+  'nav.collection': 'My Collection',
+  'nav.trash': 'Trash',
   'nav.settings': 'Settings',
   'nav.more': 'More',
   'nav.signOut': 'Sign out',
@@ -123,6 +131,10 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.budget': 'Catatan Keuangan',
   'nav.notes': 'Catatan',
   'nav.reminders': 'Pengingat',
+  'nav.photos': 'Jurnal Foto',
+  'nav.stickers': 'Studio Stiker',
+  'nav.collection': 'Koleksi Saya',
+  'nav.trash': 'Sampah',
   'nav.settings': 'Pengaturan',
   'nav.more': 'Lainnya',
   'nav.signOut': 'Keluar',

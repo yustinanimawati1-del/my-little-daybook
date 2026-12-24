@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Bell,
   CalendarDays,
+  Camera,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
@@ -9,23 +10,30 @@ import {
   Coins,
   Download,
   FileText,
+  FolderHeart,
   Home,
+  Layers,
   LogOut,
   Menu,
   Palette,
   Printer,
   RefreshCw,
+  Save,
   Settings,
   ShoppingBasket,
   Sparkles,
+  Sticker,
   Target,
+  Trash2,
   Utensils,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useCreative } from '../../context/CreativeContext';
 import { THEMES } from '../../data/themes';
 import { exportElementAsJpg } from '../../services/exportService';
 import type { NavSection } from '../../types';
+import { UniversalCreativeCanvas } from '../creative/UniversalCreativeCanvas';
 import { AvatarDoodle, FlowerDoodle, HeartDoodle, StarDoodle } from '../doodles/DoodleIcons';
 
 interface NavItem {
@@ -46,6 +54,10 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'budget', label: 'Budget Tracker', shortLabel: 'Budget', icon: Coins },
   { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: FileText },
   { id: 'reminders', label: 'Reminders', shortLabel: 'Reminders', icon: Bell },
+  { id: 'photos', label: 'Photo Journal', shortLabel: 'Photos', icon: Camera },
+  { id: 'stickers', label: 'Sticker Studio', shortLabel: 'Stickers', icon: Sticker },
+  { id: 'collection', label: 'My Collection', shortLabel: 'Collection', icon: FolderHeart },
+  { id: 'trash', label: 'Trash', shortLabel: 'Trash', icon: Trash2 },
   { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 
@@ -63,6 +75,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setTheme,
     logout,
   } = useApp();
+  const {
+    creativeCanvasOpen,
+    setCreativeCanvasOpen,
+    setStickerPickerOpen,
+    autosaveStatus,
+    saveCreativeNow,
+  } = useCreative();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
@@ -200,7 +219,50 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Universal Sticker Picker Trigger */}
+            <button
+              type="button"
+              onClick={() => setStickerPickerOpen(true)}
+              aria-label="Open sticker picker"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+            >
+              <Sticker className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span className="hidden lg:inline">Stickers</span>
+            </button>
+
+            {/* Creative Canvas Toggle */}
+            <button
+              type="button"
+              onClick={() => setCreativeCanvasOpen(!creativeCanvasOpen)}
+              aria-label="Toggle creative canvas"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-bold shadow-2xs transition ${
+                creativeCanvasOpen
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span className="hidden lg:inline">Canvas</span>
+            </button>
+
+            {/* Autosave Indicator & Manual Save */}
+            <button
+              type="button"
+              onClick={() => void saveCreativeNow()}
+              title="Autosave status (click to save now)"
+              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
+            >
+              <Save className="h-3 w-3 text-[var(--accent-primary)]" />
+              <span>
+                {autosaveStatus === 'saving'
+                  ? 'Saving...'
+                  : autosaveStatus === 'error'
+                    ? 'Save Error'
+                    : 'Saved'}
+              </span>
+            </button>
+
             {/* Sync Status Badge */}
             <button
               type="button"
@@ -334,6 +396,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Page Body */}
         <main id="daybook-export-root" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
+          <UniversalCreativeCanvas />
           {children}
         </main>
       </div>

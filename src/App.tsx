@@ -1,11 +1,13 @@
 import React from 'react';
 import { AuthScreen } from './components/auth/AuthScreen';
+import { UniversalStickerPickerModal } from './components/creative/UniversalStickerPickerModal';
 import { DashboardPage } from './components/dashboard/DashboardPage';
 import { BearDoodle } from './components/doodles/DoodleIcons';
 import { AppShell } from './components/layout/AppShell';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { ReminderSchedulerBanner } from './components/reminders/ReminderSchedulerBanner';
 import { AppProvider, useApp } from './context/AppContext';
+import { CreativeProvider } from './context/CreativeContext';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { DailyPlannerPage } from './pages/DailyPlannerPage';
@@ -13,9 +15,13 @@ import { GoalsPage } from './pages/GoalsPage';
 import { GroceryListPage } from './pages/GroceryListPage';
 import { HabitTrackerPage } from './pages/HabitTrackerPage';
 import { MealPlannerPage } from './pages/MealPlannerPage';
+import { MyCollectionPage } from './pages/MyCollectionPage';
 import { NotesPage } from './pages/NotesPage';
+import { PhotoJournalPage } from './pages/PhotoJournalPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { StickerStudioPage } from './pages/StickerStudioPage';
+import { TrashPage } from './pages/TrashPage';
 
 const AppContent: React.FC = () => {
   const { user, isLoading, activeSection } = useApp();
@@ -51,8 +57,13 @@ const AppContent: React.FC = () => {
       {activeSection === 'budget' && <BudgetTrackerPage />}
       {activeSection === 'notes' && <NotesPage />}
       {activeSection === 'reminders' && <RemindersPage />}
+      {activeSection === 'photos' && <PhotoJournalPage />}
+      {activeSection === 'stickers' && <StickerStudioPage />}
+      {activeSection === 'collection' && <MyCollectionPage />}
+      {activeSection === 'trash' && <TrashPage />}
       {activeSection === 'settings' && <SettingsPage />}
       <ReminderSchedulerBanner />
+      <UniversalStickerPickerModal />
     </AppShell>
   );
 };
@@ -60,7 +71,9 @@ const AppContent: React.FC = () => {
 export function App() {
   return (
     <AppProvider>
-      <AppContent />
+      <CreativeProvider>
+        <AppContent />
+      </CreativeProvider>
     </AppProvider>
   );
 }

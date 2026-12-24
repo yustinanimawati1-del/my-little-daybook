@@ -2,6 +2,7 @@ import { toJpeg } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { formatCurrency } from '../data/countries';
 import type { PlannerSnapshot, UserProfile } from '../types';
+import type { CreativeWorkspaceData } from '../types/creative';
 
 export type PdfExportSection =
   | 'daily'
@@ -19,6 +20,7 @@ export interface DaybookBackupPayload {
   exportedAt: string;
   profile: UserProfile;
   planner: PlannerSnapshot;
+  creative?: CreativeWorkspaceData;
 }
 
 function triggerDownload(href: string, filename: string, revokeAfterMs = 0): void {
@@ -214,13 +216,18 @@ export function exportSelectedContentAsPdf(
   triggerDownload(url, `my-little-daybook-${new Date().toISOString().slice(0, 10)}.pdf`, 5000);
 }
 
-export function exportBackupAsJson(user: UserProfile, planner: PlannerSnapshot): void {
+export function exportBackupAsJson(
+  user: UserProfile,
+  planner: PlannerSnapshot,
+  creative?: CreativeWorkspaceData,
+): void {
   const payload: DaybookBackupPayload = {
     app: 'my-little-daybook',
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     profile: user,
     planner,
+    creative,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Check, Download, FileDown, FileJson, Printer, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useCreative } from '../../context/CreativeContext';
+import { formatBytes } from '../../services/creativeStorage';
 import {
   exportBackupAsJson,
   exportElementAsJpg,
@@ -24,6 +26,7 @@ const PDF_SECTIONS: { id: PdfExportSection; label: string }[] = [
 
 export const ExportBackupCard: React.FC = () => {
   const { user, planner, restoreBackup } = useApp();
+  const { creative, replaceCreativeData, storageUsage, autosaveError } = useCreative();
   const [selectedSections, setSelectedSections] = useState<PdfExportSection[]>([
     'daily',
     'goals',
@@ -67,8 +70,8 @@ export const ExportBackupCard: React.FC = () => {
   };
 
   const handleJsonExport = () => {
-    exportBackupAsJson(user, planner);
-    notify('JSON backup downloaded!');
+    exportBackupAsJson(user, planner, creative);
+    notify('Full JSON backup downloaded!');
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -95,6 +98,9 @@ export const ExportBackupCard: React.FC = () => {
   const confirmRestore = async () => {
     if (!pendingBackup) return;
     await restoreBackup(pendingBackup);
+    if (pendingBackup.creative) {
+      await replaceCreativeData(pendingBackup.creative);
+    }
     setPendingBackup(null);
     notify('Backup restored successfully!');
   };
@@ -107,8 +113,19 @@ export const ExportBackupCard: React.FC = () => {
             Export & Backup
           </h2>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Save planner pages as JPG, PDF, or print, and back up or restore your journal as JSON.
+            Save planner pages as JPG, PDF, or print, and back up journals, photos & stickers as JSON.
           </p>
+          {storageUsage.usedBytes > 0 && (
+            <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+              Local Storage Used: {formatBytes(storageUsage.usedBytes)}
+              {storageUsage.quotaBytes > 0
+                ? ` of ${formatBytes(storageUsage.quotaBytes)}`
+                : ''}
+            </p>
+          )}
+          {autosaveError && (
+            <p className="mt-1 text-xs font-bold text-rose-600">{autosaveError}</p>
+          )}
         </div>
         {exportStatus && (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
