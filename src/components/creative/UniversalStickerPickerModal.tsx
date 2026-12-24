@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, Plus, Search, Send, Sparkles, X } from 'lucide-react';
+import { Heart, Search, Send, Sparkles, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { BUILTIN_STICKERS, STICKER_CATEGORIES } from '../../data/builtinStickers';
@@ -18,11 +18,10 @@ const DESTINATION_PAGES: { id: NavSection; label: string }[] = [
   { id: 'budget', label: 'Budget & Savings Tracker' },
   { id: 'notes', label: 'Notes & Journal' },
   { id: 'reminders', label: 'Reminders' },
-  { id: 'photos', label: 'Photo Journal' },
 ];
 
 export const UniversalStickerPickerModal: React.FC = () => {
-  const { activeSection, setActiveSection } = useApp();
+  const { activeSection } = useApp();
   const {
     creative,
     stickerPickerOpen,
@@ -124,16 +123,6 @@ export const UniversalStickerPickerModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setStickerPickerOpen(false);
-                setActiveSection('stickers');
-              }}
-              className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
-            >
-              <Plus className="h-3.5 w-3.5" /> Create New Sticker
-            </button>
             <button
               type="button"
               onClick={() => setStickerPickerOpen(false)}

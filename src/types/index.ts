@@ -36,9 +36,7 @@ export type NavSection =
   | 'budget'
   | 'notes'
   | 'reminders'
-  | 'photos'
-  | 'stickers'
-  | 'collection'
+  | 'growth'
   | 'trash'
   | 'settings';
 
