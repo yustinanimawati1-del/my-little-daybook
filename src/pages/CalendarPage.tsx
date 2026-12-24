@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bell,
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Globe,
   Plus,
   Repeat,
   Trash2,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fetchCountryHolidays } from '../services/holidayService';
 import type { CalendarEvent, CalendarEventCategory, RecurrenceRule } from '../types';
 import {
   addDays,
@@ -31,9 +33,12 @@ const EVENT_CATEGORIES: { id: CalendarEventCategory; label: string; color: strin
 ];
 
 export const CalendarPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, locale, planner, updatePlanner } = useApp();
   const [view, setView] = useState<CalendarView>('month');
   const [cursorDate, setCursorDate] = useState<string>(() => toLocalDateKey(new Date()));
+  const [showCountryHolidays, setShowCountryHolidays] = useState(true);
+  const [countryHolidays, setCountryHolidays] = useState<CalendarEvent[]>([]);
+  const [holidaysSupported, setHolidaysSupported] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -49,10 +54,26 @@ export const CalendarPage: React.FC = () => {
   const [reminderMinutes, setReminderMinutes] = useState<string>('30');
   const [notes, setNotes] = useState('');
 
+  const cursorObj = parseLocalDateKey(cursorDate);
+  const activeYear = cursorObj.getFullYear();
+
+  useEffect(() => {
+    if (!user?.country) return;
+    let cancelled = false;
+    void fetchCountryHolidays(user.country, activeYear, true).then((res) => {
+      if (cancelled) return;
+      setHolidaysSupported(res.supported);
+      setCountryHolidays(res.events);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.country, activeYear]);
+
   if (!user) return null;
 
-  const events = planner.calendarEvents ?? [];
-  const cursorObj = parseLocalDateKey(cursorDate);
+  const userEvents = planner.calendarEvents ?? [];
+  const events = showCountryHolidays ? [...userEvents, ...countryHolidays] : userEvents;
   const todayKey = toLocalDateKey(new Date());
   const showDoodles = user.showDoodles;
 
@@ -181,12 +202,33 @@ export const CalendarPage: React.FC = () => {
                 ? year
                 : view === 'day'
                   ? formatDateByPreference(cursorDate, user.dateFormat)
-                  : cursorObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  : cursorObj.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {holidaysSupported ? (
+            <button
+              type="button"
+              onClick={() => setShowCountryHolidays((s) => !s)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                showCountryHolidays
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+              }`}
+              title={`Toggle ${user.country} public holidays`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span>
+                {user.country} Holidays ({countryHolidays.length})
+              </span>
+            </button>
+          ) : (
+            <span className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+              Add custom holidays via + New Event
+            </span>
+          )}
           {/* View Tabs */}
           <div className="inline-flex rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-1">
             {(['month', 'week', 'day', 'year'] as CalendarView[]).map((v) => (
@@ -349,24 +391,30 @@ export const CalendarPage: React.FC = () => {
                           {ev.title}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => openEditEvent(ev)}
-                          aria-label="Edit event"
-                          className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteEvent(ev.id)}
-                          aria-label="Delete event"
-                          className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                      {ev.id.startsWith('hol-') ? (
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Public
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openEditEvent(ev)}
+                            aria-label="Edit event"
+                            className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteEvent(ev.id)}
+                            aria-label="Delete event"
+                            className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
                       <span className="capitalize">{ev.category}</span>
