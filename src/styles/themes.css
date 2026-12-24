@@ -1,0 +1,141 @@
+/* =========================================================
+   My Little Daybook — Stationery Design System & 4 Themes
+   ========================================================= */
+
+:root,
+[data-theme='pastel-kawaii'] {
+  --bg-page: #fdf8f2;
+  --bg-paper: #fffdf9;
+  --bg-card: #ffffff;
+  --bg-soft: #fdf2f5;
+  --bg-soft-alt: #eef8f4;
+  --bg-sidebar: #fcf4ee;
+
+  --ink-primary: #3f3538;
+  --ink-secondary: #6f6266;
+  --ink-muted: #988b8f;
+
+  --accent-primary: #e889a2;
+  --accent-primary-soft: #fce3ea;
+  --accent-secondary: #86c7b4;
+  --accent-secondary-soft: #e4f5ef;
+  --accent-butter: #fbe6a2;
+  --accent-lavender: #dcd4f5;
+  --accent-sky: #cfe7f8;
+
+  --border-paper: #ecdcd4;
+  --border-dashed: #e3c8c0;
+  --shadow-paper: 0 3px 0 0 rgba(214, 188, 179, 0.38), 0 8px 20px -8px rgba(120, 90, 90, 0.08);
+  --dot-grid: rgba(196, 168, 160, 0.25);
+}
+
+[data-theme='sakura-garden'] {
+  --bg-page: #fff8f7;
+  --bg-paper: #fffcfb;
+  --bg-card: #ffffff;
+  --bg-soft: #fdecef;
+  --bg-soft-alt: #eef6ef;
+  --bg-sidebar: #fdf0f2;
+
+  --ink-primary: #453337;
+  --ink-secondary: #755b61;
+  --ink-muted: #9f848a;
+
+  --accent-primary: #de7a92;
+  --accent-primary-soft: #fbdde4;
+  --accent-secondary: #8db997;
+  --accent-secondary-soft: #e5f1e7;
+  --accent-butter: #fcd9c4;
+  --accent-lavender: #f0d7e4;
+  --accent-sky: #dcecf0;
+
+  --border-paper: #f0d5da;
+  --border-dashed: #e5bcc5;
+  --shadow-paper: 0 3px 0 0 rgba(220, 175, 185, 0.35), 0 8px 20px -8px rgba(130, 75, 90, 0.08);
+  --dot-grid: rgba(214, 162, 174, 0.24);
+}
+
+[data-theme='matcha-days'] {
+  --bg-page: #f9f7ee;
+  --bg-paper: #fefdf8;
+  --bg-card: #ffffff;
+  --bg-soft: #eef3e6;
+  --bg-soft-alt: #f5efe1;
+  --bg-sidebar: #f2f4e8;
+
+  --ink-primary: #333b2e;
+  --ink-secondary: #5f6957;
+  --ink-muted: #8a9382;
+
+  --accent-primary: #729765;
+  --accent-primary-soft: #e2eedc;
+  --accent-secondary: #b79f77;
+  --accent-secondary-soft: #f3ecdd;
+  --accent-butter: #e9e4b8;
+  --accent-lavender: #d9e2cf;
+  --accent-sky: #d7e7e0;
+
+  --border-paper: #dce2ce;
+  --border-dashed: #c5cfb4;
+  --shadow-paper: 0 3px 0 0 rgba(176, 188, 158, 0.38), 0 8px 20px -8px rgba(70, 85, 60, 0.08);
+  --dot-grid: rgba(148, 166, 132, 0.25);
+}
+
+[data-theme='creamy-cafe'] {
+  --bg-page: #faf4ec;
+  --bg-paper: #fffcf7;
+  --bg-card: #ffffff;
+  --bg-soft: #f6ebe0;
+  --bg-soft-alt: #fae9e2;
+  --bg-sidebar: #f5ece2;
+
+  --ink-primary: #433228;
+  --ink-secondary: #735c4e;
+  --ink-muted: #9e8677;
+
+  --accent-primary: #c48759;
+  --accent-primary-soft: #f5e2d2;
+  --accent-secondary: #d99b87;
+  --accent-secondary-soft: #fae7e0;
+  --accent-butter: #f2ddb8;
+  --accent-lavender: #e8d8cd;
+  --accent-sky: #e4e2dc;
+
+  --border-paper: #e6d5c5;
+  --border-dashed: #d6bca6;
+  --shadow-paper: 0 3px 0 0 rgba(202, 173, 148, 0.38), 0 8px 20px -8px rgba(100, 68, 45, 0.08);
+  --dot-grid: rgba(186, 152, 126, 0.24);
+}
+
+/* Font pairings */
+:root,
+[data-font-pairing='caveat-nunito'] {
+  --font-hand: 'Caveat', cursive;
+  --font-round: 'Nunito', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+[data-font-pairing='patrick-quicksand'] {
+  --font-hand: 'Patrick Hand', cursive;
+  --font-round: 'Quicksand', sans-serif;
+  --font-body: 'Quicksand', sans-serif;
+}
+
+[data-font-pairing='kalam-dmsans'] {
+  --font-hand: 'Kalam', cursive;
+  --font-round: 'DM Sans', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+/* Font size scale */
+[data-font-size='small'] {
+  font-size: 14px;
+}
+
+[data-font-size='medium'] {
+  font-size: 16px;
+}
+
+[data-font-size='large'] {
+  font-size: 17.5px;
+}

@@ -1,0 +1,18 @@
+{
+  "name": "My Little Daybook",
+  "short_name": "Daybook",
+  "description": "A Little Journal for Your Everyday Life — personal planner, habits, goals, meals, budget, and notes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDF8F2",
+  "theme_color": "#E889A2",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

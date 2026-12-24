@@ -1,0 +1,421 @@
+import React, { useState } from 'react';
+import { Check } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { COUNTRIES, getCountryByName } from '../data/countries';
+import { FONT_PAIRINGS } from '../data/themes';
+import type { AvatarId, DateFormat, FirstDayOfWeek, FontSize } from '../types';
+import { AvatarDoodle, FlowerDoodle } from '../components/doodles/DoodleIcons';
+import { StationeryCard } from '../components/ui/StationeryCard';
+import { ThemePicker } from '../components/ui/ThemePicker';
+import { ExportBackupCard } from '../components/settings/ExportBackupCard';
+
+const AVATARS: AvatarId[] = ['bear', 'rabbit', 'cat', 'chick', 'strawberry', 'teacup'];
+
+export const SettingsPage: React.FC = () => {
+  const {
+    user,
+    syncState,
+    syncNow,
+    resolveConflict,
+    updateProfile,
+    setTheme,
+    setFontPairing,
+    setFontSize,
+    setCardDensity,
+    setShowDoodles,
+    logout,
+  } = useApp();
+
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  if (!user) return null;
+
+  const countryMeta = getCountryByName(user.country) ?? COUNTRIES[0];
+
+  const handleSaveToast = () => {
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 1800);
+  };
+
+  const handleCountryChange = async (countryName: string) => {
+    const meta = getCountryByName(countryName);
+    if (!meta) return;
+    await updateProfile({
+      country: countryName,
+      region: meta.regions[0] ?? '',
+      timezone: meta.defaultTimezone,
+      currency: meta.currency,
+      dateFormat: meta.defaultDateFormat,
+      firstDayOfWeek: meta.defaultFirstDayOfWeek,
+    });
+    handleSaveToast();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          {user.showDoodles && <FlowerDoodle size={24} />}
+          <div>
+            <h1 className="font-hand text-3xl font-bold text-[var(--ink-primary)]">Settings</h1>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Customize your stationery theme, fonts, profile, and calendar preferences.
+            </p>
+          </div>
+        </div>
+        {savedNotice && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+            <Check className="h-3.5 w-3.5" /> Saved
+          </span>
+        )}
+      </div>
+
+      {/* Appearance */}
+      <StationeryCard>
+        <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
+          Appearance & Themes
+        </h2>
+        <ThemePicker
+          value={user.theme}
+          onChange={(t) => {
+            void setTheme(t);
+            handleSaveToast();
+          }}
+        />
+
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              Font Pairing
+            </label>
+            <select
+              value={user.fontPairing}
+              onChange={(e) => {
+                void setFontPairing(e.target.value as typeof user.fontPairing);
+                handleSaveToast();
+              }}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            >
+              {FONT_PAIRINGS.map((fp) => (
+                <option key={fp.id} value={fp.id}>
+                  {fp.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              Font Size
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['small', 'medium', 'large'] as FontSize[]).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => {
+                    void setFontSize(sz);
+                    handleSaveToast();
+                  }}
+                  className={`rounded-xl border py-2 text-xs font-bold capitalize ${
+                    user.fontSize === sz
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                      : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              Card Density
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(['cozy', 'compact'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => {
+                    void setCardDensity(d);
+                    handleSaveToast();
+                  }}
+                  className={`rounded-xl border py-2 text-xs font-bold capitalize ${
+                    user.cardDensity === d
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                      : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              Doodle Decorations
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                void setShowDoodles(!user.showDoodles);
+                handleSaveToast();
+              }}
+              className={`w-full rounded-xl border py-2 text-xs font-bold ${
+                user.showDoodles
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              {user.showDoodles ? 'Visible' : 'Hidden'}
+            </button>
+          </div>
+        </div>
+      </StationeryCard>
+
+      {/* Profile & Region */}
+      <StationeryCard>
+        <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
+          Profile & Region
+        </h2>
+
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {AVATARS.map((av) => (
+            <button
+              key={av}
+              type="button"
+              onClick={() => {
+                void updateProfile({ avatar: av });
+                handleSaveToast();
+              }}
+              className={`rounded-2xl border-2 p-2 transition ${
+                user.avatar === av
+                  ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)]'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-paper)]'
+              }`}
+            >
+              <AvatarDoodle avatar={av} size={34} />
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+              Display Name
+            </label>
+            <input
+              type="text"
+              value={user.displayName}
+              onChange={(e) => void updateProfile({ displayName: e.target.value })}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+              Country
+            </label>
+            <select
+              value={user.country}
+              onChange={(e) => void handleCountryChange(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            >
+              {COUNTRIES.map((c) => (
+                <option key={c.code} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+              Region / State
+            </label>
+            <select
+              value={user.region}
+              onChange={(e) => {
+                void updateProfile({ region: e.target.value });
+                handleSaveToast();
+              }}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            >
+              {countryMeta.regions.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+              First Day of Week & Date Format
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={user.firstDayOfWeek}
+                onChange={(e) => {
+                  void updateProfile({ firstDayOfWeek: e.target.value as FirstDayOfWeek });
+                  handleSaveToast();
+                }}
+                className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)]"
+              >
+                <option value="sunday">Sunday</option>
+                <option value="monday">Monday</option>
+              </select>
+              <select
+                value={user.dateFormat}
+                onChange={(e) => {
+                  void updateProfile({ dateFormat: e.target.value as DateFormat });
+                  handleSaveToast();
+                }}
+                className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)]"
+              >
+                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </StationeryCard>
+
+      {/* Notifications */}
+      <StationeryCard>
+        <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
+          Notifications & Reminders
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              In-App & Browser Reminders
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                void updateProfile({
+                  notificationsEnabled: user.notificationsEnabled === false ? true : false,
+                });
+                handleSaveToast();
+              }}
+              className={`w-full rounded-xl border py-2 text-xs font-bold ${
+                user.notificationsEnabled !== false
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              {user.notificationsEnabled !== false ? 'Enabled' : 'Paused'}
+            </button>
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              Default Snooze Duration
+            </label>
+            <select
+              value={user.defaultSnoozeMinutes ?? 10}
+              onChange={(e) => {
+                void updateProfile({ defaultSnoozeMinutes: Number(e.target.value) });
+                handleSaveToast();
+              }}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            >
+              <option value={5}>5 minutes</option>
+              <option value={10}>10 minutes</option>
+              <option value={30}>30 minutes</option>
+              <option value={60}>1 hour</option>
+            </select>
+          </div>
+        </div>
+      </StationeryCard>
+
+      {/* Data & Cloud Sync */}
+      <StationeryCard>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+              Data & Cloud Sync
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Storage: IndexedDB (Offline-first) ·{' '}
+              {syncState.cloudEnabled ? 'Supabase Cloud Connected' : 'Local Mode (configure .env for cloud)'}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--ink-secondary)]">
+              <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-0.5 capitalize text-[var(--ink-primary)]">
+                Status: {syncState.status.replace('_', ' ')}
+              </span>
+              <span>Pending offline changes: {syncState.pendingCount}</span>
+              {syncState.lastSyncedAt && (
+                <span>
+                  · Last synced: {new Date(syncState.lastSyncedAt).toLocaleTimeString()}
+                </span>
+              )}
+            </div>
+            {syncState.lastError && (
+              <p className="mt-1.5 text-xs font-semibold text-rose-600">
+                Sync error: {syncState.lastError}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void syncNow()}
+            className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+          >
+            Sync Now
+          </button>
+        </div>
+
+        {syncState.conflict && (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+            <div className="font-bold">Sync Conflict Detected</div>
+            <p className="mt-1">
+              Both your local device and the cloud have newer changes. Choose which version to keep:
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void resolveConflict('keep_local')}
+                className="rounded-xl bg-amber-700 px-3 py-1.5 font-bold text-white"
+              >
+                Keep Local Changes
+              </button>
+              <button
+                type="button"
+                onClick={() => void resolveConflict('use_cloud')}
+                className="rounded-xl border border-amber-400 bg-white px-3 py-1.5 font-bold text-amber-900"
+              >
+                Use Cloud Version
+              </button>
+            </div>
+          </div>
+        )}
+      </StationeryCard>
+
+      {/* Export & Backup */}
+      <ExportBackupCard />
+
+      {/* Account */}
+      <StationeryCard>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">Account</h2>
+            <p className="text-xs text-[var(--ink-secondary)]">Signed in as {user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+          >
+            Sign Out
+          </button>
+        </div>
+      </StationeryCard>
+    </div>
+  );
+};

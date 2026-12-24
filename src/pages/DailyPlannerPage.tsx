@@ -1,0 +1,785 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Bell,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Copy,
+  Edit3,
+  Plus,
+  Repeat,
+  Trash2,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import type { DailyJournalEntry, DailyTask, DailyTimeBlock, PriorityLevel } from '../types';
+import {
+  addDays,
+  formatDateByPreference,
+  occursOnDate,
+  parseLocalDateKey,
+  toLocalDateKey,
+} from '../utils/dateUtils';
+import {
+  FlowerDoodle,
+  HeartDoodle,
+  NotebookDoodle,
+  StarDoodle,
+  TeacupDoodle,
+} from '../components/doodles/DoodleIcons';
+import { StationeryCard } from '../components/ui/StationeryCard';
+
+const BLOCK_COLORS = ['#FBE6A2', '#F7B7C8', '#BFE3D8', '#D7CEF2', '#CFE7F8'];
+
+export const DailyPlannerPage: React.FC = () => {
+  const { user, planner, updatePlanner } = useApp();
+  const [selectedDate, setSelectedDate] = useState<string>(() => toLocalDateKey(new Date()));
+
+  // Time block form state
+  const [blockFormOpen, setBlockFormOpen] = useState(false);
+  const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [blockStart, setBlockStart] = useState('09:00');
+  const [blockEnd, setBlockEnd] = useState('10:00');
+  const [blockTitle, setBlockTitle] = useState('');
+  const [blockCategory, setBlockCategory] = useState('Focus');
+  const [blockColor, setBlockColor] = useState(BLOCK_COLORS[0]);
+
+  // Task form state
+  const [taskFormOpen, setTaskFormOpen] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskPriority, setTaskPriority] = useState<PriorityLevel>('medium');
+  const [taskCategory, setTaskCategory] = useState('Personal');
+  const [taskRecurrence, setTaskRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>('none');
+  const [taskReminder, setTaskReminder] = useState('');
+  const [taskNotes, setTaskNotes] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | PriorityLevel>('all');
+
+  if (!user) return null;
+
+  const showDoodles = user.showDoodles;
+  const timeBlocks = useMemo(
+    () =>
+      (planner.dailyTimeBlocks ?? [])
+        .filter((b) => b.date === selectedDate)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [planner.dailyTimeBlocks, selectedDate],
+  );
+
+  const tasks = useMemo(() => {
+    const list = (planner.dailyTasks ?? []).filter((t) =>
+      occursOnDate(t.date, selectedDate, t.recurrence),
+    );
+    const filtered =
+      priorityFilter === 'all' ? list : list.filter((t) => t.priority === priorityFilter);
+    const rank: Record<PriorityLevel, number> = { high: 0, medium: 1, low: 2 };
+    return [...filtered].sort((a, b) => rank[a.priority] - rank[b.priority]);
+  }, [planner.dailyTasks, selectedDate, priorityFilter]);
+
+  const journal: DailyJournalEntry = planner.dailyJournals?.[selectedDate] ?? {
+    date: selectedDate,
+    notes: '',
+    highlights: '',
+    gratitude: '',
+    reflection: '',
+  };
+
+  const selectedDateObj = parseLocalDateKey(selectedDate);
+  const weekdayLabel = selectedDateObj.toLocaleDateString('en-US', { weekday: 'long' });
+
+  // Time Block CRUD
+  const openNewBlock = () => {
+    setEditingBlockId(null);
+    setBlockStart('09:00');
+    setBlockEnd('10:00');
+    setBlockTitle('');
+    setBlockCategory('Focus');
+    setBlockColor(BLOCK_COLORS[1]);
+    setBlockFormOpen(true);
+  };
+
+  const openEditBlock = (block: DailyTimeBlock) => {
+    setEditingBlockId(block.id);
+    setBlockStart(block.startTime);
+    setBlockEnd(block.endTime);
+    setBlockTitle(block.title);
+    setBlockCategory(block.category);
+    setBlockColor(block.color);
+    setBlockFormOpen(true);
+  };
+
+  const saveBlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!blockTitle.trim()) return;
+    updatePlanner((prev) => {
+      const current = prev.dailyTimeBlocks ?? [];
+      if (editingBlockId) {
+        return {
+          ...prev,
+          dailyTimeBlocks: current.map((b) =>
+            b.id === editingBlockId
+              ? {
+                  ...b,
+                  startTime: blockStart,
+                  endTime: blockEnd,
+                  title: blockTitle.trim(),
+                  category: blockCategory.trim() || 'General',
+                  color: blockColor,
+                }
+              : b,
+          ),
+        };
+      }
+      const nextBlock: DailyTimeBlock = {
+        id: `dtb-${Date.now()}`,
+        date: selectedDate,
+        startTime: blockStart,
+        endTime: blockEnd,
+        title: blockTitle.trim(),
+        category: blockCategory.trim() || 'General',
+        color: blockColor,
+        completed: false,
+      };
+      return { ...prev, dailyTimeBlocks: [...current, nextBlock] };
+    });
+    setBlockFormOpen(false);
+  };
+
+  const toggleBlock = (id: string) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTimeBlocks: (prev.dailyTimeBlocks ?? []).map((b) =>
+        b.id === id ? { ...b, completed: !b.completed } : b,
+      ),
+    }));
+  };
+
+  const deleteBlock = (id: string) => {
+    if (!window.confirm('Remove this time block?')) return;
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTimeBlocks: (prev.dailyTimeBlocks ?? []).filter((b) => b.id !== id),
+    }));
+  };
+
+  // Task CRUD
+  const openNewTask = () => {
+    setEditingTaskId(null);
+    setTaskTitle('');
+    setTaskPriority('medium');
+    setTaskCategory('Personal');
+    setTaskRecurrence('none');
+    setTaskReminder('');
+    setTaskNotes('');
+    setTaskFormOpen(true);
+  };
+
+  const openEditTask = (task: DailyTask) => {
+    setEditingTaskId(task.id);
+    setTaskTitle(task.title);
+    setTaskPriority(task.priority);
+    setTaskCategory(task.category);
+    setTaskRecurrence(task.recurrence);
+    setTaskReminder(task.reminderTime ?? '');
+    setTaskNotes(task.notes ?? '');
+    setTaskFormOpen(true);
+  };
+
+  const saveTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!taskTitle.trim()) return;
+    updatePlanner((prev) => {
+      const current = prev.dailyTasks ?? [];
+      if (editingTaskId) {
+        return {
+          ...prev,
+          dailyTasks: current.map((t) =>
+            t.id === editingTaskId
+              ? {
+                  ...t,
+                  title: taskTitle.trim(),
+                  priority: taskPriority,
+                  category: taskCategory.trim() || 'Personal',
+                  recurrence: taskRecurrence,
+                  reminderTime: taskReminder || undefined,
+                  notes: taskNotes.trim() || undefined,
+                }
+              : t,
+          ),
+        };
+      }
+      const nextTask: DailyTask = {
+        id: `dt-${Date.now()}`,
+        date: selectedDate,
+        title: taskTitle.trim(),
+        priority: taskPriority,
+        completed: false,
+        category: taskCategory.trim() || 'Personal',
+        recurrence: taskRecurrence,
+        reminderTime: taskReminder || undefined,
+        notes: taskNotes.trim() || undefined,
+      };
+      return { ...prev, dailyTasks: [nextTask, ...current] };
+    });
+    setTaskFormOpen(false);
+  };
+
+  const toggleTask = (id: string) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: (prev.dailyTasks ?? []).map((t) =>
+        t.id === id ? { ...t, completed: !t.completed } : t,
+      ),
+    }));
+  };
+
+  const duplicateTask = (task: DailyTask) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: [
+        {
+          ...task,
+          id: `dt-${Date.now()}`,
+          date: selectedDate,
+          title: `${task.title} (copy)`,
+          completed: false,
+        },
+        ...(prev.dailyTasks ?? []),
+      ],
+    }));
+  };
+
+  const deleteTask = (id: string) => {
+    if (!window.confirm('Delete this task?')) return;
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: (prev.dailyTasks ?? []).filter((t) => t.id !== id),
+    }));
+  };
+
+  const updateJournalField = (
+    field: 'notes' | 'highlights' | 'gratitude' | 'reflection',
+    value: string,
+  ) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyJournals: {
+        ...(prev.dailyJournals ?? {}),
+        [selectedDate]: {
+          ...journal,
+          [field]: value,
+        },
+      },
+    }));
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header & Date Switcher */}
+      <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div className="flex items-center gap-3">
+          {showDoodles && <NotebookDoodle size={40} className="shrink-0" />}
+          <div>
+            <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
+              Daily Planner
+            </h1>
+            <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
+              {weekdayLabel} · {formatDateByPreference(selectedDate, user.dateFormat)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+            aria-label="Previous day"
+            className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+            aria-label="Select date"
+            className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]"
+          />
+          <button
+            type="button"
+            onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+            aria-label="Next day"
+            className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedDate(toLocalDateKey(new Date()))}
+            className="rounded-xl bg-[var(--accent-primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:opacity-90"
+          >
+            Today
+          </button>
+        </div>
+      </div>
+
+      {/* Main 2-column Grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {/* Left: Time Blocking Schedule */}
+        <StationeryCard washi washiColor="var(--accent-butter)">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {showDoodles && <TeacupDoodle size={26} />}
+              <div>
+                <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+                  Daily Schedule & Time Blocks
+                </h2>
+                <p className="text-[11px] text-[var(--ink-muted)]">
+                  Plan gentle blocks of time
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={openNewBlock}
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Block
+            </button>
+          </div>
+
+          {blockFormOpen && (
+            <form
+              onSubmit={saveBlock}
+              className="mb-4 space-y-3 rounded-2xl border border-[var(--border-dashed)] bg-[var(--bg-paper)] p-3.5"
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    Start
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={blockStart}
+                    onChange={(e) => setBlockStart(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    End
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={blockEnd}
+                    onChange={(e) => setBlockEnd(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+              <input
+                type="text"
+                required
+                value={blockTitle}
+                onChange={(e) => setBlockTitle(e.target.value)}
+                placeholder="What are you focusing on?"
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-2 text-xs"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <input
+                  type="text"
+                  value={blockCategory}
+                  onChange={(e) => setBlockCategory(e.target.value)}
+                  placeholder="Category"
+                  className="w-28 rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <div className="flex items-center gap-1.5">
+                  {BLOCK_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setBlockColor(c)}
+                      aria-label={`Select color ${c}`}
+                      className={`h-5 w-5 rounded-full border ${
+                        blockColor === c ? 'ring-2 ring-[var(--accent-primary)]' : 'border-black/15'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBlockFormOpen(false)}
+                  className="rounded-xl border border-[var(--border-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-bold text-white"
+                >
+                  {editingBlockId ? 'Update' : 'Save Block'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {timeBlocks.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
+              No time blocks scheduled for this day yet. Add one above to map out your rhythm.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {timeBlocks.map((block) => (
+                <div
+                  key={block.id}
+                  className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleBlock(block.id)}
+                    aria-label="Toggle time block complete"
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      block.completed
+                        ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary)] text-white'
+                        : 'border-[var(--border-dashed)] bg-white'
+                    }`}
+                  >
+                    {block.completed && <Check className="h-3 w-3" />}
+                  </button>
+                  <span
+                    className="h-7 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: block.color }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`text-xs font-bold ${
+                        block.completed
+                          ? 'line-through text-[var(--ink-muted)]'
+                          : 'text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {block.title}
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {block.startTime}–{block.endTime}
+                      </span>
+                      <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-semibold">
+                        {block.category}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditBlock(block)}
+                      aria-label="Edit block"
+                      className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteBlock(block.id)}
+                      aria-label="Delete block"
+                      className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </StationeryCard>
+
+        {/* Right: To-Do List & Priorities */}
+        <StationeryCard washi washiColor="var(--accent-primary-soft)">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {showDoodles && <StarDoodle size={24} />}
+              <div>
+                <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+                  To-Do List & Priorities
+                </h2>
+                <p className="text-[11px] text-[var(--ink-muted)]">
+                  {tasks.filter((t) => t.completed).length} of {tasks.length} completed
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={openNewTask}
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Task
+            </button>
+          </div>
+
+          {/* Priority Filter */}
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {(['all', 'high', 'medium', 'low'] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setPriorityFilter(level)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold capitalize transition ${
+                  priorityFilter === level
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                    : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+
+          {taskFormOpen && (
+            <form
+              onSubmit={saveTask}
+              className="mb-4 space-y-2.5 rounded-2xl border border-[var(--border-dashed)] bg-[var(--bg-paper)] p-3.5"
+            >
+              <input
+                type="text"
+                required
+                value={taskTitle}
+                onChange={(e) => setTaskTitle(e.target.value)}
+                placeholder="Task title..."
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-2 text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <select
+                  value={taskPriority}
+                  onChange={(e) => setTaskPriority(e.target.value as PriorityLevel)}
+                  aria-label="Priority"
+                  className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                <input
+                  type="text"
+                  value={taskCategory}
+                  onChange={(e) => setTaskCategory(e.target.value)}
+                  placeholder="Category"
+                  className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <select
+                  value={taskRecurrence}
+                  onChange={(e) =>
+                    setTaskRecurrence(
+                      e.target.value as 'none' | 'daily' | 'weekly' | 'monthly',
+                    )
+                  }
+                  aria-label="Recurrence"
+                  className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value="none">One-time</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+                <input
+                  type="time"
+                  value={taskReminder}
+                  onChange={(e) => setTaskReminder(e.target.value)}
+                  aria-label="Reminder time"
+                  className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <input
+                type="text"
+                value={taskNotes}
+                onChange={(e) => setTaskNotes(e.target.value)}
+                placeholder="Optional note..."
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-1.5 text-xs"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTaskFormOpen(false)}
+                  className="rounded-xl border border-[var(--border-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-bold text-white"
+                >
+                  {editingTaskId ? 'Update Task' : 'Save Task'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {tasks.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
+              No tasks matching this view. Add a gentle task when you’re ready.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleTask(task.id)}
+                    aria-label="Toggle task complete"
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                      task.completed
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                        : 'border-[var(--border-dashed)] bg-white'
+                    }`}
+                  >
+                    {task.completed && <Check className="h-3 w-3" />}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`text-xs font-bold ${
+                          task.completed
+                            ? 'line-through text-[var(--ink-muted)]'
+                            : 'text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {task.title}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          task.priority === 'high'
+                            ? 'bg-rose-100 text-rose-700'
+                            : task.priority === 'medium'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
+                        {task.priority}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
+                      <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-semibold">
+                        {task.category}
+                      </span>
+                      {task.recurrence !== 'none' && (
+                        <span className="inline-flex items-center gap-1">
+                          <Repeat className="h-3 w-3" /> {task.recurrence}
+                        </span>
+                      )}
+                      {task.reminderTime && (
+                        <span className="inline-flex items-center gap-1">
+                          <Bell className="h-3 w-3" /> {task.reminderTime}
+                        </span>
+                      )}
+                    </div>
+                    {task.notes && (
+                      <p className="mt-1 text-[11px] text-[var(--ink-muted)]">{task.notes}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => duplicateTask(task)}
+                      title="Duplicate task"
+                      aria-label="Duplicate task"
+                      className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditTask(task)}
+                      title="Edit task"
+                      aria-label="Edit task"
+                      className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteTask(task.id)}
+                      title="Delete task"
+                      aria-label="Delete task"
+                      className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </StationeryCard>
+      </div>
+
+      {/* Daily Journal Sections */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <StationeryCard>
+          <div className="mb-2 flex items-center gap-2">
+            {showDoodles && <FlowerDoodle size={20} />}
+            <h3 className="font-round text-sm font-bold text-[var(--ink-primary)]">
+              Daily Highlights
+            </h3>
+          </div>
+          <textarea
+            rows={3}
+            value={journal.highlights}
+            onChange={(e) => updateJournalField('highlights', e.target.value)}
+            placeholder="What made today feel special?"
+            className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+          />
+        </StationeryCard>
+
+        <StationeryCard>
+          <div className="mb-2 flex items-center gap-2">
+            {showDoodles && <HeartDoodle size={20} />}
+            <h3 className="font-round text-sm font-bold text-[var(--ink-primary)]">
+              Gratitude Journal
+            </h3>
+          </div>
+          <textarea
+            rows={3}
+            value={journal.gratitude}
+            onChange={(e) => updateJournalField('gratitude', e.target.value)}
+            placeholder="Three small things you’re thankful for today..."
+            className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+          />
+        </StationeryCard>
+
+        <StationeryCard>
+          <h3 className="font-round mb-2 text-sm font-bold text-[var(--ink-primary)]">
+            Daily Notes
+          </h3>
+          <textarea
+            rows={3}
+            value={journal.notes}
+            onChange={(e) => updateJournalField('notes', e.target.value)}
+            placeholder="Jot down thoughts, errands, or reminders..."
+            className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+          />
+        </StationeryCard>
+
+        <StationeryCard>
+          <h3 className="font-round mb-2 text-sm font-bold text-[var(--ink-primary)]">
+            Daily Reflection
+          </h3>
+          <textarea
+            rows={3}
+            value={journal.reflection}
+            onChange={(e) => updateJournalField('reflection', e.target.value)}
+            placeholder="How did today feel? What would you like for tomorrow?"
+            className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+          />
+        </StationeryCard>
+      </div>
+    </div>
+  );
+};

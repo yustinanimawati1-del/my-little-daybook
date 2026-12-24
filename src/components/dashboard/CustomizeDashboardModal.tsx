@@ -1,0 +1,193 @@
+import React from 'react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw, X } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
+import { WIDGET_LABELS } from '../../data/seedData';
+import type { DashboardWidgetId } from '../../types';
+
+interface CustomizeDashboardModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const CustomizeDashboardModal: React.FC<CustomizeDashboardModalProps> = ({
+  open,
+  onClose,
+}) => {
+  const {
+    user,
+    setCardDensity,
+    setShowDoodles,
+    setWidgetOrder,
+    toggleWidgetVisibility,
+    resetDashboardLayout,
+  } = useApp();
+
+  if (!open || !user) return null;
+
+  const { widgetOrder, hiddenWidgets } = user.dashboardPreferences;
+
+  const moveWidget = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= widgetOrder.length) return;
+    const next = [...widgetOrder];
+    const [removed] = next.splice(index, 1);
+    next.splice(target, 0, removed);
+    void setWidgetOrder(next);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Personalize Dashboard"
+        className="paper-card flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden"
+      >
+        <div className="flex items-center justify-between border-b border-dashed border-[var(--border-dashed)] px-5 py-4">
+          <div>
+            <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
+              Personalize Dashboard
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Show, hide, reorder cards, or adjust journal density.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          {/* Density & Doodles */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
+              <div className="mb-2 text-xs font-bold text-[var(--ink-secondary)]">Card Density</div>
+              <div className="grid grid-cols-2 gap-2">
+                {(['cozy', 'compact'] as const).map((density) => (
+                  <button
+                    key={density}
+                    type="button"
+                    onClick={() => void setCardDensity(density)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold capitalize transition ${
+                      user.cardDensity === density
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                        : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    {density}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
+              <div className="mb-2 text-xs font-bold text-[var(--ink-secondary)]">
+                Hand-drawn Doodles
+              </div>
+              <button
+                type="button"
+                onClick={() => void setShowDoodles(!user.showDoodles)}
+                className={`w-full rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  user.showDoodles
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                    : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                {user.showDoodles ? 'Doodles Shown' : 'Doodles Hidden'}
+              </button>
+            </div>
+          </div>
+
+          {/* Widget Order & Visibility */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold text-[var(--ink-secondary)]">
+                Dashboard Widgets
+              </span>
+              <button
+                type="button"
+                onClick={() => void resetDashboardLayout()}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset order
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {widgetOrder.map((id: DashboardWidgetId, index: number) => {
+                const isHidden = hiddenWidgets.includes(id);
+                const meta = WIDGET_LABELS[id];
+                return (
+                  <div
+                    key={id}
+                    className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition ${
+                      isHidden
+                        ? 'border-[var(--border-paper)] bg-[var(--bg-page)] opacity-65'
+                        : 'border-[var(--border-paper)] bg-[var(--bg-paper)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--ink-primary)]">{meta.title}</div>
+                      <div className="truncate text-[11px] text-[var(--ink-muted)]">
+                        {meta.subtitle}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => moveWidget(index, -1)}
+                        aria-label={`Move ${meta.title} up`}
+                        className="rounded-lg border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)] disabled:opacity-35"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === widgetOrder.length - 1}
+                        onClick={() => moveWidget(index, 1)}
+                        aria-label={`Move ${meta.title} down`}
+                        className="rounded-lg border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)] disabled:opacity-35"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleWidgetVisibility(id)}
+                        aria-label={isHidden ? `Show ${meta.title}` : `Hide ${meta.title}`}
+                        className={`rounded-lg border p-1.5 transition ${
+                          isHidden
+                            ? 'border-[var(--border-paper)] text-[var(--ink-muted)]'
+                            : 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-dashed border-[var(--border-dashed)] px-5 py-3 text-right">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-bold text-white hover:opacity-95"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

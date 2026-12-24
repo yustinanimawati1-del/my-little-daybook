@@ -1,0 +1,681 @@
+import React, { useMemo, useState } from 'react';
+import { Edit3, Plus, Trash2, X } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { formatCurrency } from '../data/countries';
+import type { BudgetTransaction, FinancialGoal, TransactionType } from '../types';
+import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
+import { ChickDoodle, HeartDoodle } from '../components/doodles/DoodleIcons';
+import { StationeryCard } from '../components/ui/StationeryCard';
+
+const SPENDING_CATEGORIES = [
+  'Groceries',
+  'Dining & Tea',
+  'Bills & Utilities',
+  'Stationery & Gifts',
+  'Transport',
+  'Health',
+  'Other',
+];
+
+export const BudgetTrackerPage: React.FC = () => {
+  const { user, planner, updatePlanner } = useApp();
+  const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
+  const [txModalOpen, setTxModalOpen] = useState(false);
+  const [editingTxId, setEditingTxId] = useState<string | null>(null);
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+
+  // Transaction form state
+  const [txType, setTxType] = useState<TransactionType>('expense');
+  const [txTitle, setTxTitle] = useState('');
+  const [txCategory, setTxCategory] = useState('Groceries');
+  const [txAmount, setTxAmount] = useState('');
+  const [txDate, setTxDate] = useState(() => toLocalDateKey(new Date()));
+  const [txNotes, setTxNotes] = useState('');
+
+  // Financial Goal form state
+  const [fgTitle, setFgTitle] = useState('');
+  const [fgTarget, setFgTarget] = useState('');
+  const [fgSaved, setFgSaved] = useState('0');
+
+  if (!user) return null;
+
+  const showDoodles = user.showDoodles;
+  const transactions = planner.budgetTransactions ?? [];
+  const financialGoals = planner.financialGoals ?? [];
+  const monthlyBudget = planner.budget.monthlyBudget;
+
+  const totals = useMemo(() => {
+    const income = transactions
+      .filter((t) => t.type === 'income')
+      .reduce((s, t) => s + t.amount, 0);
+    const expenses = transactions
+      .filter((t) => t.type === 'expense')
+      .reduce((s, t) => s + t.amount, 0);
+    const savings = transactions
+      .filter((t) => t.type === 'savings')
+      .reduce((s, t) => s + t.amount, 0);
+    return { income, expenses, savings };
+  }, [transactions]);
+
+  const categoryBreakdown = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const tx of transactions) {
+      if (tx.type !== 'expense') continue;
+      map[tx.category] = (map[tx.category] ?? 0) + tx.amount;
+    }
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }, [transactions]);
+
+  const filteredTx = useMemo(() => {
+    const list =
+      txFilter === 'all' ? transactions : transactions.filter((t) => t.type === txFilter);
+    return [...list].sort((a, b) => b.date.localeCompare(a.date));
+  }, [transactions, txFilter]);
+
+  const syncBudgetSummary = (txs: BudgetTransaction[], nextLimit = monthlyBudget) => {
+    const income = txs.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expenses = txs.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const savings = txs.filter((t) => t.type === 'savings').reduce((s, t) => s + t.amount, 0);
+    return { monthlyBudget: nextLimit, income, expenses, savings };
+  };
+
+  const openNewTx = () => {
+    setEditingTxId(null);
+    setTxType('expense');
+    setTxTitle('');
+    setTxCategory('Groceries');
+    setTxAmount('');
+    setTxDate(toLocalDateKey(new Date()));
+    setTxNotes('');
+    setTxModalOpen(true);
+  };
+
+  const openEditTx = (tx: BudgetTransaction) => {
+    setEditingTxId(tx.id);
+    setTxType(tx.type);
+    setTxTitle(tx.title);
+    setTxCategory(tx.category);
+    setTxAmount(String(tx.amount));
+    setTxDate(tx.date);
+    setTxNotes(tx.notes ?? '');
+    setTxModalOpen(true);
+  };
+
+  const saveTx = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = Math.max(0, Number(txAmount) || 0);
+    if (!txTitle.trim() || amt <= 0) return;
+
+    const item: BudgetTransaction = {
+      id: editingTxId ?? `tx-${Date.now()}`,
+      date: txDate,
+      type: txType,
+      category: txCategory.trim() || 'Other',
+      title: txTitle.trim(),
+      amount: amt,
+      notes: txNotes.trim() || undefined,
+    };
+
+    updatePlanner((prev) => {
+      const current = prev.budgetTransactions ?? [];
+      const nextTxs = editingTxId
+        ? current.map((t) => (t.id === editingTxId ? item : t))
+        : [item, ...current];
+      return {
+        ...prev,
+        budgetTransactions: nextTxs,
+        budget: syncBudgetSummary(nextTxs, prev.budget.monthlyBudget),
+      };
+    });
+    setTxModalOpen(false);
+  };
+
+  const deleteTx = (id: string) => {
+    if (!window.confirm('Delete this transaction?')) return;
+    updatePlanner((prev) => {
+      const nextTxs = (prev.budgetTransactions ?? []).filter((t) => t.id !== id);
+      return {
+        ...prev,
+        budgetTransactions: nextTxs,
+        budget: syncBudgetSummary(nextTxs, prev.budget.monthlyBudget),
+      };
+    });
+  };
+
+  const updateMonthlyLimit = (val: number) => {
+    const clean = Math.max(0, val || 0);
+    updatePlanner((prev) => ({
+      ...prev,
+      budget: { ...prev.budget, monthlyBudget: clean },
+    }));
+  };
+
+  const saveFinancialGoal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = Math.max(1, Number(fgTarget) || 0);
+    const saved = Math.max(0, Number(fgSaved) || 0);
+    if (!fgTitle.trim()) return;
+    const goal: FinancialGoal = {
+      id: `fg-${Date.now()}`,
+      title: fgTitle.trim(),
+      targetAmount: target,
+      savedAmount: saved,
+    };
+    updatePlanner((prev) => ({
+      ...prev,
+      financialGoals: [...(prev.financialGoals ?? []), goal],
+    }));
+    setFgTitle('');
+    setFgTarget('');
+    setFgSaved('0');
+    setGoalModalOpen(false);
+  };
+
+  const addSavedToGoal = (id: string, delta: number) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      financialGoals: (prev.financialGoals ?? []).map((g) =>
+        g.id === id ? { ...g, savedAmount: Math.max(0, g.savedAmount + delta) } : g,
+      ),
+    }));
+  };
+
+  const deleteFinancialGoal = (id: string) => {
+    if (!window.confirm('Delete this financial goal?')) return;
+    updatePlanner((prev) => ({
+      ...prev,
+      financialGoals: (prev.financialGoals ?? []).filter((g) => g.id !== id),
+    }));
+  };
+
+  const spentPct = Math.min(
+    100,
+    Math.round((totals.expenses / Math.max(1, monthlyBudget)) * 100),
+  );
+  const netRemaining = totals.income - totals.expenses - totals.savings;
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div className="flex items-center gap-3">
+          {showDoodles && <ChickDoodle size={38} className="shrink-0" />}
+          <div>
+            <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
+              Budget Tracker
+            </h1>
+            <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
+              Gentle monthly spending, savings & financial goals ({user.currency})
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={openNewTx}
+          className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
+        >
+          <Plus className="h-4 w-4" /> Add Transaction
+        </button>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StationeryCard className="bg-[var(--bg-soft-alt)]/70">
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Income</div>
+          <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            {formatCurrency(totals.income, user.currency)}
+          </div>
+        </StationeryCard>
+        <StationeryCard className="bg-[var(--bg-soft)]/70">
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Expenses</div>
+          <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            {formatCurrency(totals.expenses, user.currency)}
+          </div>
+        </StationeryCard>
+        <StationeryCard className="bg-[var(--accent-butter)]/45">
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Savings</div>
+          <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            {formatCurrency(totals.savings, user.currency)}
+          </div>
+        </StationeryCard>
+        <StationeryCard>
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Unallocated</div>
+          <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
+            {formatCurrency(netRemaining, user.currency)}
+          </div>
+        </StationeryCard>
+      </div>
+
+      {/* Visual Reports + Financial Goals */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <StationeryCard washi washiColor="var(--accent-butter)">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+                Monthly Budget & Category Chart
+              </h2>
+              <p className="text-[11px] text-[var(--ink-muted)]">
+                {spentPct}% of {formatCurrency(monthlyBudget, user.currency)} limit used
+              </p>
+            </div>
+            <label className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--ink-secondary)]">
+              Limit:
+              <input
+                type="number"
+                min={0}
+                value={monthlyBudget}
+                onChange={(e) => updateMonthlyLimit(Number(e.target.value))}
+                className="w-24 rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1 text-xs font-bold text-[var(--ink-primary)]"
+              />
+            </label>
+          </div>
+
+          <div className="mb-4 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-soft)]">
+            <div
+              className={`h-full rounded-full transition-all ${
+                spentPct >= 90 ? 'bg-rose-400' : 'bg-[var(--accent-primary)]'
+              }`}
+              style={{ width: `${spentPct}%` }}
+            />
+          </div>
+
+          <div className="space-y-2.5">
+            {categoryBreakdown.length === 0 ? (
+              <p className="text-xs text-[var(--ink-muted)]">No expenses recorded yet.</p>
+            ) : (
+              categoryBreakdown.map(([cat, amount]) => {
+                const pct = Math.round((amount / Math.max(1, totals.expenses)) * 100);
+                return (
+                  <div key={cat} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[var(--ink-primary)]">{cat}</span>
+                      <span className="font-bold text-[var(--ink-secondary)]">
+                        {formatCurrency(amount, user.currency)} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-paper)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent-secondary)]"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </StationeryCard>
+
+        {/* Financial Goals */}
+        <StationeryCard washi washiColor="var(--accent-primary-soft)">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {showDoodles && <HeartDoodle size={20} />}
+              <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+                Financial Goals
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setGoalModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Goal
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {financialGoals.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-4 text-center text-xs text-[var(--ink-muted)]">
+                Add a savings jar or financial goal to track your progress.
+              </p>
+            ) : (
+              financialGoals.map((fg) => {
+                const pct = Math.min(
+                  100,
+                  Math.round((fg.savedAmount / Math.max(1, fg.targetAmount)) * 100),
+                );
+                return (
+                  <div
+                    key={fg.id}
+                    className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--ink-primary)]">{fg.title}</span>
+                      <button
+                        type="button"
+                        onClick={() => deleteFinancialGoal(fg.id)}
+                        aria-label={`Delete ${fg.title}`}
+                        className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
+                      <span>
+                        {formatCurrency(fg.savedAmount, user.currency)} /{' '}
+                        {formatCurrency(fg.targetAmount, user.currency)}
+                      </span>
+                      <span className="font-bold">{pct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-soft)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent-primary)]"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <div className="mt-2 flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => addSavedToGoal(fg.id, 25)}
+                        className="rounded-lg border border-[var(--border-paper)] bg-white px-2 py-1 text-[10px] font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                      >
+                        +25
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addSavedToGoal(fg.id, 100)}
+                        className="rounded-lg border border-[var(--border-paper)] bg-white px-2 py-1 text-[10px] font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                      >
+                        +100
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </StationeryCard>
+      </div>
+
+      {/* Transactions List */}
+      <StationeryCard>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+            Transactions
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {(['all', 'income', 'expense', 'savings'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTxFilter(t)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-bold capitalize ${
+                  txFilter === t
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                    : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filteredTx.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
+            No transactions in this view.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {filteredTx.map((tx) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-[var(--ink-primary)]">{tx.title}</span>
+                    <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
+                      {tx.category}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                    {formatDateByPreference(tx.date, user.dateFormat)} ·{' '}
+                    <span className="capitalize">{tx.type}</span>
+                    {tx.notes ? ` · ${tx.notes}` : ''}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`text-xs font-extrabold ${
+                      tx.type === 'income'
+                        ? 'text-emerald-700'
+                        : tx.type === 'savings'
+                          ? 'text-amber-700'
+                          : 'text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {tx.type === 'income' ? '+' : '-'}
+                    {formatCurrency(tx.amount, user.currency)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEditTx(tx)}
+                    aria-label={`Edit ${tx.title}`}
+                    className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteTx(tx.id)}
+                    aria-label={`Delete ${tx.title}`}
+                    className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </StationeryCard>
+
+      {/* Transaction Modal */}
+      {txModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingTxId ? 'Edit Transaction' : 'Add Transaction'}
+            className="paper-card w-full max-w-md p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
+                {editingTxId ? 'Edit Transaction' : 'Add Transaction'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setTxModalOpen(false)}
+                aria-label="Close"
+                className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={saveTx} className="space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                {(['expense', 'income', 'savings'] as TransactionType[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTxType(t)}
+                    className={`rounded-xl border py-2 text-xs font-bold capitalize ${
+                      txType === t
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                        : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="text"
+                required
+                value={txTitle}
+                onChange={(e) => setTxTitle(e.target.value)}
+                placeholder="Description..."
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
+              />
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    Amount ({user.currency})
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0.01}
+                    step="any"
+                    value={txAmount}
+                    onChange={(e) => setTxAmount(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={txDate}
+                    onChange={(e) => setTxDate(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                  Category
+                </label>
+                <select
+                  value={txCategory}
+                  onChange={(e) => setTxCategory(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
+                >
+                  {SPENDING_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                  <option value="Salary / Stipend">Salary / Stipend</option>
+                  <option value="Savings Jar">Savings Jar</option>
+                </select>
+              </div>
+
+              <input
+                type="text"
+                value={txNotes}
+                onChange={(e) => setTxNotes(e.target.value)}
+                placeholder="Notes (optional)..."
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs"
+              />
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setTxModalOpen(false)}
+                  className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
+                >
+                  {editingTxId ? 'Save Changes' : 'Save Transaction'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Financial Goal Modal */}
+      {goalModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="New Financial Goal"
+            className="paper-card w-full max-w-sm p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
+                New Savings Goal
+              </h2>
+              <button
+                type="button"
+                onClick={() => setGoalModalOpen(false)}
+                aria-label="Close"
+                className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form onSubmit={saveFinancialGoal} className="space-y-3">
+              <input
+                type="text"
+                required
+                value={fgTitle}
+                onChange={(e) => setFgTitle(e.target.value)}
+                placeholder="Goal name (e.g., Kyoto Trip)..."
+                className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
+              />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    Target ({user.currency})
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    value={fgTarget}
+                    onChange={(e) => setFgTarget(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                    Saved So Far
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={fgSaved}
+                    onChange={(e) => setFgSaved(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setGoalModalOpen(false)}
+                  className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
+                >
+                  Create Goal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,346 @@
+export type ThemeId = 'pastel-kawaii' | 'sakura-garden' | 'matcha-days' | 'creamy-cafe';
+
+export type FontPairingId = 'caveat-nunito' | 'patrick-quicksand' | 'kalam-dmsans';
+
+export type FontSize = 'small' | 'medium' | 'large';
+
+export type CardDensity = 'cozy' | 'compact';
+
+export type AvatarId = 'bear' | 'rabbit' | 'cat' | 'chick' | 'strawberry' | 'teacup';
+
+export type FirstDayOfWeek = 'sunday' | 'monday';
+
+export type DateFormat = 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+
+export type NavSection =
+  | 'dashboard'
+  | 'daily'
+  | 'calendar'
+  | 'goals'
+  | 'habits'
+  | 'meals'
+  | 'groceries'
+  | 'budget'
+  | 'notes'
+  | 'reminders'
+  | 'settings';
+
+export type DashboardWidgetId =
+  | 'calendar'
+  | 'schedule'
+  | 'priorities'
+  | 'habits'
+  | 'goals'
+  | 'reminders'
+  | 'meals'
+  | 'groceries'
+  | 'budget'
+  | 'quote';
+
+export interface DashboardPreferences {
+  widgetOrder: DashboardWidgetId[];
+  hiddenWidgets: DashboardWidgetId[];
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  avatar: AvatarId;
+  country: string;
+  region: string;
+  city?: string;
+  timezone: string;
+  firstDayOfWeek: FirstDayOfWeek;
+  dateFormat: DateFormat;
+  currency: string;
+  theme: ThemeId;
+  fontPairing: FontPairingId;
+  fontSize: FontSize;
+  cardDensity: CardDensity;
+  showDoodles: boolean;
+  notificationsEnabled?: boolean;
+  defaultSnoozeMinutes?: number;
+  onboardingCompleted: boolean;
+  dashboardPreferences: DashboardPreferences;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SyncStatus = 'synced' | 'offline' | 'syncing' | 'sync_failed';
+
+export type PriorityLevel = 'high' | 'medium' | 'low';
+
+export interface ScheduleBlock {
+  id: string;
+  time: string;
+  title: string;
+  category: string;
+  color: string;
+  completed: boolean;
+}
+
+export interface PriorityTask {
+  id: string;
+  title: string;
+  priority: PriorityLevel;
+  completed: boolean;
+  category: string;
+}
+
+export interface HabitPreview {
+  id: string;
+  title: string;
+  streak: number;
+  completedToday: boolean;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  color: string;
+}
+
+export interface GoalPreview {
+  id: string;
+  title: string;
+  term: 'short' | 'medium' | 'long';
+  progress: number;
+  targetDate: string;
+}
+
+export interface ReminderPreview {
+  id: string;
+  title: string;
+  dateTime: string;
+  source: string;
+  completed: boolean;
+}
+
+export interface MealPreview {
+  id: string;
+  category: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+  name: string;
+  portions: number;
+}
+
+export interface GroceryPreview {
+  id: string;
+  name: string;
+  category: 'need' | 'want';
+  quantity: string;
+  estimatedPrice: number;
+  purchased: boolean;
+}
+
+export interface BudgetPreview {
+  monthlyBudget: number;
+  income: number;
+  expenses: number;
+  savings: number;
+}
+
+export type RecurrenceRule = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface DailyTimeBlock {
+  id: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  title: string;
+  category: string;
+  color: string;
+  completed: boolean;
+}
+
+export interface DailyTask {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  priority: PriorityLevel;
+  completed: boolean;
+  category: string;
+  recurrence: 'none' | 'daily' | 'weekly' | 'monthly';
+  reminderTime?: string;
+  notes?: string;
+}
+
+export interface DailyJournalEntry {
+  date: string; // YYYY-MM-DD
+  notes: string;
+  highlights: string;
+  gratitude: string;
+  reflection: string;
+}
+
+export type CalendarEventCategory = 'personal' | 'appointment' | 'birthday' | 'holiday';
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  startTime?: string;
+  endTime?: string;
+  allDay: boolean;
+  category: CalendarEventCategory;
+  color: string;
+  recurrence: RecurrenceRule;
+  reminderMinutes?: number;
+  notes?: string;
+}
+
+export type GoalTerm = 'short' | 'medium' | 'long';
+export type GoalStatus = 'not_started' | 'in_progress' | 'completed' | 'paused';
+
+export interface GoalSubItem {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+export interface GoalItem {
+  id: string;
+  title: string;
+  description: string;
+  term: GoalTerm;
+  startDate: string;
+  targetDate: string;
+  milestones: GoalSubItem[];
+  actionSteps: GoalSubItem[];
+  progress: number;
+  status: GoalStatus;
+  notes: string;
+}
+
+export type HabitFrequency = 'daily' | 'weekly' | 'monthly' | 'custom';
+
+export interface HabitItem {
+  id: string;
+  title: string;
+  frequency: HabitFrequency;
+  customDays: number[]; // 0=Sun .. 6=Sat
+  color: string;
+  notes: string;
+  completedDates: string[]; // YYYY-MM-DD[]
+}
+
+export type MealCategory = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+
+export interface MealIngredient {
+  id: string;
+  name: string;
+  quantity: string;
+  unit: string;
+}
+
+export interface MealPlanItem {
+  id: string;
+  date: string; // YYYY-MM-DD
+  category: MealCategory;
+  name: string;
+  ingredients: MealIngredient[];
+  portions: number;
+  prepNotes: string;
+  estimatedCost: number;
+  imageUrl?: string;
+}
+
+export interface GroceryItem {
+  id: string;
+  name: string;
+  category: 'need' | 'want';
+  quantity: string;
+  unit: string;
+  estimatedPrice: number;
+  purchased: boolean;
+  notes: string;
+}
+
+export type TransactionType = 'income' | 'expense' | 'savings';
+
+export interface BudgetTransaction {
+  id: string;
+  date: string; // YYYY-MM-DD
+  type: TransactionType;
+  category: string;
+  title: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface FinancialGoal {
+  id: string;
+  title: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetDate?: string;
+}
+
+export type NoteCategory =
+  | 'Quick Notes'
+  | 'Personal'
+  | 'Ideas'
+  | 'Meetings'
+  | 'Shopping'
+  | 'Journal';
+
+export interface NoteItem {
+  id: string;
+  title: string;
+  content: string;
+  category: NoteCategory;
+  pinned: boolean;
+  date: string; // YYYY-MM-DD
+  updatedAt: string;
+}
+
+export type ReminderSourceSection =
+  | 'Daily Planner'
+  | 'Calendar'
+  | 'Goals'
+  | 'Habits'
+  | 'Meal Planner'
+  | 'Grocery List'
+  | 'Budget Tracker';
+
+export type ReminderRepeat = 'none' | 'daily' | 'weekly' | 'monthly' | 'custom';
+
+export interface ReminderItem {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  source: ReminderSourceSection;
+  repeat: ReminderRepeat;
+  customIntervalDays?: number;
+  completed: boolean;
+  completedAt?: string;
+  snoozedUntil?: string; // ISO timestamp
+  lastTriggeredAt?: string; // ISO timestamp
+  notes?: string;
+}
+
+export interface PlannerSnapshot {
+  schedule: ScheduleBlock[];
+  priorities: PriorityTask[];
+  habits: HabitPreview[];
+  goals: GoalPreview[];
+  reminders: ReminderPreview[];
+  meals: MealPreview[];
+  groceries: GroceryPreview[];
+  budget: BudgetPreview;
+  // Phase 2 full stores
+  dailyTimeBlocks?: DailyTimeBlock[];
+  dailyTasks?: DailyTask[];
+  dailyJournals?: Record<string, DailyJournalEntry>;
+  calendarEvents?: CalendarEvent[];
+  goalItems?: GoalItem[];
+  habitItems?: HabitItem[];
+  // Phase 3 full stores
+  mealPlanItems?: MealPlanItem[];
+  groceryItems?: GroceryItem[];
+  budgetTransactions?: BudgetTransaction[];
+  financialGoals?: FinancialGoal[];
+  notesList?: NoteItem[];
+  // Phase 4 full stores
+  reminderItems?: ReminderItem[];
+}
+
+
+

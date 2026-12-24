@@ -1,0 +1,68 @@
+import React from 'react';
+import { AuthScreen } from './components/auth/AuthScreen';
+import { DashboardPage } from './components/dashboard/DashboardPage';
+import { BearDoodle } from './components/doodles/DoodleIcons';
+import { AppShell } from './components/layout/AppShell';
+import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
+import { ReminderSchedulerBanner } from './components/reminders/ReminderSchedulerBanner';
+import { AppProvider, useApp } from './context/AppContext';
+import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { DailyPlannerPage } from './pages/DailyPlannerPage';
+import { GoalsPage } from './pages/GoalsPage';
+import { GroceryListPage } from './pages/GroceryListPage';
+import { HabitTrackerPage } from './pages/HabitTrackerPage';
+import { MealPlannerPage } from './pages/MealPlannerPage';
+import { NotesPage } from './pages/NotesPage';
+import { RemindersPage } from './pages/RemindersPage';
+import { SettingsPage } from './pages/SettingsPage';
+
+const AppContent: React.FC = () => {
+  const { user, isLoading, activeSection } = useApp();
+
+  if (isLoading) {
+    return (
+      <div className="stationery-grid-bg flex min-h-screen flex-col items-center justify-center gap-3">
+        <BearDoodle size={56} className="animate-pulse" />
+        <p className="font-hand text-2xl text-[var(--ink-secondary)]">
+          Opening your daybook...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen />;
+  }
+
+  if (!user.onboardingCompleted) {
+    return <OnboardingFlow />;
+  }
+
+  return (
+    <AppShell>
+      {activeSection === 'dashboard' && <DashboardPage />}
+      {activeSection === 'daily' && <DailyPlannerPage />}
+      {activeSection === 'calendar' && <CalendarPage />}
+      {activeSection === 'goals' && <GoalsPage />}
+      {activeSection === 'habits' && <HabitTrackerPage />}
+      {activeSection === 'meals' && <MealPlannerPage />}
+      {activeSection === 'groceries' && <GroceryListPage />}
+      {activeSection === 'budget' && <BudgetTrackerPage />}
+      {activeSection === 'notes' && <NotesPage />}
+      {activeSection === 'reminders' && <RemindersPage />}
+      {activeSection === 'settings' && <SettingsPage />}
+      <ReminderSchedulerBanner />
+    </AppShell>
+  );
+};
+
+export function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+}
+
+export default App;
