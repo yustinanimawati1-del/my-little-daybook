@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { COUNTRIES, getCountryByName } from '../../data/countries';
+import { COUNTRIES, LANGUAGE_OPTIONS, getCountryByName } from '../../data/countries';
 import { FONT_PAIRINGS } from '../../data/themes';
-import type { AvatarId, DateFormat, FirstDayOfWeek, FontPairingId, ThemeId } from '../../types';
+import type {
+  AppLanguage,
+  AvatarId,
+  DateFormat,
+  FirstDayOfWeek,
+  FontPairingId,
+  ThemeId,
+} from '../../types';
 import { AvatarDoodle, FlowerDoodle } from '../doodles/DoodleIcons';
 import { ThemePicker } from '../ui/ThemePicker';
 
@@ -31,6 +38,7 @@ export const OnboardingFlow: React.FC = () => {
   );
   const [dateFormat, setDateFormat] = useState<DateFormat>(user?.dateFormat || 'DD/MM/YYYY');
   const [currency, setCurrency] = useState(user?.currency || 'IDR');
+  const [language, setLanguage] = useState<AppLanguage>(user?.language || 'id');
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>(user?.theme || 'pastel-kawaii');
   const [selectedFont, setSelectedFont] = useState<FontPairingId>(
     user?.fontPairing || 'caveat-nunito',
@@ -47,6 +55,7 @@ export const OnboardingFlow: React.FC = () => {
       setDateFormat(meta.defaultDateFormat);
       setFirstDayOfWeek(meta.defaultFirstDayOfWeek);
       setCurrency(meta.currency);
+      setLanguage(meta.defaultLanguage);
     }
   };
 
@@ -71,6 +80,7 @@ export const OnboardingFlow: React.FC = () => {
       firstDayOfWeek,
       dateFormat,
       currency,
+      language,
       theme: selectedTheme,
       fontPairing: selectedFont,
       onboardingCompleted: true,
@@ -266,6 +276,23 @@ export const OnboardingFlow: React.FC = () => {
                     <option value="DD/MM/YYYY">DD/MM/YYYY</option>
                     <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
+                    Journal Language (auto-selected from country)
+                  </label>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value as AppLanguage)}
+                    className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+                  >
+                    {LANGUAGE_OPTIONS.map((lang) => (
+                      <option key={lang.id} value={lang.id}>
+                        {lang.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

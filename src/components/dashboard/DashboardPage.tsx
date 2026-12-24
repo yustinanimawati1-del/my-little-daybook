@@ -33,16 +33,18 @@ function formatUserDate(date: Date, format: DateFormat): string {
   return `${d}/${m}/${y}`;
 }
 
-function getGreeting(): string {
+function getGreetingKey(): 'greeting.morning' | 'greeting.afternoon' | 'greeting.evening' {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'greeting.morning';
+  if (hour < 17) return 'greeting.afternoon';
+  return 'greeting.evening';
 }
 
 export const DashboardPage: React.FC = () => {
   const {
     user,
+    locale,
+    t,
     planner,
     setActiveSection,
     togglePriority,
@@ -253,7 +255,7 @@ export const DashboardPage: React.FC = () => {
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
                 <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                  {now.toLocaleString('en-US', { month: 'long', year: 'numeric' })}
+                  {now.toLocaleString(locale, { month: 'long', year: 'numeric' })}
                 </h2>
                 <p className="text-[11px] text-[var(--ink-muted)]">
                   Starts on {user.firstDayOfWeek === 'monday' ? 'Monday' : 'Sunday'}
@@ -642,10 +644,10 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div>
             <h1 className="font-hand text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
-              {getGreeting()}, {user.displayName || 'Friend'}!
+              {t(getGreetingKey())}, {user.displayName || 'Friend'}!
             </h1>
             <p className="mt-0.5 text-xs font-semibold text-[var(--ink-secondary)]">
-              {now.toLocaleDateString('en-US', { weekday: 'long' })} ·{' '}
+              {now.toLocaleDateString(locale, { weekday: 'long' })} ·{' '}
               {formatUserDate(now, user.dateFormat)}
               {user.city || user.region ? ` · ${user.city || user.region}, ${user.country}` : ''}
             </p>
@@ -659,7 +661,7 @@ export const DashboardPage: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            <span>Personalize Dashboard</span>
+            <span>{t('dashboard.personalize')}</span>
           </button>
         </div>
       </div>

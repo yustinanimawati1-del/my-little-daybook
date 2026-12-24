@@ -12,6 +12,19 @@ export type FirstDayOfWeek = 'sunday' | 'monday';
 
 export type DateFormat = 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
 
+export type AppLanguage =
+  | 'en'
+  | 'id'
+  | 'ja'
+  | 'ms'
+  | 'zh'
+  | 'ko'
+  | 'th'
+  | 'vi'
+  | 'fr'
+  | 'de'
+  | 'nl';
+
 export type NavSection =
   | 'dashboard'
   | 'daily'
@@ -54,6 +67,7 @@ export interface UserProfile {
   firstDayOfWeek: FirstDayOfWeek;
   dateFormat: DateFormat;
   currency: string;
+  language?: AppLanguage;
   theme: ThemeId;
   fontPairing: FontPairingId;
   fontSize: FontSize;

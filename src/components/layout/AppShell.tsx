@@ -52,8 +52,17 @@ export const NAV_ITEMS: NavItem[] = [
 const MOBILE_PRIMARY: NavSection[] = ['dashboard', 'daily', 'calendar', 'habits'];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, activeSection, setActiveSection, syncStatus, syncState, syncNow, setTheme, logout } =
-    useApp();
+  const {
+    user,
+    t,
+    activeSection,
+    setActiveSection,
+    syncStatus,
+    syncState,
+    syncNow,
+    setTheme,
+    logout,
+  } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
@@ -120,12 +129,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
+            const label = t(`nav.${item.id}`);
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                title={sidebarCollapsed ? item.label : undefined}
+                title={sidebarCollapsed ? label : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-all ${
                   active
                     ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
@@ -137,7 +147,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
                   }`}
                 />
-                {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 {!sidebarCollapsed && active && showDoodles && (
                   <HeartDoodle size={14} className="ml-auto shrink-0" />
                 )}
@@ -160,13 +170,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <button
             type="button"
             onClick={() => void logout()}
-            title="Sign out"
+            title={t('nav.signOut')}
             className={`flex w-full items-center gap-2.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-bold text-[var(--ink-secondary)] transition hover:bg-[var(--bg-soft)] ${
               sidebarCollapsed ? 'justify-center px-2' : ''
             }`}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && <span>Sign out</span>}
+            {!sidebarCollapsed && <span>{t('nav.signOut')}</span>}
           </button>
         </div>
       </aside>
@@ -184,7 +194,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 My Little Daybook
               </div>
               <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-                <span>{NAV_ITEMS.find((n) => n.id === activeSection)?.label}</span>
+                <span>{t(`nav.${activeSection}`)}</span>
                 {showDoodles && <FlowerDoodle size={16} />}
               </div>
             </div>
@@ -202,23 +212,24 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <>
                   <CloudOff className="h-3.5 w-3.5 text-amber-600" />
                   <span>
-                    Offline{syncState.pendingCount > 0 ? ` (${syncState.pendingCount})` : ''}
+                    {t('topbar.offline')}
+                    {syncState.pendingCount > 0 ? ` (${syncState.pendingCount})` : ''}
                   </span>
                 </>
               ) : syncStatus === 'syncing' ? (
                 <>
                   <RefreshCw className="h-3 w-3 animate-spin text-[var(--accent-primary)]" />
-                  <span>Syncing...</span>
+                  <span>{t('topbar.syncing')}</span>
                 </>
               ) : syncStatus === 'sync_failed' ? (
                 <>
                   <CloudOff className="h-3.5 w-3.5 text-rose-600" />
-                  <span>Sync Failed</span>
+                  <span>{t('topbar.syncFailed')}</span>
                 </>
               ) : (
                 <>
                   <RefreshCw className="h-3 w-3 text-emerald-600" />
-                  <span>Synced</span>
+                  <span>{t('topbar.synced')}</span>
                 </>
               )}
             </button>
@@ -232,7 +243,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
               >
                 <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span className="hidden sm:inline">Export</span>
+                <span className="hidden sm:inline">{t('topbar.export')}</span>
               </button>
 
               {exportMenuOpen && (
@@ -275,7 +286,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
               >
                 <Palette className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span className="hidden sm:inline">Theme</span>
+                <span className="hidden sm:inline">{t('topbar.theme')}</span>
               </button>
 
               {themePopoverOpen && (

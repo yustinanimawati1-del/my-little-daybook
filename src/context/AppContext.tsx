@@ -19,7 +19,10 @@ import {
   type SyncState,
 } from '../services/syncManager';
 import { isSupabaseConfigured } from '../services/supabaseClient';
+import { getCountryByName, getLocaleForLanguage } from '../data/countries';
+import { translate, type TranslationKey } from '../i18n/translations';
 import type {
+  AppLanguage,
   CardDensity,
   DashboardWidgetId,
   FontPairingId,
@@ -36,6 +39,9 @@ import type { DaybookBackupPayload } from '../services/exportService';
 
 interface AppContextValue {
   user: UserProfile | null;
+  language: AppLanguage;
+  locale: string;
+  t: (key: TranslationKey) => string;
   isLoading: boolean;
   planner: PlannerSnapshot;
   syncStatus: SyncStatus;
@@ -453,10 +459,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, [user, updateProfile]);
 
+  const activeLanguage: AppLanguage =
+    user?.language ?? getCountryByName(user?.country ?? '')?.defaultLanguage ?? 'en';
+  const activeLocale = getLocaleForLanguage(activeLanguage);
+  const t = useCallback((key: TranslationKey) => translate(activeLanguage, key), [activeLanguage]);
+
   return (
     <AppContext.Provider
       value={{
         user,
+        language: activeLanguage,
+        locale: activeLocale,
+        t,
         isLoading,
         planner,
         syncStatus,

@@ -1,10 +1,12 @@
-import type { DateFormat, FirstDayOfWeek } from '../types';
+import type { AppLanguage, DateFormat, FirstDayOfWeek } from '../types';
 
 export interface CountryConfig {
   code: string;
   name: string;
   currency: string;
   currencySymbol: string;
+  defaultLanguage: AppLanguage;
+  locale: string;
   defaultTimezone: string;
   timezones: string[];
   defaultDateFormat: DateFormat;
@@ -12,12 +14,28 @@ export interface CountryConfig {
   regions: string[];
 }
 
+export const LANGUAGE_OPTIONS: { id: AppLanguage; label: string; locale: string }[] = [
+  { id: 'id', label: 'Bahasa Indonesia', locale: 'id-ID' },
+  { id: 'en', label: 'English', locale: 'en-US' },
+  { id: 'ja', label: '日本語 (Japanese)', locale: 'ja-JP' },
+  { id: 'ms', label: 'Bahasa Melayu', locale: 'ms-MY' },
+  { id: 'zh', label: '中文 (Chinese)', locale: 'zh-CN' },
+  { id: 'ko', label: '한국어 (Korean)', locale: 'ko-KR' },
+  { id: 'th', label: 'ไทย (Thai)', locale: 'th-TH' },
+  { id: 'vi', label: 'Tiếng Việt', locale: 'vi-VN' },
+  { id: 'fr', label: 'Français', locale: 'fr-FR' },
+  { id: 'de', label: 'Deutsch', locale: 'de-DE' },
+  { id: 'nl', label: 'Nederlands', locale: 'nl-NL' },
+];
+
 export const COUNTRIES: CountryConfig[] = [
   {
     code: 'ID',
     name: 'Indonesia',
     currency: 'IDR',
     currencySymbol: 'Rp',
+    defaultLanguage: 'id',
+    locale: 'id-ID',
     defaultTimezone: 'Asia/Jakarta',
     timezones: ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -40,6 +58,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'India',
     currency: 'INR',
     currencySymbol: '₹',
+    defaultLanguage: 'en',
+    locale: 'en-IN',
     defaultTimezone: 'Asia/Kolkata',
     timezones: ['Asia/Kolkata'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -62,6 +82,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Japan',
     currency: 'JPY',
     currencySymbol: '¥',
+    defaultLanguage: 'ja',
+    locale: 'ja-JP',
     defaultTimezone: 'Asia/Tokyo',
     timezones: ['Asia/Tokyo'],
     defaultDateFormat: 'YYYY-MM-DD',
@@ -84,6 +106,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Malaysia',
     currency: 'MYR',
     currencySymbol: 'RM',
+    defaultLanguage: 'ms',
+    locale: 'ms-MY',
     defaultTimezone: 'Asia/Kuala_Lumpur',
     timezones: ['Asia/Kuala_Lumpur', 'Asia/Kuching'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -106,6 +130,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Singapore',
     currency: 'SGD',
     currencySymbol: 'S$',
+    defaultLanguage: 'en',
+    locale: 'en-SG',
     defaultTimezone: 'Asia/Singapore',
     timezones: ['Asia/Singapore'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -117,6 +143,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Thailand',
     currency: 'THB',
     currencySymbol: '฿',
+    defaultLanguage: 'th',
+    locale: 'th-TH',
     defaultTimezone: 'Asia/Bangkok',
     timezones: ['Asia/Bangkok'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -137,6 +165,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Vietnam',
     currency: 'VND',
     currencySymbol: '₫',
+    defaultLanguage: 'vi',
+    locale: 'vi-VN',
     defaultTimezone: 'Asia/Ho_Chi_Minh',
     timezones: ['Asia/Ho_Chi_Minh'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -157,6 +187,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'China',
     currency: 'CNY',
     currencySymbol: '¥',
+    defaultLanguage: 'zh',
+    locale: 'zh-CN',
     defaultTimezone: 'Asia/Shanghai',
     timezones: ['Asia/Shanghai', 'Asia/Urumqi'],
     defaultDateFormat: 'YYYY-MM-DD',
@@ -178,6 +210,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Hong Kong',
     currency: 'HKD',
     currencySymbol: 'HK$',
+    defaultLanguage: 'zh',
+    locale: 'zh-HK',
     defaultTimezone: 'Asia/Hong_Kong',
     timezones: ['Asia/Hong_Kong'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -189,6 +223,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Macau',
     currency: 'MOP',
     currencySymbol: 'MOP$',
+    defaultLanguage: 'zh',
+    locale: 'zh-MO',
     defaultTimezone: 'Asia/Macau',
     timezones: ['Asia/Macau'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -200,6 +236,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'South Korea',
     currency: 'KRW',
     currencySymbol: '₩',
+    defaultLanguage: 'ko',
+    locale: 'ko-KR',
     defaultTimezone: 'Asia/Seoul',
     timezones: ['Asia/Seoul'],
     defaultDateFormat: 'YYYY-MM-DD',
@@ -220,6 +258,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Taiwan',
     currency: 'TWD',
     currencySymbol: 'NT$',
+    defaultLanguage: 'zh',
+    locale: 'zh-TW',
     defaultTimezone: 'Asia/Taipei',
     timezones: ['Asia/Taipei'],
     defaultDateFormat: 'YYYY-MM-DD',
@@ -231,6 +271,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'France',
     currency: 'EUR',
     currencySymbol: '€',
+    defaultLanguage: 'fr',
+    locale: 'fr-FR',
     defaultTimezone: 'Europe/Paris',
     timezones: ['Europe/Paris'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -250,6 +292,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Germany',
     currency: 'EUR',
     currencySymbol: '€',
+    defaultLanguage: 'de',
+    locale: 'de-DE',
     defaultTimezone: 'Europe/Berlin',
     timezones: ['Europe/Berlin'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -269,6 +313,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Netherlands',
     currency: 'EUR',
     currencySymbol: '€',
+    defaultLanguage: 'nl',
+    locale: 'nl-NL',
     defaultTimezone: 'Europe/Amsterdam',
     timezones: ['Europe/Amsterdam'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -287,6 +333,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Australia',
     currency: 'AUD',
     currencySymbol: 'A$',
+    defaultLanguage: 'en',
+    locale: 'en-AU',
     defaultTimezone: 'Australia/Sydney',
     timezones: [
       'Australia/Sydney',
@@ -313,6 +361,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'New Zealand',
     currency: 'NZD',
     currencySymbol: 'NZ$',
+    defaultLanguage: 'en',
+    locale: 'en-NZ',
     defaultTimezone: 'Pacific/Auckland',
     timezones: ['Pacific/Auckland', 'Pacific/Chatham'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -324,6 +374,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Fiji',
     currency: 'FJD',
     currencySymbol: 'FJ$',
+    defaultLanguage: 'en',
+    locale: 'en-FJ',
     defaultTimezone: 'Pacific/Fiji',
     timezones: ['Pacific/Fiji'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -335,6 +387,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'United States',
     currency: 'USD',
     currencySymbol: '$',
+    defaultLanguage: 'en',
+    locale: 'en-US',
     defaultTimezone: 'America/New_York',
     timezones: [
       'America/New_York',
@@ -364,6 +418,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'United Kingdom',
     currency: 'GBP',
     currencySymbol: '£',
+    defaultLanguage: 'en',
+    locale: 'en-GB',
     defaultTimezone: 'Europe/London',
     timezones: ['Europe/London'],
     defaultDateFormat: 'DD/MM/YYYY',
@@ -375,6 +431,8 @@ export const COUNTRIES: CountryConfig[] = [
     name: 'Canada',
     currency: 'CAD',
     currencySymbol: 'C$',
+    defaultLanguage: 'en',
+    locale: 'en-CA',
     defaultTimezone: 'America/Toronto',
     timezones: [
       'America/Toronto',
@@ -399,6 +457,11 @@ export const COUNTRIES: CountryConfig[] = [
 
 export function getCountryByName(name: string): CountryConfig | undefined {
   return COUNTRIES.find((c) => c.name === name);
+}
+
+export function getLocaleForLanguage(lang?: AppLanguage): string {
+  const found = LANGUAGE_OPTIONS.find((l) => l.id === lang);
+  return found?.locale ?? 'en-US';
 }
 
 export function formatCurrency(amount: number, currencyCode: string): string {

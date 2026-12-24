@@ -42,6 +42,7 @@ export function createDefaultProfile(userId: string, email: string, displayName 
     firstDayOfWeek: 'monday',
     dateFormat: 'DD/MM/YYYY',
     currency: 'IDR',
+    language: 'id',
     theme: 'pastel-kawaii',
     fontPairing: 'caveat-nunito',
     fontSize: 'medium',

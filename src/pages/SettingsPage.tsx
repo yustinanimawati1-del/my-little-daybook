@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { COUNTRIES, getCountryByName } from '../data/countries';
+import { COUNTRIES, LANGUAGE_OPTIONS, getCountryByName } from '../data/countries';
 import { FONT_PAIRINGS } from '../data/themes';
-import type { AvatarId, DateFormat, FirstDayOfWeek, FontSize } from '../types';
+import type { AppLanguage, AvatarId, DateFormat, FirstDayOfWeek, FontSize } from '../types';
 import { AvatarDoodle, FlowerDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
 import { ThemePicker } from '../components/ui/ThemePicker';
@@ -14,6 +14,8 @@ const AVATARS: AvatarId[] = ['bear', 'rabbit', 'cat', 'chick', 'strawberry', 'te
 export const SettingsPage: React.FC = () => {
   const {
     user,
+    language,
+    t,
     syncState,
     syncNow,
     resolveConflict,
@@ -45,6 +47,7 @@ export const SettingsPage: React.FC = () => {
       region: meta.regions[0] ?? '',
       timezone: meta.defaultTimezone,
       currency: meta.currency,
+      language: meta.defaultLanguage,
       dateFormat: meta.defaultDateFormat,
       firstDayOfWeek: meta.defaultFirstDayOfWeek,
     });
@@ -57,15 +60,15 @@ export const SettingsPage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           {user.showDoodles && <FlowerDoodle size={24} />}
           <div>
-            <h1 className="font-hand text-3xl font-bold text-[var(--ink-primary)]">Settings</h1>
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Customize your stationery theme, fonts, profile, and calendar preferences.
-            </p>
+            <h1 className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
+              {t('settings.title')}
+            </h1>
+            <p className="text-xs text-[var(--ink-secondary)]">{t('settings.subtitle')}</p>
           </div>
         </div>
         {savedNotice && (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-            <Check className="h-3.5 w-3.5" /> Saved
+            <Check className="h-3.5 w-3.5" /> {t('settings.saved')}
           </span>
         )}
       </div>
@@ -217,7 +220,7 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
-              Country
+              {t('settings.country')}
             </label>
             <select
               value={user.country}
@@ -234,7 +237,7 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
-              Region / State
+              {t('settings.region')}
             </label>
             <select
               value={user.region}
@@ -254,7 +257,28 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
-              First Day of Week & Date Format
+              {t('settings.language')}
+            </label>
+            <select
+              value={language}
+              onChange={(e) => {
+                void updateProfile({ language: e.target.value as AppLanguage });
+                handleSaveToast();
+              }}
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+            >
+              {LANGUAGE_OPTIONS.map((lang) => (
+                <option key={lang.id} value={lang.id}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[11px] text-[var(--ink-muted)]">{t('settings.languageHint')}</p>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+              {t('settings.firstDayAndDate')}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <select
