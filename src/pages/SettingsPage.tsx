@@ -80,8 +80,8 @@ export const SettingsPage: React.FC = () => {
         </h2>
         <ThemePicker
           value={user.theme}
-          onChange={(t) => {
-            void setTheme(t);
+          onChange={(theme) => {
+            void setTheme(theme);
             handleSaveToast();
           }}
         />
