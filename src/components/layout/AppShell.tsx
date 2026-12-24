@@ -12,7 +12,6 @@ import {
   FileText,
   FolderHeart,
   Home,
-  Layers,
   LogOut,
   Menu,
   Palette,
@@ -33,7 +32,6 @@ import { useCreative } from '../../context/CreativeContext';
 import { THEMES } from '../../data/themes';
 import { exportElementAsJpg } from '../../services/exportService';
 import type { NavSection } from '../../types';
-import { UniversalCreativeCanvas } from '../creative/UniversalCreativeCanvas';
 import { AvatarDoodle, FlowerDoodle, HeartDoodle, StarDoodle } from '../doodles/DoodleIcons';
 
 interface NavItem {
@@ -76,8 +74,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     logout,
   } = useApp();
   const {
-    creativeCanvasOpen,
-    setCreativeCanvasOpen,
     setStickerPickerOpen,
     autosaveStatus,
     saveCreativeNow,
@@ -231,21 +227,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <span className="hidden lg:inline">Stickers</span>
             </button>
 
-            {/* Creative Canvas Toggle */}
-            <button
-              type="button"
-              onClick={() => setCreativeCanvasOpen(!creativeCanvasOpen)}
-              aria-label="Toggle creative canvas"
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-bold shadow-2xs transition ${
-                creativeCanvasOpen
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
-                  : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span className="hidden lg:inline">Canvas</span>
-            </button>
-
             {/* Autosave Indicator & Manual Save */}
             <button
               type="button"
@@ -396,7 +377,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Page Body */}
         <main id="daybook-export-root" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
-          <UniversalCreativeCanvas />
           {children}
         </main>
       </div>
