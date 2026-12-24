@@ -2,16 +2,13 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
-  LayoutGrid,
   Plus,
   SlidersHorizontal,
-  Trash2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatCurrency } from '../../data/countries';
 import { getQuoteForToday } from '../../data/quotes';
-import type { CustomWidget, DashboardWidgetId, DateFormat, PriorityLevel } from '../../types';
-import { parseLocalDateKey, toLocalDateKey } from '../../utils/dateUtils';
+import type { DashboardWidgetId, DateFormat, PriorityLevel } from '../../types';
 import {
   AvatarDoodle,
   BreadDoodle,
@@ -25,7 +22,6 @@ import {
   TeacupDoodle,
 } from '../doodles/DoodleIcons';
 import { StationeryCard } from '../ui/StationeryCard';
-import { CreateWidgetModal } from './CreateWidgetModal';
 import { CustomizeDashboardModal } from './CustomizeDashboardModal';
 
 function formatUserDate(date: Date, format: DateFormat): string {
@@ -51,18 +47,15 @@ export const DashboardPage: React.FC = () => {
     t,
     planner,
     setActiveSection,
-    setWidgetMode,
     togglePriority,
     addPriority,
     toggleScheduleBlock,
     toggleHabitToday,
     toggleReminder,
     toggleGrocery,
-    updatePlanner,
   } = useApp();
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
-  const [createWidgetOpen, setCreateWidgetOpen] = useState(false);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
 
@@ -75,7 +68,6 @@ export const DashboardPage: React.FC = () => {
   const visibleWidgets = user.dashboardPreferences.widgetOrder.filter(
     (id) => !user.dashboardPreferences.hiddenWidgets.includes(id),
   );
-  const customWidgets = planner.customWidgets ?? [];
 
   // Mini Calendar Grid
   const year = now.getFullYear();
@@ -96,107 +88,8 @@ export const DashboardPage: React.FC = () => {
     setNewPriorityText('');
   };
 
-  const toggleCustomChecklist = (widgetId: string, itemId: string) => {
-    updatePlanner((prev) => ({
-      ...prev,
-      customWidgets: (prev.customWidgets ?? []).map((w) =>
-        w.id === widgetId
-          ? {
-              ...w,
-              items: (w.items ?? []).map((it) =>
-                it.id === itemId ? { ...it, done: !it.done } : it,
-              ),
-            }
-          : w,
-      ),
-    }));
-  };
-
-  const deleteCustomWidget = (widgetId: string) => {
-    updatePlanner((prev) => ({
-      ...prev,
-      customWidgets: (prev.customWidgets ?? []).filter((w) => w.id !== widgetId),
-    }));
-  };
-
   const groceryTotal = planner.groceries.reduce((sum, item) => sum + item.estimatedPrice, 0);
   const groceryRemaining = planner.groceries.filter((g) => !g.purchased).length;
-
-  const renderCustomWidget = (cw: CustomWidget) => {
-    const todayKey = toLocalDateKey(now);
-    const daysDiff = cw.targetDate
-      ? Math.ceil(
-          (parseLocalDateKey(cw.targetDate).getTime() - parseLocalDateKey(todayKey).getTime()) /
-            (1000 * 60 * 60 * 24),
-        )
-      : 0;
-
-    return (
-      <StationeryCard
-        key={cw.id}
-        washi
-        className="flex flex-col justify-between"
-      >
-        <div
-          className="rounded-xl p-3"
-          style={{ backgroundColor: cw.color }}
-        >
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="font-round text-sm font-bold text-[#3F3538]">{cw.title}</h2>
-            <button
-              type="button"
-              onClick={() => deleteCustomWidget(cw.id)}
-              aria-label={`Remove ${cw.title}`}
-              className="rounded p-1 text-[#7A6B6E] hover:text-rose-600"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {cw.kind === 'note' && (
-            <p className="whitespace-pre-wrap text-xs text-[#4A3C39]">
-              {cw.content || '—'}
-            </p>
-          )}
-
-          {cw.kind === 'countdown' && (
-            <div className="py-2 text-center">
-              <div className="font-hand text-4xl font-bold text-[#3F3538]">
-                {daysDiff >= 0 ? `${daysDiff}` : '0'}
-              </div>
-              <div className="text-[11px] font-semibold text-[#6F6266]">
-                {cw.targetDate}
-              </div>
-            </div>
-          )}
-
-          {cw.kind === 'checklist' && (
-            <div className="space-y-1.5">
-              {(cw.items ?? []).map((it) => (
-                <button
-                  key={it.id}
-                  type="button"
-                  onClick={() => toggleCustomChecklist(cw.id, it.id)}
-                  className="flex w-full items-center gap-2 text-left text-xs text-[#3F3538]"
-                >
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                      it.done
-                        ? 'border-[#E889A2] bg-[#E889A2] text-white'
-                        : 'border-[#C9B8B2] bg-white'
-                    }`}
-                  >
-                    {it.done && <Check className="h-2.5 w-2.5" />}
-                  </span>
-                  <span className={it.done ? 'line-through opacity-60' : ''}>{it.text}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </StationeryCard>
-    );
-  };
 
   const renderWidget = (widgetId: DashboardWidgetId) => {
     switch (widgetId) {
@@ -776,22 +669,6 @@ export const DashboardPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
           <button
             type="button"
-            onClick={() => setCreateWidgetOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:opacity-95"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{t('dashboard.createWidget')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setWidgetMode(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
-          >
-            <LayoutGrid className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            <span>{t('dashboard.widgetMode')}</span>
-          </button>
-          <button
-            type="button"
             onClick={() => setCustomizeOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
           >
@@ -803,12 +680,10 @@ export const DashboardPage: React.FC = () => {
 
       {/* Responsive Widget Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {customWidgets.map((cw) => renderCustomWidget(cw))}
         {visibleWidgets.map((id) => renderWidget(id))}
       </div>
 
       <CustomizeDashboardModal open={customizeOpen} onClose={() => setCustomizeOpen(false)} />
-      <CreateWidgetModal open={createWidgetOpen} onClose={() => setCreateWidgetOpen(false)} />
     </div>
   );
 };

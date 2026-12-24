@@ -17,13 +17,6 @@
   ],
   "shortcuts": [
     {
-      "name": "Quick Widget Mode",
-      "short_name": "Widget",
-      "description": "Open compact priorities & habits widget",
-      "url": "/?mode=widget",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
-    },
-    {
       "name": "Daily Planner",
       "short_name": "Daily",
       "description": "Open today's schedule & tasks",

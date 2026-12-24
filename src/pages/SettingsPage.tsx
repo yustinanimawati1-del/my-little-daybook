@@ -25,7 +25,6 @@ export const SettingsPage: React.FC = () => {
     setFontSize,
     setCardDensity,
     setShowDoodles,
-    setWidgetMode,
     logout,
   } = useApp();
 
@@ -355,27 +354,6 @@ export const SettingsPage: React.FC = () => {
               <option value={60}>60 min</option>
             </select>
           </div>
-        </div>
-      </StationeryCard>
-
-      {/* Home Screen & Widgets */}
-      <StationeryCard>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-              {t('settings.widgetSectionTitle')}
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              {t('settings.widgetSectionSub')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setWidgetMode(true)}
-            className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95"
-          >
-            {t('settings.openWidgetView')}
-          </button>
         </div>
       </StationeryCard>
 

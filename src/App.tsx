@@ -6,7 +6,6 @@ import { BearDoodle } from './components/doodles/DoodleIcons';
 import { AppShell } from './components/layout/AppShell';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { ReminderSchedulerBanner } from './components/reminders/ReminderSchedulerBanner';
-import { CompactWidgetView } from './components/widget/CompactWidgetView';
 import { AppProvider, useApp } from './context/AppContext';
 import { CreativeProvider } from './context/CreativeContext';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
@@ -25,7 +24,7 @@ import { StickerStudioPage } from './pages/StickerStudioPage';
 import { TrashPage } from './pages/TrashPage';
 
 const AppContent: React.FC = () => {
-  const { user, isLoading, activeSection, widgetMode, setWidgetMode } = useApp();
+  const { user, isLoading, activeSection } = useApp();
 
   if (isLoading) {
     return (
@@ -44,10 +43,6 @@ const AppContent: React.FC = () => {
 
   if (!user.onboardingCompleted) {
     return <OnboardingFlow />;
-  }
-
-  if (widgetMode) {
-    return <CompactWidgetView onExitWidgetMode={() => setWidgetMode(false)} />;
   }
 
   return (
