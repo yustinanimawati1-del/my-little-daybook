@@ -32,7 +32,7 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 const BLOCK_COLORS = ['#FBE6A2', '#F7B7C8', '#BFE3D8', '#D7CEF2', '#CFE7F8'];
 
 export const DailyPlannerPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, locale, t, planner, updatePlanner } = useApp();
   const [selectedDate, setSelectedDate] = useState<string>(() => toLocalDateKey(new Date()));
 
   // Time block form state
@@ -85,7 +85,7 @@ export const DailyPlannerPage: React.FC = () => {
   };
 
   const selectedDateObj = parseLocalDateKey(selectedDate);
-  const weekdayLabel = selectedDateObj.toLocaleDateString('en-US', { weekday: 'long' });
+  const weekdayLabel = selectedDateObj.toLocaleDateString(locale, { weekday: 'long' });
 
   // Time Block CRUD
   const openNewBlock = () => {
@@ -281,7 +281,7 @@ export const DailyPlannerPage: React.FC = () => {
           {showDoodles && <NotebookDoodle size={40} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Daily Planner
+              {t('daily.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
               {weekdayLabel} · {formatDateByPreference(selectedDate, user.dateFormat)}
@@ -318,7 +318,7 @@ export const DailyPlannerPage: React.FC = () => {
             onClick={() => setSelectedDate(toLocalDateKey(new Date()))}
             className="rounded-xl bg-[var(--accent-primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:opacity-90"
           >
-            Today
+            {t('common.today')}
           </button>
         </div>
       </div>
@@ -332,10 +332,10 @@ export const DailyPlannerPage: React.FC = () => {
               {showDoodles && <TeacupDoodle size={26} />}
               <div>
                 <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                  Daily Schedule & Time Blocks
+                  {t('daily.scheduleTitle')}
                 </h2>
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  Plan gentle blocks of time
+                  {t('daily.scheduleSub')}
                 </p>
               </div>
             </div>
@@ -344,7 +344,7 @@ export const DailyPlannerPage: React.FC = () => {
               onClick={openNewBlock}
               className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
             >
-              <Plus className="h-3.5 w-3.5" /> Add Block
+              <Plus className="h-3.5 w-3.5" /> {t('daily.addBlock')}
             </button>
           </div>
 

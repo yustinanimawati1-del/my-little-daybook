@@ -36,7 +36,7 @@ const SOURCE_SECTIONS: ReminderSourceSection[] = [
 ];
 
 export const RemindersPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming');
   const [sourceFilter, setSourceFilter] = useState<'All' | ReminderSourceSection>('All');
   const [permission, setPermission] = useState<BrowserNotificationPermission>(() =>
@@ -254,10 +254,10 @@ export const RemindersPage: React.FC = () => {
           {showDoodles && <CloudDoodle size={36} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Reminders & Notifications
+              {t('reminders.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Gentle nudges connected to all your planner sections
+              {t('reminders.subtitle')}
             </p>
           </div>
         </div>
@@ -266,7 +266,7 @@ export const RemindersPage: React.FC = () => {
           onClick={openNewModal}
           className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
         >
-          <Plus className="h-4 w-4" /> New Reminder
+          <Plus className="h-4 w-4" /> {t('reminders.newReminder')}
         </button>
       </div>
 

@@ -18,7 +18,7 @@ const SPENDING_CATEGORIES = [
 ];
 
 export const BudgetTrackerPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [editingTxId, setEditingTxId] = useState<string | null>(null);
@@ -202,10 +202,10 @@ export const BudgetTrackerPage: React.FC = () => {
           {showDoodles && <ChickDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Budget Tracker
+              {t('budget.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Gentle monthly spending, savings & financial goals ({user.currency})
+              {user.currency}
             </p>
           </div>
         </div>
@@ -214,32 +214,32 @@ export const BudgetTrackerPage: React.FC = () => {
           onClick={openNewTx}
           className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
         >
-          <Plus className="h-4 w-4" /> Add Transaction
+          <Plus className="h-4 w-4" /> {t('budget.addTx')}
         </button>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StationeryCard className="bg-[var(--bg-soft-alt)]/70">
-          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Income</div>
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">{t('dashboard.income')}</div>
           <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             {formatCurrency(totals.income, user.currency)}
           </div>
         </StationeryCard>
         <StationeryCard className="bg-[var(--bg-soft)]/70">
-          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Expenses</div>
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">{t('budget.expenses')}</div>
           <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             {formatCurrency(totals.expenses, user.currency)}
           </div>
         </StationeryCard>
         <StationeryCard className="bg-[var(--accent-butter)]/45">
-          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Savings</div>
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">{t('dashboard.savedLabel')}</div>
           <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             {formatCurrency(totals.savings, user.currency)}
           </div>
         </StationeryCard>
         <StationeryCard>
-          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Unallocated</div>
+          <div className="text-[11px] font-bold text-[var(--ink-secondary)]">{t('budget.unallocated')}</div>
           <div className="font-hand mt-1 text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             {formatCurrency(netRemaining, user.currency)}
           </div>

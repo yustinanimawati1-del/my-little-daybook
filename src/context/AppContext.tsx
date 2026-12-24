@@ -51,6 +51,8 @@ interface AppContextValue {
   restoreBackup: (backup: DaybookBackupPayload) => Promise<void>;
   activeSection: NavSection;
   setActiveSection: (section: NavSection) => void;
+  widgetMode: boolean;
+  setWidgetMode: (open: boolean) => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, displayName?: string) => Promise<void>;
   loginDemo: () => Promise<void>;
@@ -91,7 +93,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [planner, setPlanner] = useState<PlannerSnapshot>(createInitialPlannerSnapshot);
-  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [activeSection, setActiveSection] = useState<NavSection>(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const param = new URLSearchParams(window.location.search).get('section');
+    return (param as NavSection) || 'dashboard';
+  });
+  const [widgetMode, setWidgetMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('mode') === 'widget';
+  });
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(
     typeof navigator !== 'undefined' && navigator.onLine ? 'synced' : 'offline',
   );
@@ -480,6 +490,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         restoreBackup,
         activeSection,
         setActiveSection,
+        widgetMode,
+        setWidgetMode,
         login,
         signup,
         loginDemo,

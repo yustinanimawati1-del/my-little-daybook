@@ -1,9 +1,11 @@
 import React from 'react';
 import { RotateCcw, Trash2 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { useCreative } from '../context/CreativeContext';
 import { StationeryCard } from '../components/ui/StationeryCard';
 
 export const TrashPage: React.FC = () => {
+  const { t } = useApp();
   const { creative, restoreTrashItem, permanentlyDeleteTrashItem, emptyTrash } = useCreative();
 
   const handlePermanentDelete = (id: string, title: string) => {
@@ -30,10 +32,10 @@ export const TrashPage: React.FC = () => {
           <Trash2 className="h-7 w-7 text-[var(--accent-primary)] shrink-0" />
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Recently Deleted (Trash)
+              {t('trash.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Restore accidentally deleted photos, custom stickers, notes, goals, or tasks
+              {t('trash.subtitle')}
             </p>
           </div>
         </div>

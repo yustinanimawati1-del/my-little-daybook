@@ -2,13 +2,16 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  LayoutGrid,
   Plus,
   SlidersHorizontal,
+  Trash2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatCurrency } from '../../data/countries';
 import { getQuoteForToday } from '../../data/quotes';
-import type { DashboardWidgetId, DateFormat, PriorityLevel } from '../../types';
+import type { CustomWidget, DashboardWidgetId, DateFormat, PriorityLevel } from '../../types';
+import { parseLocalDateKey, toLocalDateKey } from '../../utils/dateUtils';
 import {
   AvatarDoodle,
   BreadDoodle,
@@ -22,6 +25,7 @@ import {
   TeacupDoodle,
 } from '../doodles/DoodleIcons';
 import { StationeryCard } from '../ui/StationeryCard';
+import { CreateWidgetModal } from './CreateWidgetModal';
 import { CustomizeDashboardModal } from './CustomizeDashboardModal';
 
 function formatUserDate(date: Date, format: DateFormat): string {
@@ -47,15 +51,18 @@ export const DashboardPage: React.FC = () => {
     t,
     planner,
     setActiveSection,
+    setWidgetMode,
     togglePriority,
     addPriority,
     toggleScheduleBlock,
     toggleHabitToday,
     toggleReminder,
     toggleGrocery,
+    updatePlanner,
   } = useApp();
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [createWidgetOpen, setCreateWidgetOpen] = useState(false);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
 
@@ -68,11 +75,12 @@ export const DashboardPage: React.FC = () => {
   const visibleWidgets = user.dashboardPreferences.widgetOrder.filter(
     (id) => !user.dashboardPreferences.hiddenWidgets.includes(id),
   );
+  const customWidgets = planner.customWidgets ?? [];
 
   // Mini Calendar Grid
   const year = now.getFullYear();
   const month = now.getMonth();
-  const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+  const firstDayOfMonth = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startOffset =
     user.firstDayOfWeek === 'monday' ? (firstDayOfMonth + 6) % 7 : firstDayOfMonth;
@@ -88,8 +96,107 @@ export const DashboardPage: React.FC = () => {
     setNewPriorityText('');
   };
 
+  const toggleCustomChecklist = (widgetId: string, itemId: string) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      customWidgets: (prev.customWidgets ?? []).map((w) =>
+        w.id === widgetId
+          ? {
+              ...w,
+              items: (w.items ?? []).map((it) =>
+                it.id === itemId ? { ...it, done: !it.done } : it,
+              ),
+            }
+          : w,
+      ),
+    }));
+  };
+
+  const deleteCustomWidget = (widgetId: string) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      customWidgets: (prev.customWidgets ?? []).filter((w) => w.id !== widgetId),
+    }));
+  };
+
   const groceryTotal = planner.groceries.reduce((sum, item) => sum + item.estimatedPrice, 0);
   const groceryRemaining = planner.groceries.filter((g) => !g.purchased).length;
+
+  const renderCustomWidget = (cw: CustomWidget) => {
+    const todayKey = toLocalDateKey(now);
+    const daysDiff = cw.targetDate
+      ? Math.ceil(
+          (parseLocalDateKey(cw.targetDate).getTime() - parseLocalDateKey(todayKey).getTime()) /
+            (1000 * 60 * 60 * 24),
+        )
+      : 0;
+
+    return (
+      <StationeryCard
+        key={cw.id}
+        washi
+        className="flex flex-col justify-between"
+      >
+        <div
+          className="rounded-xl p-3"
+          style={{ backgroundColor: cw.color }}
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="font-round text-sm font-bold text-[#3F3538]">{cw.title}</h2>
+            <button
+              type="button"
+              onClick={() => deleteCustomWidget(cw.id)}
+              aria-label={`Remove ${cw.title}`}
+              className="rounded p-1 text-[#7A6B6E] hover:text-rose-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {cw.kind === 'note' && (
+            <p className="whitespace-pre-wrap text-xs text-[#4A3C39]">
+              {cw.content || '—'}
+            </p>
+          )}
+
+          {cw.kind === 'countdown' && (
+            <div className="py-2 text-center">
+              <div className="font-hand text-4xl font-bold text-[#3F3538]">
+                {daysDiff >= 0 ? `${daysDiff}` : '0'}
+              </div>
+              <div className="text-[11px] font-semibold text-[#6F6266]">
+                {cw.targetDate}
+              </div>
+            </div>
+          )}
+
+          {cw.kind === 'checklist' && (
+            <div className="space-y-1.5">
+              {(cw.items ?? []).map((it) => (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => toggleCustomChecklist(cw.id, it.id)}
+                  className="flex w-full items-center gap-2 text-left text-xs text-[#3F3538]"
+                >
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                      it.done
+                        ? 'border-[#E889A2] bg-[#E889A2] text-white'
+                        : 'border-[#C9B8B2] bg-white'
+                    }`}
+                  >
+                    {it.done && <Check className="h-2.5 w-2.5" />}
+                  </span>
+                  <span className={it.done ? 'line-through opacity-60' : ''}>{it.text}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </StationeryCard>
+    );
+  };
 
   const renderWidget = (widgetId: DashboardWidgetId) => {
     switch (widgetId) {
@@ -101,9 +208,11 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <TeacupDoodle size={28} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Today’s Schedule
+                    {t('dashboard.schedule')}
                   </h2>
-                  <p className="text-[11px] text-[var(--ink-muted)]">Gentle time blocks</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    {t('dashboard.scheduleSub')}
+                  </p>
                 </div>
               </div>
               <button
@@ -111,7 +220,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('daily')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Open <ArrowRight className="h-3 w-3" />
+                {t('dashboard.open')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -162,11 +271,11 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <StarDoodle size={24} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Today’s Priorities
+                    {t('dashboard.priorities')}
                   </h2>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    {planner.priorities.filter((p) => p.completed).length} of{' '}
-                    {planner.priorities.length} done
+                    {planner.priorities.filter((p) => p.completed).length} /{' '}
+                    {planner.priorities.length} {t('dashboard.doneOf')}
                   </p>
                 </div>
               </div>
@@ -175,7 +284,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('daily')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Planner <ArrowRight className="h-3 w-3" />
+                {t('dashboard.planner')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -184,7 +293,7 @@ export const DashboardPage: React.FC = () => {
                 type="text"
                 value={newPriorityText}
                 onChange={(e) => setNewPriorityText(e.target.value)}
-                placeholder="Add a priority..."
+                placeholder={t('dashboard.addPriorityPlaceholder')}
                 className="min-w-0 flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
               <select
@@ -199,7 +308,7 @@ export const DashboardPage: React.FC = () => {
               </select>
               <button
                 type="submit"
-                aria-label="Add priority"
+                aria-label={t('common.add')}
                 className="inline-flex items-center justify-center rounded-xl bg-[var(--accent-primary)] px-2.5 py-1.5 text-white hover:opacity-95"
               >
                 <Plus className="h-4 w-4" />
@@ -258,7 +367,8 @@ export const DashboardPage: React.FC = () => {
                   {now.toLocaleString(locale, { month: 'long', year: 'numeric' })}
                 </h2>
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  Starts on {user.firstDayOfWeek === 'monday' ? 'Monday' : 'Sunday'}
+                  {t('dashboard.startsOn')}{' '}
+                  {user.firstDayOfWeek === 'monday' ? t('dashboard.monday') : t('dashboard.sunday')}
                 </p>
               </div>
               <button
@@ -266,7 +376,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('calendar')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Full view <ArrowRight className="h-3 w-3" />
+                {t('dashboard.fullView')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -307,9 +417,9 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <PlantDoodle size={28} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Habit Progress
+                    {t('dashboard.habits')}
                   </h2>
-                  <p className="text-[11px] text-[var(--ink-muted)]">Gentle daily streaks</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">{t('dashboard.habitsSub')}</p>
                 </div>
               </div>
               <button
@@ -317,7 +427,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('habits')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                All habits <ArrowRight className="h-3 w-3" />
+                {t('dashboard.allHabits')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -344,7 +454,7 @@ export const DashboardPage: React.FC = () => {
                     </span>
                   </div>
                   <span className="shrink-0 rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink-secondary)]">
-                    {habit.streak}d streak
+                    {habit.streak}d {t('dashboard.streak')}
                   </span>
                 </button>
               ))}
@@ -360,9 +470,9 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <HeartDoodle size={22} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Goal Progress
+                    {t('dashboard.goals')}
                   </h2>
-                  <p className="text-[11px] text-[var(--ink-muted)]">Short, medium & long-term</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">{t('dashboard.goalsSub')}</p>
                 </div>
               </div>
               <button
@@ -370,7 +480,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('goals')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Goals <ArrowRight className="h-3 w-3" />
+                {t('nav.goals')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -405,9 +515,11 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <CloudDoodle size={28} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Upcoming Reminders
+                    {t('dashboard.reminders')}
                   </h2>
-                  <p className="text-[11px] text-[var(--ink-muted)]">Gentle nudges</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    {t('dashboard.remindersSub')}
+                  </p>
                 </div>
               </div>
               <button
@@ -415,7 +527,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('reminders')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Manage <ArrowRight className="h-3 w-3" />
+                {t('dashboard.manage')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -464,9 +576,9 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <BreadDoodle size={28} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Today’s Meal Plan
+                    {t('dashboard.meals')}
                   </h2>
-                  <p className="text-[11px] text-[var(--ink-muted)]">Warm home meals</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">{t('dashboard.mealsSub')}</p>
                 </div>
               </div>
               <button
@@ -474,7 +586,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('meals')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Menu <ArrowRight className="h-3 w-3" />
+                {t('dashboard.menu')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -504,10 +616,11 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <ShoppingBasketDoodle size={28} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Grocery List
+                    {t('dashboard.groceries')}
                   </h2>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    {groceryRemaining} left · Est. {formatCurrency(groceryTotal, user.currency)}
+                    {groceryRemaining} {t('dashboard.left')} ·{' '}
+                    {formatCurrency(groceryTotal, user.currency)}
                   </p>
                 </div>
               </div>
@@ -516,7 +629,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('groceries')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                List <ArrowRight className="h-3 w-3" />
+                {t('dashboard.list')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
@@ -569,10 +682,10 @@ export const DashboardPage: React.FC = () => {
                 {showDoodles && <StrawberryDoodle size={26} />}
                 <div>
                   <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    Budget Summary
+                    {t('dashboard.budget')}
                   </h2>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    {spentPct}% of monthly budget used
+                    {spentPct}% {t('dashboard.budgetUsed')}
                   </p>
                 </div>
               </div>
@@ -581,25 +694,31 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveSection('budget')}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                Details <ArrowRight className="h-3 w-3" />
+                {t('dashboard.details')} <ArrowRight className="h-3 w-3" />
               </button>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-[var(--bg-soft-alt)] p-2">
-                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">Income</div>
+                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">
+                  {t('dashboard.income')}
+                </div>
                 <div className="mt-0.5 text-xs font-extrabold text-[var(--ink-primary)]">
                   {formatCurrency(planner.budget.income, user.currency)}
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--bg-soft)] p-2">
-                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">Spent</div>
+                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">
+                  {t('dashboard.spent')}
+                </div>
                 <div className="mt-0.5 text-xs font-extrabold text-[var(--ink-primary)]">
                   {formatCurrency(planner.budget.expenses, user.currency)}
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--accent-butter)]/50 p-2">
-                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">Saved</div>
+                <div className="text-[10px] font-bold text-[var(--ink-secondary)]">
+                  {t('dashboard.savedLabel')}
+                </div>
                 <div className="mt-0.5 text-xs font-extrabold text-[var(--ink-primary)]">
                   {formatCurrency(planner.budget.savings, user.currency)}
                 </div>
@@ -619,7 +738,7 @@ export const DashboardPage: React.FC = () => {
               {showDoodles && <FlowerDoodle size={28} className="shrink-0 mt-0.5" />}
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                  Daily Inspiration
+                  {t('dashboard.quote')}
                 </div>
                 <p className="font-hand mt-1 text-2xl leading-snug text-[var(--ink-primary)]">
                   “{quote.text}”
@@ -654,7 +773,23 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <button
+            type="button"
+            onClick={() => setCreateWidgetOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:opacity-95"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{t('dashboard.createWidget')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setWidgetMode(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+          >
+            <LayoutGrid className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            <span>{t('dashboard.widgetMode')}</span>
+          </button>
           <button
             type="button"
             onClick={() => setCustomizeOpen(true)}
@@ -668,10 +803,12 @@ export const DashboardPage: React.FC = () => {
 
       {/* Responsive Widget Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {customWidgets.map((cw) => renderCustomWidget(cw))}
         {visibleWidgets.map((id) => renderWidget(id))}
       </div>
 
       <CustomizeDashboardModal open={customizeOpen} onClose={() => setCustomizeOpen(false)} />
+      <CreateWidgetModal open={createWidgetOpen} onClose={() => setCreateWidgetOpen(false)} />
     </div>
   );
 };

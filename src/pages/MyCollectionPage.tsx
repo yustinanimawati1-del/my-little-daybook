@@ -19,7 +19,7 @@ const PAGES: { id: NavSection; label: string }[] = [
 ];
 
 export const MyCollectionPage: React.FC = () => {
-  const { setActiveSection } = useApp();
+  const { setActiveSection, t } = useApp();
   const {
     creative,
     updatePhoto,
@@ -157,7 +157,7 @@ export const MyCollectionPage: React.FC = () => {
           <FlowerDoodle size={32} className="shrink-0" />
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              My Collection
+              {t('collection.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
               {creative.photos.length} photos · {creative.customStickers.length} custom stickers ·{' '}

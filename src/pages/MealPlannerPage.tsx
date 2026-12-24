@@ -24,7 +24,7 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 const MEAL_CATEGORIES: MealCategory[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
 export const MealPlannerPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [cursorDate, setCursorDate] = useState<string>(() => toLocalDateKey(new Date()));
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -215,11 +215,11 @@ export const MealPlannerPage: React.FC = () => {
           {showDoodles && <BreadDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Weekly Meal Planner
+              {t('meals.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
               {formatDateByPreference(weekDays[0], user.dateFormat)} –{' '}
-              {formatDateByPreference(weekDays[6], user.dateFormat)} · Est. week cost:{' '}
+              {formatDateByPreference(weekDays[6], user.dateFormat)} ·{' '}
               {formatCurrency(weeklyEstimatedCost, user.currency)}
             </p>
           </div>
@@ -239,7 +239,7 @@ export const MealPlannerPage: React.FC = () => {
             onClick={() => setCursorDate(todayKey)}
             className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
           >
-            This Week
+            {t('meals.thisWeek')}
           </button>
           <button
             type="button"
@@ -255,14 +255,14 @@ export const MealPlannerPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-soft-alt)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] hover:opacity-90"
           >
             <ShoppingBasket className="h-3.5 w-3.5 text-emerald-700" />
-            Send Week to Groceries
+            {t('meals.sendWeek')}
           </button>
           <button
             type="button"
             onClick={() => openNewMeal(todayKey)}
             className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
           >
-            <Plus className="h-3.5 w-3.5" /> Add Meal
+            <Plus className="h-3.5 w-3.5" /> {t('meals.addMeal')}
           </button>
         </div>
       </div>

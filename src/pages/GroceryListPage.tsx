@@ -7,7 +7,7 @@ import { ShoppingBasketDoodle, StrawberryDoodle } from '../components/doodles/Do
 import { StationeryCard } from '../components/ui/StationeryCard';
 
 export const GroceryListPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -256,10 +256,10 @@ export const GroceryListPage: React.FC = () => {
           {showDoodles && <ShoppingBasketDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Grocery List
+              {t('groceries.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Organize essentials & little treats
+              {t('groceries.subtitle')}
             </p>
           </div>
         </div>
@@ -279,7 +279,7 @@ export const GroceryListPage: React.FC = () => {
             onClick={() => openNewItem('need')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
           >
-            <Plus className="h-4 w-4" /> Add Item
+            <Plus className="h-4 w-4" /> {t('groceries.addItem')}
           </button>
         </div>
       </div>

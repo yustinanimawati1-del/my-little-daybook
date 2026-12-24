@@ -25,6 +25,7 @@ export const SettingsPage: React.FC = () => {
     setFontSize,
     setCardDensity,
     setShowDoodles,
+    setWidgetMode,
     logout,
   } = useApp();
 
@@ -76,7 +77,7 @@ export const SettingsPage: React.FC = () => {
       {/* Appearance */}
       <StationeryCard>
         <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
-          Appearance & Themes
+          {t('settings.appearance')}
         </h2>
         <ThemePicker
           value={user.theme}
@@ -89,7 +90,7 @@ export const SettingsPage: React.FC = () => {
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              Font Pairing
+              {t('settings.fontPairing')}
             </label>
             <select
               value={user.fontPairing}
@@ -109,7 +110,7 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              Font Size
+              {t('settings.fontSize')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(['small', 'medium', 'large'] as FontSize[]).map((sz) => (
@@ -120,13 +121,13 @@ export const SettingsPage: React.FC = () => {
                     void setFontSize(sz);
                     handleSaveToast();
                   }}
-                  className={`rounded-xl border py-2 text-xs font-bold capitalize ${
+                  className={`rounded-xl border py-2 text-xs font-bold ${
                     user.fontSize === sz
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                       : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                   }`}
                 >
-                  {sz}
+                  {t(`settings.${sz}`)}
                 </button>
               ))}
             </div>
@@ -134,7 +135,7 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              Card Density
+              {t('dashboard.cardDensity')}
             </label>
             <div className="grid grid-cols-2 gap-2">
               {(['cozy', 'compact'] as const).map((d) => (
@@ -145,13 +146,13 @@ export const SettingsPage: React.FC = () => {
                     void setCardDensity(d);
                     handleSaveToast();
                   }}
-                  className={`rounded-xl border py-2 text-xs font-bold capitalize ${
+                  className={`rounded-xl border py-2 text-xs font-bold ${
                     user.cardDensity === d
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                       : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                   }`}
                 >
-                  {d}
+                  {t(`dashboard.${d}`)}
                 </button>
               ))}
             </div>
@@ -159,7 +160,7 @@ export const SettingsPage: React.FC = () => {
 
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              Doodle Decorations
+              {t('settings.doodleDecor')}
             </label>
             <button
               type="button"
@@ -173,7 +174,7 @@ export const SettingsPage: React.FC = () => {
                   : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
               }`}
             >
-              {user.showDoodles ? 'Visible' : 'Hidden'}
+              {user.showDoodles ? t('settings.visible') : t('settings.hidden')}
             </button>
           </div>
         </div>
@@ -182,7 +183,7 @@ export const SettingsPage: React.FC = () => {
       {/* Profile & Region */}
       <StationeryCard>
         <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
-          Profile & Region
+          {t('settings.profileRegion')}
         </h2>
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -208,7 +209,7 @@ export const SettingsPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
-              Display Name
+              {t('settings.displayName')}
             </label>
             <input
               type="text"
@@ -312,12 +313,12 @@ export const SettingsPage: React.FC = () => {
       {/* Notifications */}
       <StationeryCard>
         <h2 className="font-round mb-3 text-base font-bold text-[var(--ink-primary)]">
-          Notifications & Reminders
+          {t('settings.notifications')}
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              In-App & Browser Reminders
+              {t('settings.inAppReminders')}
             </label>
             <button
               type="button"
@@ -333,12 +334,12 @@ export const SettingsPage: React.FC = () => {
                   : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
               }`}
             >
-              {user.notificationsEnabled !== false ? 'Enabled' : 'Paused'}
+              {user.notificationsEnabled !== false ? t('settings.enabled') : t('settings.paused')}
             </button>
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
-              Default Snooze Duration
+              {t('settings.defaultSnooze')}
             </label>
             <select
               value={user.defaultSnoozeMinutes ?? 10}
@@ -348,12 +349,33 @@ export const SettingsPage: React.FC = () => {
               }}
               className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
-              <option value={5}>5 minutes</option>
-              <option value={10}>10 minutes</option>
-              <option value={30}>30 minutes</option>
-              <option value={60}>1 hour</option>
+              <option value={5}>5 min</option>
+              <option value={10}>10 min</option>
+              <option value={30}>30 min</option>
+              <option value={60}>60 min</option>
             </select>
           </div>
+        </div>
+      </StationeryCard>
+
+      {/* Home Screen & Widgets */}
+      <StationeryCard>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+              {t('settings.widgetSectionTitle')}
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              {t('settings.widgetSectionSub')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWidgetMode(true)}
+            className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95"
+          >
+            {t('settings.openWidgetView')}
+          </button>
         </div>
       </StationeryCard>
 
@@ -362,20 +384,20 @@ export const SettingsPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-              Data & Cloud Sync
+              {t('settings.dataSync')}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              Storage: IndexedDB (Offline-first) ·{' '}
-              {syncState.cloudEnabled ? 'Supabase Cloud Connected' : 'Local Mode (configure .env for cloud)'}
+              IndexedDB (Offline-first) ·{' '}
+              {syncState.cloudEnabled ? 'Supabase Cloud' : 'Local Mode'}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--ink-secondary)]">
               <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-0.5 capitalize text-[var(--ink-primary)]">
                 Status: {syncState.status.replace('_', ' ')}
               </span>
-              <span>Pending offline changes: {syncState.pendingCount}</span>
+              <span>Pending: {syncState.pendingCount}</span>
               {syncState.lastSyncedAt && (
                 <span>
-                  · Last synced: {new Date(syncState.lastSyncedAt).toLocaleTimeString()}
+                  · {new Date(syncState.lastSyncedAt).toLocaleTimeString()}
                 </span>
               )}
             </div>
@@ -391,7 +413,7 @@ export const SettingsPage: React.FC = () => {
             onClick={() => void syncNow()}
             className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
           >
-            Sync Now
+            {t('settings.syncNow')}
           </button>
         </div>
 
@@ -428,15 +450,19 @@ export const SettingsPage: React.FC = () => {
       <StationeryCard>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">Account</h2>
-            <p className="text-xs text-[var(--ink-secondary)]">Signed in as {user.email}</p>
+            <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+              {t('settings.account')}
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {t('settings.signedInAs')} {user.email}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => void logout()}
             className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
           >
-            Sign Out
+            {t('nav.signOut')}
           </button>
         </div>
       </StationeryCard>

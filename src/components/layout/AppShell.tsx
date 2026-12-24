@@ -177,7 +177,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="flex items-center justify-center gap-2 py-1 opacity-85">
               <FlowerDoodle size={18} />
               <span className="font-hand text-sm text-[var(--ink-secondary)]">
-                write a little today
+                {t('nav.writeToday')}
               </span>
               <StarDoodle size={16} />
             </div>
@@ -220,27 +220,27 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <button
               type="button"
               onClick={() => setStickerPickerOpen(true)}
-              aria-label="Open sticker picker"
+              aria-label={t('topbar.stickers')}
               className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
             >
               <Sticker className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span className="hidden lg:inline">Stickers</span>
+              <span className="hidden lg:inline">{t('topbar.stickers')}</span>
             </button>
 
             {/* Autosave Indicator & Manual Save */}
             <button
               type="button"
               onClick={() => void saveCreativeNow()}
-              title="Autosave status (click to save now)"
+              title={t('common.save')}
               className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
             >
               <Save className="h-3 w-3 text-[var(--accent-primary)]" />
               <span>
                 {autosaveStatus === 'saving'
-                  ? 'Saving...'
+                  ? t('topbar.saving')
                   : autosaveStatus === 'error'
                     ? 'Save Error'
-                    : 'Saved'}
+                    : t('topbar.saved')}
               </span>
             </button>
 
@@ -302,7 +302,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
                     >
                       <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      <span>Save Page as JPG</span>
+                      <span>{t('topbar.saveJpg')}</span>
                     </button>
                     <button
                       type="button"
@@ -313,7 +313,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
                     >
                       <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      <span>Print Page</span>
+                      <span>{t('topbar.printPage')}</span>
                     </button>
                   </div>
                 </>
@@ -325,7 +325,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <button
                 type="button"
                 onClick={() => setThemePopoverOpen((o) => !o)}
-                aria-label="Switch theme"
+                aria-label={t('topbar.theme')}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
               >
                 <Palette className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
@@ -340,7 +340,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   />
                   <div className="paper-card absolute right-0 z-40 mt-2 w-56 p-2.5">
                     <div className="mb-1.5 px-2 text-[11px] font-bold uppercase tracking-wide text-[var(--ink-muted)]">
-                      Stationery Theme
+                      {t('topbar.stationeryTheme')}
                     </div>
                     <div className="space-y-1">
                       {THEMES.map((t) => {
@@ -406,7 +406,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
                 }`}
               />
-              <span className="mt-0.5">{item.shortLabel}</span>
+              <span className="mt-0.5 truncate max-w-[64px]">{t(`nav.${item.id}`)}</span>
             </button>
           );
         })}
@@ -421,7 +421,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           }`}
         >
           <Menu className="h-5 w-5 text-[var(--ink-muted)]" />
-          <span className="mt-0.5">More</span>
+          <span className="mt-0.5">{t('nav.more')}</span>
         </button>
       </nav>
 
@@ -433,7 +433,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="flex items-center gap-2">
                 <FlowerDoodle size={20} />
                 <span className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                  More Journal Pages
+                  {t('nav.morePages')}
                 </span>
               </div>
               <button
@@ -462,7 +462,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{t(`nav.${item.id}`)}</span>
                   </button>
                 );
               })}
@@ -474,7 +474,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-soft)] py-2.5 text-xs font-bold text-[var(--ink-secondary)]"
             >
               <LogOut className="h-4 w-4" />
-              <span>Sign out</span>
+              <span>{t('nav.signOut')}</span>
             </button>
           </div>
         </div>

@@ -38,7 +38,7 @@ const DESTINATIONS: { id: NavSection; label: string }[] = [
 ];
 
 export const PhotoJournalPage: React.FC = () => {
-  const { user, setActiveSection } = useApp();
+  const { user, t, setActiveSection } = useApp();
   const {
     creative,
     addPhoto,
@@ -161,10 +161,10 @@ export const PhotoJournalPage: React.FC = () => {
           {user.showDoodles && <StrawberryDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Photo Journal
+              {t('photos.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Collect memories, customize 11 aesthetic frames, and reuse across pages
+              {t('photos.subtitle')}
             </p>
           </div>
         </div>
@@ -175,14 +175,14 @@ export const PhotoJournalPage: React.FC = () => {
             onClick={() => galleryInputRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
           >
-            <ImagePlus className="h-4 w-4" /> Upload Photos
+            <ImagePlus className="h-4 w-4" /> {t('photos.upload')}
           </button>
           <button
             type="button"
             onClick={() => void openLiveCamera()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
           >
-            <Camera className="h-4 w-4 text-[var(--accent-primary)]" /> Take Photo
+            <Camera className="h-4 w-4 text-[var(--accent-primary)]" /> {t('photos.takePhoto')}
           </button>
           <input
             ref={galleryInputRef}

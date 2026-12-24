@@ -21,7 +21,7 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 const CANVAS_SIZE = 280;
 
 export const StickerStudioPage: React.FC = () => {
-  const { activeSection, setActiveSection } = useApp();
+  const { activeSection, setActiveSection, t } = useApp();
   const {
     creative,
     addCustomSticker,
@@ -303,10 +303,10 @@ export const StickerStudioPage: React.FC = () => {
           <Sparkles className="h-8 w-8 text-[var(--accent-primary)] shrink-0" />
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Sticker Studio & Library
+              {t('stickers.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Turn photos into custom cutout stickers or browse 27 built-in categories
+              {t('stickers.subtitle')}
             </p>
           </div>
         </div>

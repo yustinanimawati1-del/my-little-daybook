@@ -13,19 +13,19 @@ import {
 } from '../../services/exportService';
 import { StationeryCard } from '../ui/StationeryCard';
 
-const PDF_SECTIONS: { id: PdfExportSection; label: string }[] = [
-  { id: 'daily', label: 'Daily Tasks' },
-  { id: 'goals', label: 'Goals' },
-  { id: 'habits', label: 'Habits' },
-  { id: 'meals', label: 'Meal Plan' },
-  { id: 'groceries', label: 'Grocery List' },
-  { id: 'budget', label: 'Budget Summary' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'reminders', label: 'Reminders' },
+const PDF_SECTIONS: { id: PdfExportSection; navKey: 'daily' | 'goals' | 'habits' | 'meals' | 'groceries' | 'budget' | 'notes' | 'reminders' }[] = [
+  { id: 'daily', navKey: 'daily' },
+  { id: 'goals', navKey: 'goals' },
+  { id: 'habits', navKey: 'habits' },
+  { id: 'meals', navKey: 'meals' },
+  { id: 'groceries', navKey: 'groceries' },
+  { id: 'budget', navKey: 'budget' },
+  { id: 'notes', navKey: 'notes' },
+  { id: 'reminders', navKey: 'reminders' },
 ];
 
 export const ExportBackupCard: React.FC = () => {
-  const { user, planner, restoreBackup } = useApp();
+  const { user, planner, restoreBackup, t } = useApp();
   const { creative, replaceCreativeData, storageUsage, autosaveError } = useCreative();
   const [selectedSections, setSelectedSections] = useState<PdfExportSection[]>([
     'daily',
@@ -110,10 +110,10 @@ export const ExportBackupCard: React.FC = () => {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-            Export & Backup
+            {t('settings.exportBackup')}
           </h2>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Save planner pages as JPG, PDF, or print, and back up journals, photos & stickers as JSON.
+            {t('settings.exportBackupSub')}
           </p>
           {storageUsage.usedBytes > 0 && (
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink-muted)]">
@@ -142,7 +142,7 @@ export const ExportBackupCard: React.FC = () => {
           className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
         >
           <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          Export Page as JPG
+          {t('settings.exportJpg')}
         </button>
         <button
           type="button"
@@ -150,7 +150,7 @@ export const ExportBackupCard: React.FC = () => {
           className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
         >
           <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          Print Planner
+          {t('settings.printPlanner')}
         </button>
         <button
           type="button"
@@ -158,7 +158,7 @@ export const ExportBackupCard: React.FC = () => {
           className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
         >
           <FileJson className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          Export JSON Backup
+          {t('settings.exportJson')}
         </button>
       </div>
 
@@ -166,7 +166,7 @@ export const ExportBackupCard: React.FC = () => {
       <div className="mt-4 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold text-[var(--ink-primary)]">
-            Select Content for PDF Export
+            {t('settings.selectPdf')}
           </span>
           <button
             type="button"
@@ -174,7 +174,7 @@ export const ExportBackupCard: React.FC = () => {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-95"
           >
             <FileDown className="h-3.5 w-3.5" />
-            Export PDF
+            {t('settings.exportPdf')}
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ export const ExportBackupCard: React.FC = () => {
                     : 'border-[var(--border-paper)] bg-white text-[var(--ink-secondary)]'
                 }`}
               >
-                {sec.label}
+                {t(`nav.${sec.navKey}`)}
               </button>
             );
           })}
@@ -203,7 +203,7 @@ export const ExportBackupCard: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs font-bold text-[var(--ink-primary)]">
-              Restore from JSON Backup
+              {t('settings.restoreJson')}
             </div>
             <p className="text-[11px] text-[var(--ink-secondary)]">
               Backups are validated before any existing data is replaced.
@@ -211,7 +211,7 @@ export const ExportBackupCard: React.FC = () => {
           </div>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
             <Upload className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            <span>Choose Backup File</span>
+            <span>{t('settings.chooseFile')}</span>
             <input
               ref={fileInputRef}
               type="file"

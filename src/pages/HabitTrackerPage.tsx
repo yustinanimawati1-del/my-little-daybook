@@ -15,7 +15,7 @@ const HABIT_COLORS = ['#BFE3D8', '#F7B7C8', '#FBE6A2', '#DCD4F5', '#CFE7F8'];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const HabitTrackerPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [freqFilter, setFreqFilter] = useState<'all' | HabitFrequency>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -164,10 +164,10 @@ export const HabitTrackerPage: React.FC = () => {
           {showDoodles && <PlantDoodle size={36} />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Habit Tracker
+              {t('habits.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Gentle routines, one small step at a time
+              {t('habits.subtitle')}
             </p>
           </div>
         </div>
@@ -176,7 +176,7 @@ export const HabitTrackerPage: React.FC = () => {
           onClick={openNewHabit}
           className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
         >
-          <Plus className="h-4 w-4" /> New Habit
+          <Plus className="h-4 w-4" /> {t('habits.newHabit')}
         </button>
       </div>
 

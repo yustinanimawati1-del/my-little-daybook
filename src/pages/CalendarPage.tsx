@@ -33,7 +33,7 @@ const EVENT_CATEGORIES: { id: CalendarEventCategory; label: string; color: strin
 ];
 
 export const CalendarPage: React.FC = () => {
-  const { user, locale, planner, updatePlanner } = useApp();
+  const { user, locale, t, planner, updatePlanner } = useApp();
   const [view, setView] = useState<CalendarView>('month');
   const [cursorDate, setCursorDate] = useState<string>(() => toLocalDateKey(new Date()));
   const [showCountryHolidays, setShowCountryHolidays] = useState(true);
@@ -195,7 +195,7 @@ export const CalendarPage: React.FC = () => {
           {showDoodles && <CloudDoodle size={34} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Calendar
+              {t('calendar.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
               {view === 'year'
@@ -221,12 +221,12 @@ export const CalendarPage: React.FC = () => {
             >
               <Globe className="h-3.5 w-3.5" />
               <span>
-                {user.country} Holidays ({countryHolidays.length})
+                {user.country} · {t('calendar.holidays')} ({countryHolidays.length})
               </span>
             </button>
           ) : (
             <span className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
-              Add custom holidays via + New Event
+              + {t('calendar.newEvent')}
             </span>
           )}
           {/* View Tabs */}
@@ -236,13 +236,13 @@ export const CalendarPage: React.FC = () => {
                 key={v}
                 type="button"
                 onClick={() => setView(v)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-bold capitalize transition ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                   view === v
                     ? 'bg-[var(--accent-primary)] text-white'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                {v}
+                {t(`calendar.${v}`)}
               </button>
             ))}
           </div>
@@ -261,7 +261,7 @@ export const CalendarPage: React.FC = () => {
               onClick={() => setCursorDate(todayKey)}
               className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
             >
-              Today
+              {t('common.today')}
             </button>
             <button
               type="button"

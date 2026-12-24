@@ -334,6 +334,24 @@ export interface ReminderItem {
   notes?: string;
 }
 
+export type CustomWidgetKind = 'note' | 'countdown' | 'checklist';
+
+export interface CustomWidgetChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface CustomWidget {
+  id: string;
+  title: string;
+  kind: CustomWidgetKind;
+  color: string;
+  content?: string;
+  targetDate?: string; // YYYY-MM-DD for countdown
+  items?: CustomWidgetChecklistItem[];
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -358,6 +376,8 @@ export interface PlannerSnapshot {
   notesList?: NoteItem[];
   // Phase 4 full stores
   reminderItems?: ReminderItem[];
+  // Custom Dashboard Widgets
+  customWidgets?: CustomWidget[];
 }
 
 

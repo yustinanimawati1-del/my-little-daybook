@@ -16,7 +16,7 @@ const NOTE_CATEGORIES: NoteCategory[] = [
 ];
 
 export const NotesPage: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, t, planner, updatePlanner } = useApp();
   const [searchQuery, setSearchQuery] = useState('');
   const [catFilter, setCatFilter] = useState<'All' | NoteCategory>('All');
   const [modalOpen, setModalOpen] = useState(false);
@@ -121,10 +121,10 @@ export const NotesPage: React.FC = () => {
           {showDoodles && <NotebookDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-              Notes
+              {t('notes.title')}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Quick thoughts, recipes, ideas & journal snippets
+              {t('notes.subtitle')}
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const NotesPage: React.FC = () => {
           onClick={openNewNote}
           className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
         >
-          <Plus className="h-4 w-4" /> New Note
+          <Plus className="h-4 w-4" /> {t('notes.newNote')}
         </button>
       </div>
 
@@ -145,7 +145,7 @@ export const NotesPage: React.FC = () => {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search notes..."
+            placeholder={t('notes.searchPlaceholder')}
             className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
           />
         </div>
