@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { createInitialPlannerSnapshot, DEFAULT_WIDGET_ORDER } from '../data/seedData';
+import { createEmptyPlannerSnapshot, DEFAULT_WIDGET_ORDER } from '../data/seedData';
 import {
   getCurrentSessionUser,
   getUserPlannerSnapshot,
@@ -90,7 +90,7 @@ function applyDocumentAppearance(profile: UserProfile | null) {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [planner, setPlanner] = useState<PlannerSnapshot>(createInitialPlannerSnapshot);
+  const [planner, setPlanner] = useState<PlannerSnapshot>(createEmptyPlannerSnapshot);
   const [activeSection, setActiveSection] = useState<NavSection>(() => {
     if (typeof window === 'undefined') return 'dashboard';
     const param = new URLSearchParams(window.location.search).get('section');

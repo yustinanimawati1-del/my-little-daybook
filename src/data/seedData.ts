@@ -27,6 +27,36 @@ export const WIDGET_LABELS: Record<DashboardWidgetId, { title: string; subtitle:
   quote: { title: 'Daily Inspiration', subtitle: 'A cozy thought for today' },
 };
 
+export function createEmptyPlannerSnapshot(): PlannerSnapshot {
+  return {
+    schedule: [],
+    priorities: [],
+    habits: [],
+    goals: [],
+    reminders: [],
+    meals: [],
+    groceries: [],
+    budget: {
+      monthlyBudget: 0,
+      income: 0,
+      expenses: 0,
+      savings: 0,
+    },
+    dailyTimeBlocks: [],
+    dailyTasks: [],
+    dailyJournals: {},
+    calendarEvents: [],
+    goalItems: [],
+    habitItems: [],
+    mealPlanItems: [],
+    groceryItems: [],
+    budgetTransactions: [],
+    financialGoals: [],
+    notesList: [],
+    reminderItems: [],
+  };
+}
+
 export function createInitialPlannerSnapshot(): PlannerSnapshot {
   const today = toLocalDateKey(new Date());
   const yesterday = addDays(today, -1);

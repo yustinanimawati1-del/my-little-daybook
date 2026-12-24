@@ -1,4 +1,8 @@
-import { DEFAULT_WIDGET_ORDER, createInitialPlannerSnapshot } from '../data/seedData';
+import {
+  DEFAULT_WIDGET_ORDER,
+  createEmptyPlannerSnapshot,
+  createInitialPlannerSnapshot,
+} from '../data/seedData';
 import type { PlannerSnapshot, UserProfile } from '../types';
 import { dbDelete, dbGet, dbSet } from './storage';
 
@@ -88,7 +92,7 @@ export async function signUpWithEmail(
 
   const profile = createDefaultProfile(userId, normalizedEmail, displayName ?? '');
   await dbSet(`user:${userId}:profile`, profile);
-  await dbSet(`user:${userId}:planner`, createInitialPlannerSnapshot());
+  await dbSet(`user:${userId}:planner`, createEmptyPlannerSnapshot());
   await dbSet<StoredSession>(SESSION_KEY, {
     userId,
     email: normalizedEmail,
@@ -204,7 +208,7 @@ export async function saveUserProfile(profile: UserProfile): Promise<UserProfile
 
 export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSnapshot> {
   const existing = await dbGet<PlannerSnapshot>(`user:${userId}:planner`);
-  const initial = createInitialPlannerSnapshot();
+  const initial = createEmptyPlannerSnapshot();
   if (existing) {
     return {
       ...initial,

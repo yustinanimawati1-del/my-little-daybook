@@ -25,10 +25,11 @@ const TERM_META: Record<GoalTerm, { label: string; range: string; example: strin
 };
 
 export const GoalsPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, t, planner, updatePlanner } = useApp();
   const [termFilter, setTermFilter] = useState<'all' | GoalTerm>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showIdeas, setShowIdeas] = useState(false);
 
   // Form state
   const [title, setTitle] = useState('');
@@ -224,37 +225,49 @@ export const GoalsPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => openNewGoal('short')}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95 sm:self-center"
-        >
-          <Plus className="h-4 w-4" /> {t('goals.newGoal')}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <button
+            type="button"
+            onClick={() => setShowIdeas((s) => !s)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            {language === 'id' ? (showIdeas ? 'Tutup Ide' : 'Cari Ide') : showIdeas ? 'Hide Ideas' : 'Need Ideas?'}
+          </button>
+          <button
+            type="button"
+            onClick={() => openNewGoal('short')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" /> {t('goals.newGoal')}
+          </button>
+        </div>
       </div>
 
-      {/* Helpful Examples Banner */}
-      <StationeryCard className="bg-[var(--bg-soft)]/70">
-        <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
-          <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
-          <span>Goal Ideas to Inspire You</span>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {(['short', 'medium', 'long'] as GoalTerm[]).map((t) => (
-            <div
-              key={t}
-              className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-3"
-            >
-              <div className="text-[11px] font-bold text-[var(--accent-primary)]">
-                {TERM_META[t].label} ({TERM_META[t].range})
+      {/* Helpful Examples Banner (only shown when user asks for ideas) */}
+      {showIdeas && (
+        <StationeryCard className="bg-[var(--bg-soft)]/70">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
+            <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span>{language === 'id' ? 'Ide Target untuk Menginspirasi' : 'Goal Ideas to Inspire You'}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {(['short', 'medium', 'long'] as GoalTerm[]).map((termKey) => (
+              <div
+                key={termKey}
+                className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-3"
+              >
+                <div className="text-[11px] font-bold text-[var(--accent-primary)]">
+                  {TERM_META[termKey].label} ({TERM_META[termKey].range})
+                </div>
+                <div className="mt-1 text-xs font-semibold text-[var(--ink-primary)]">
+                  “{TERM_META[termKey].example}”
+                </div>
               </div>
-              <div className="mt-1 text-xs font-semibold text-[var(--ink-primary)]">
-                “{TERM_META[t].example}”
-              </div>
-            </div>
-          ))}
-        </div>
-      </StationeryCard>
+            ))}
+          </div>
+        </StationeryCard>
+      )}
 
       {/* Category Filter Tabs */}
       <div className="flex flex-wrap gap-2">
