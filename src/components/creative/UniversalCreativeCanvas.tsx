@@ -53,8 +53,11 @@ export const UniversalCreativeCanvas: React.FC = () => {
   const [penMode, setPenMode] = useState(false);
   const [penColor, setPenColor] = useState('#4A3C39');
   const [penWidth, setPenWidth] = useState(3);
-  const [activeStroke, setActiveStroke] = useState<{ x: number; y: number }[] | null>(null);
   const [photoPickerOpen, setPhotoPickerOpen] = useState(false);
+
+  const activePointsRef = useRef<{ x: number; y: number }[] | null>(null);
+  const livePathRef = useRef<SVGPathElement | null>(null);
+  const rafIdRef = useRef<number | null>(null);
 
   const dragRef = useRef<{
     id: string;
@@ -68,6 +71,20 @@ export const UniversalCreativeCanvas: React.FC = () => {
   } | null>(null);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
+
+  const buildSmoothSvgPath = (pts: { x: number; y: number }[]): string => {
+    if (pts.length === 0) return '';
+    if (pts.length === 1) return `M${pts[0].x} ${pts[0].y} L${pts[0].x + 0.1} ${pts[0].y}`;
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const midX = +((pts[i].x + pts[i + 1].x) / 2).toFixed(1);
+      const midY = +((pts[i].y + pts[i + 1].y) / 2).toFixed(1);
+      d += ` Q${pts[i].x} ${pts[i].y} ${midX} ${midY}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L${last.x} ${last.y}`;
+    return d;
+  };
 
   const elements = [...(creative.canvasByPage[activeSection] ?? [])].sort(
     (a, b) => a.zIndex - b.zIndex,
@@ -100,9 +117,16 @@ export const UniversalCreativeCanvas: React.FC = () => {
     const rect = boardRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
     return {
-      x: Math.round((clientX - rect.left) / zoom),
-      y: Math.round((clientY - rect.top) / zoom),
+      x: +((clientX - rect.left) / zoom).toFixed(1),
+      y: +((clientY - rect.top) / zoom).toFixed(1),
     };
+  };
+
+  const flushLivePath = () => {
+    rafIdRef.current = null;
+    if (livePathRef.current && activePointsRef.current) {
+      livePathRef.current.setAttribute('d', buildSmoothSvgPath(activePointsRef.current));
+    }
   };
 
   const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -110,15 +134,27 @@ export const UniversalCreativeCanvas: React.FC = () => {
       if (e.target === boardRef.current) setSelectedId(null);
       return;
     }
+    e.preventDefault();
     const pt = getBoardCoords(e.clientX, e.clientY);
-    setActiveStroke([pt]);
+    activePointsRef.current = [pt];
+    if (livePathRef.current) {
+      livePathRef.current.setAttribute('d', buildSmoothSvgPath([pt]));
+    }
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (penMode && activeStroke) {
+    if (penMode && activePointsRef.current) {
+      e.preventDefault();
       const pt = getBoardCoords(e.clientX, e.clientY);
-      setActiveStroke((prev) => (prev ? [...prev, pt] : null));
+      const pts = activePointsRef.current;
+      const prev = pts[pts.length - 1];
+      if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 1.5) {
+        pts.push(pt);
+        if (rafIdRef.current === null) {
+          rafIdRef.current = window.requestAnimationFrame(flushLivePath);
+        }
+      }
       return;
     }
 
@@ -141,13 +177,18 @@ export const UniversalCreativeCanvas: React.FC = () => {
   };
 
   const handleBoardPointerUp = () => {
-    if (penMode && activeStroke && activeStroke.length > 1) {
-      const pathData = activeStroke
-        .map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x} ${p.y}`)
-        .join(' ');
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    if (penMode && activePointsRef.current && activePointsRef.current.length > 1) {
+      const pathData = buildSmoothSvgPath(activePointsRef.current);
       addDrawingOnPage(activeSection, pathData, penColor, penWidth);
     }
-    setActiveStroke(null);
+    activePointsRef.current = null;
+    if (livePathRef.current) {
+      livePathRef.current.setAttribute('d', '');
+    }
     dragRef.current = null;
   };
 
@@ -493,12 +534,17 @@ export const UniversalCreativeCanvas: React.FC = () => {
           onPointerDown={handleBoardPointerDown}
           onPointerMove={handleBoardPointerMove}
           onPointerUp={handleBoardPointerUp}
-          className={`relative h-[340px] w-full min-w-[540px] overflow-hidden rounded-2xl border border-dashed border-[var(--border-dashed)] stationery-grid-bg ${
+          onPointerCancel={handleBoardPointerUp}
+          className={`relative h-[340px] w-full min-w-[540px] select-none overflow-hidden rounded-2xl border border-dashed border-[var(--border-dashed)] stationery-grid-bg ${
             penMode ? 'cursor-crosshair' : 'cursor-default'
           }`}
-          style={{ transform: `scale(${zoom})`, transformOrigin: 'top left' }}
+          style={{
+            transform: `scale(${zoom})`,
+            transformOrigin: 'top left',
+            touchAction: penMode ? 'none' : 'pan-x pan-y',
+          }}
         >
-          {elements.length === 0 && !activeStroke && (
+          {elements.length === 0 && !penMode && (
             <div className="pointer-events-none flex h-full items-center justify-center text-xs text-[var(--ink-muted)]">
               Add stickers, photos, text, or hand-drawn doodles to decorate this page!
             </div>
@@ -520,16 +566,15 @@ export const UniversalCreativeCanvas: React.FC = () => {
                   opacity={d.opacity}
                 />
               ))}
-            {activeStroke && activeStroke.length > 1 && (
-              <path
-                d={activeStroke.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')}
-                stroke={penColor}
-                strokeWidth={penWidth}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
+            <path
+              ref={livePathRef}
+              d=""
+              stroke={penColor}
+              strokeWidth={penWidth}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
 
           {/* Stickers, Photos, Text */}
