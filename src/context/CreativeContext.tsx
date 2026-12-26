@@ -39,8 +39,6 @@ interface CreativeContextValue {
   // UI Overlays
   creativeCanvasOpen: boolean;
   setCreativeCanvasOpen: (open: boolean) => void;
-  stickerPickerOpen: boolean;
-  setStickerPickerOpen: (open: boolean) => void;
   // Photos
   addPhoto: (photo: Omit<PhotoAsset, 'id' | 'createdAt' | 'updatedAt'>) => PhotoAsset;
   updatePhoto: (id: string, partial: Partial<PhotoAsset>) => void;
@@ -107,7 +105,6 @@ export const CreativeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   const [creativeCanvasOpen, setCreativeCanvasOpen] = useState(false);
-  const [stickerPickerOpen, setStickerPickerOpen] = useState(false);
   const [clipboardElement, setClipboardElement] = useState<CanvasElement | null>(null);
 
   const undoStackRef = useRef<Record<string, CanvasElement[][]>>({});
@@ -767,8 +764,6 @@ export const CreativeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         refreshStorageUsage,
         creativeCanvasOpen,
         setCreativeCanvasOpen,
-        stickerPickerOpen,
-        setStickerPickerOpen,
         addPhoto,
         updatePhoto,
         deletePhoto,

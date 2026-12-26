@@ -20,7 +20,6 @@ import {
   ShoppingBasket,
   Sparkles,
   Sprout,
-  Sticker,
   Target,
   Trash2,
   Utensils,
@@ -72,7 +71,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     logout,
   } = useApp();
   const {
-    setStickerPickerOpen,
     autosaveStatus,
     saveCreativeNow,
   } = useCreative();
@@ -220,17 +218,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Universal Sticker Picker Trigger */}
-            <button
-              type="button"
-              onClick={() => setStickerPickerOpen(true)}
-              aria-label={t('topbar.stickers')}
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
-            >
-              <Sticker className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span className="hidden lg:inline">{t('topbar.stickers')}</span>
-            </button>
-
             {/* Autosave Indicator & Manual Save */}
             <button
               type="button"

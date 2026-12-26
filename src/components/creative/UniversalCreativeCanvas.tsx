@@ -30,7 +30,6 @@ export const UniversalCreativeCanvas: React.FC = () => {
     creative,
     creativeCanvasOpen,
     setCreativeCanvasOpen,
-    setStickerPickerOpen,
     placePhotoOnPage,
     addTextOnPage,
     addDrawingOnPage,
@@ -218,13 +217,6 @@ export const UniversalCreativeCanvas: React.FC = () => {
       {/* Creative Editor Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border-dashed)] bg-[var(--bg-soft)]/70 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setStickerPickerOpen(true)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white"
-          >
-            <Sparkles className="h-3.5 w-3.5" /> + Sticker
-          </button>
           <button
             type="button"
             onClick={() => setPhotoPickerOpen((p) => !p)}

@@ -1,6 +1,5 @@
 import React from 'react';
 import { AuthScreen } from './components/auth/AuthScreen';
-import { UniversalStickerPickerModal } from './components/creative/UniversalStickerPickerModal';
 import { DashboardPage } from './components/dashboard/DashboardPage';
 import { BearDoodle } from './components/doodles/DoodleIcons';
 import { AppShell } from './components/layout/AppShell';
@@ -60,7 +59,6 @@ const AppContent: React.FC = () => {
       {activeSection === 'trash' && <TrashPage />}
       {activeSection === 'settings' && <SettingsPage />}
       <ReminderSchedulerBanner />
-      <UniversalStickerPickerModal />
     </AppShell>
   );
 };
