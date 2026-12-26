@@ -82,6 +82,14 @@ export async function signInWithOAuthProvider(provider: OAuthProviderId): Promis
       'Login Google memerlukan konfigurasi Supabase (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY). Untuk mencoba sekarang, gunakan "Sign in with one-time code" atau "Coba tanpa login".',
     );
   }
+  try {
+    sessionStorage.removeItem('daybook:demo:active');
+    sessionStorage.removeItem('daybook:demo:profile');
+    sessionStorage.removeItem('daybook:demo:planner');
+    sessionStorage.removeItem('daybook:demo:growth');
+  } catch {
+    // Ignore sessionStorage errors
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
@@ -387,17 +395,17 @@ export async function resetPassword(email: string, newPassword: string): Promise
 }
 
 export async function getCurrentSessionUser(): Promise<UserProfile | null> {
-  const session = await dbGet<StoredSession>(SESSION_KEY);
-  if (session) {
-    const localProfile = await dbGet<UserProfile>(`user:${session.userId}:profile`);
-    if (localProfile) return localProfile;
-  }
-
   if (isSupabaseConfigured() && supabase && (typeof navigator === 'undefined' || navigator.onLine)) {
     const { data } = await supabase.auth.getSession();
     if (data.session?.user) {
       return await hydrateSupabaseUser(data.session.user);
     }
+  }
+
+  const session = await dbGet<StoredSession>(SESSION_KEY);
+  if (session) {
+    const localProfile = await dbGet<UserProfile>(`user:${session.userId}:profile`);
+    if (localProfile) return localProfile;
   }
 
   return null;

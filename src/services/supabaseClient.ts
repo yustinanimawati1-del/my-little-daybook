@@ -10,6 +10,7 @@ export function isSupabaseConfigured(): boolean {
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: {
+        detectSessionInUrl: true,
         persistSession: true,
         autoRefreshToken: true,
       },

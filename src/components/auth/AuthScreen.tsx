@@ -29,7 +29,15 @@ const GoogleIcon: React.FC = () => (
 );
 
 export const AuthScreen: React.FC = () => {
-  const { loginWithOAuth, requestOtp, verifyOtp, loginGuest, enterDemoMode } = useApp();
+  const {
+    loginWithOAuth,
+    requestOtp,
+    verifyOtp,
+    loginGuest,
+    enterDemoMode,
+    authError,
+    clearAuthError,
+  } = useApp();
 
   const [view, setView] = useState<AuthView>('main');
   const [email, setEmail] = useState('');
@@ -39,6 +47,7 @@ export const AuthScreen: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [oauthRedirecting, setOauthRedirecting] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [footerDoc, setFooterDoc] = useState<FooterDoc>(null);
 
@@ -54,13 +63,16 @@ export const AuthScreen: React.FC = () => {
 
   const handleOAuth = async (provider: OAuthProviderId) => {
     setError(null);
+    clearAuthError();
     setNotice(null);
     setSubmitting(true);
+    setOauthRedirecting(true);
     try {
       await loginWithOAuth(provider);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memulai proses masuk.');
+      setError(err instanceof Error ? err.message : 'Gagal memulai proses masuk Google.');
       setSubmitting(false);
+      setOauthRedirecting(false);
     }
   };
 
@@ -176,12 +188,12 @@ export const AuthScreen: React.FC = () => {
         </p>
 
         {/* Feedback Banners */}
-        {error && (
+        {(error || authError) && (
           <div
             role="alert"
             className="mt-5 w-full rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-left text-xs font-semibold text-rose-700"
           >
-            {error}
+            {error || authError}
           </div>
         )}
 
@@ -201,7 +213,7 @@ export const AuthScreen: React.FC = () => {
               className="font-round flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-5 py-3.5 text-sm font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)] active:scale-[0.99] disabled:opacity-60"
             >
               <GoogleIcon />
-              <span>Sign in with Google</span>
+              <span>{oauthRedirecting ? 'Mengarahkan ke Google...' : 'Sign in with Google'}</span>
             </button>
 
             <button
@@ -209,6 +221,7 @@ export const AuthScreen: React.FC = () => {
               disabled={submitting}
               onClick={() => {
                 setError(null);
+                clearAuthError();
                 setNotice(null);
                 setView('otp-email');
               }}
