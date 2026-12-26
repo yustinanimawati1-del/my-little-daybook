@@ -372,3 +372,177 @@ export function createInitialGrowthGardenState(todayKey: string): GrowthGardenSt
     journalEntriesCount: 0,
   };
 }
+
+const LEVEL_ID_MAP: Record<number, { name: string; rewardText: string }> = {
+  1: { name: 'Benih Kecil', rewardText: 'Taman Awal & Pagar Kayu' },
+  2: { name: 'Taman Tunas', rewardText: 'Rumah Burung & Tema Taman Matcha' },
+  3: { name: 'Padang Hangat', rewardText: 'Bangku Kayu & Dekorasi Kupu-kupu' },
+  4: { name: 'Taman Mekar', rewardText: 'Kolam Taman & Tema Lavender' },
+  5: { name: 'Taman Ajaib', rewardText: 'Rumah Jamur & Lampu Peri' },
+  6: { name: 'Surga Memukau', rewardText: 'Gerbang Bunga & Tema Peri Ajaib' },
+};
+
+const PLANT_ID_MAP: Record<
+  string,
+  { name: string; suggestedFor: string; unlockRequirement: string; description: string }
+> = {
+  'pink-daisy': {
+    name: 'Daisy Merah Muda',
+    suggestedFor: 'Minum air & perawatan diri harian',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Kelopak merah muda manis yang menceriakan setiap pagi.',
+  },
+  strawberry: {
+    name: 'Stroberi',
+    suggestedFor: 'Menabung & target anggaran',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Bunga putih mungil yang matang menjadi buah stroberi manis.',
+  },
+  lavender: {
+    name: 'Lavender',
+    suggestedFor: 'Membaca buku & rutinitas tenang',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Tangkai ungu harum untuk fokus yang damai.',
+  },
+  sunflower: {
+    name: 'Bunga Matahari',
+    suggestedFor: 'Olahraga & gerak sehat',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Kelopak keemasan hangat yang selalu menghadap mentari.',
+  },
+  'pink-tulip': {
+    name: 'Tulip Merah Muda',
+    suggestedFor: 'Belajar & menguasai keterampilan baru',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Bunga cangkir lembut untuk kemajuan yang stabil.',
+  },
+  sakura: {
+    name: 'Sakura',
+    suggestedFor: 'Menulis jurnal harian & refleksi',
+    unlockRequirement: 'Tanaman awal',
+    description: 'Kelopak sakura lembut yang berhembus bersama angin pagi.',
+  },
+  'rainbow-daisy': {
+    name: 'Daisy Pelangi',
+    suggestedFor: 'Konsistensi & rangkaian kebiasaan',
+    unlockRequirement: 'Konsisten kebiasaan 7 hari berturut-turut',
+    description: 'Kelopak pelangi pastel hasil ketekunan yang lembut.',
+  },
+  'crystal-rose': {
+    name: 'Mawar Kristal',
+    suggestedFor: 'Dedikasi mendalam',
+    unlockRequirement: 'Kebiasaan 30 hari atau Level 5',
+    description: 'Mawar embun berkilau yang memancarkan cahaya pagi.',
+  },
+  'golden-sunflower': {
+    name: 'Bunga Matahari Emas',
+    suggestedFor: 'Pencapai target',
+    unlockRequirement: 'Selesaikan 10 target',
+    description: 'Mekaran emas cemerlang merayakan target yang tercapai.',
+  },
+  moonflower: {
+    name: 'Bunga Bulan',
+    suggestedFor: 'Jurnal penuh kesadaran',
+    unlockRequirement: 'Tulis 50 entri jurnal harian',
+    description: 'Bunga langka bercahaya lembut saat senja tiba.',
+  },
+};
+
+const DECOR_ID_MAP: Record<string, { name: string; unlockRequirement: string; description: string }> = {
+  'wooden-fence': {
+    name: 'Pagar Kayu',
+    unlockRequirement: 'Awal / Level 1',
+    description: 'Pagar kayu putih hangat yang mengelilingi tamanmu.',
+  },
+  butterfly: {
+    name: 'Kupu-kupu',
+    unlockRequirement: 'Awal / Level 1',
+    description: 'Kupu-kupu pastel lembut yang menari di atas bunga.',
+  },
+  birdhouse: {
+    name: 'Rumah Burung',
+    unlockRequirement: 'Capai Level 2 (Taman Tunas)',
+    description: 'Rumah burung kayu pastel mungil untuk tamu pagi.',
+  },
+  'wooden-bench': {
+    name: 'Bangku Kayu',
+    unlockRequirement: 'Capai Level 3 (Padang Hangat)',
+    description: 'Bangku taman tenang untuk beristirahat dan membaca buku.',
+  },
+  'picnic-table': {
+    name: 'Meja Piknik',
+    unlockRequirement: 'Mekarkan 3 tanaman',
+    description: 'Taplak kotak-kotak dan cangkir teh siap untuk piknik cerah.',
+  },
+  'garden-pond': {
+    name: 'Kolam Taman',
+    unlockRequirement: 'Capai Level 4 (Taman Mekar)',
+    description: 'Kolam kecil yang damai dengan daun teratai.',
+  },
+  'garden-fountain': {
+    name: 'Air Mancur Taman',
+    unlockRequirement: 'Selesaikan 3 target',
+    description: 'Air mancur batu berdesir lembut di padang rumput.',
+  },
+  'mushroom-house': {
+    name: 'Rumah Jamur',
+    unlockRequirement: 'Capai Level 5 (Taman Ajaib)',
+    description: 'Pondok jamur polkadot yang penuh pesona.',
+  },
+  'fairy-lights': {
+    name: 'Lampu Peri',
+    unlockRequirement: 'Capai Level 5 (Taman Ajaib)',
+    description: 'Untaian lampu hangat yang menerangi seluruh taman.',
+  },
+  'flower-arch': {
+    name: 'Gerbang Bunga',
+    unlockRequirement: 'Capai Level 6 (Surga Memukau)',
+    description: 'Gerbang bunga pastel rimbun menyambut setiap mekaran.',
+  },
+};
+
+const THEME_ID_MAP: Record<string, { name: string; unlockRequirement: string }> = {
+  'cozy-cottage': { name: 'Taman Pondok Hangat', unlockRequirement: 'Tema awal' },
+  matcha: { name: 'Taman Matcha', unlockRequirement: 'Capai Level 2' },
+  strawberry: { name: 'Taman Stroberi', unlockRequirement: 'Capai Level 3' },
+  lavender: { name: 'Taman Lavender', unlockRequirement: 'Capai Level 4' },
+  sakura: { name: 'Taman Sakura', unlockRequirement: 'Capai Level 5' },
+  'magical-fairy': { name: 'Taman Peri Ajaib', unlockRequirement: 'Capai Level 6' },
+};
+
+export function getLevelName(lvl: GardenLevelMeta, lang: string): string {
+  return lang === 'id' ? LEVEL_ID_MAP[lvl.level]?.name ?? lvl.name : lvl.name;
+}
+
+export function getLevelRewardText(lvl: GardenLevelMeta, lang: string): string {
+  return lang === 'id' ? LEVEL_ID_MAP[lvl.level]?.rewardText ?? lvl.rewardText : lvl.rewardText;
+}
+
+export function getPlantText(sp: PlantSpeciesMeta, lang: string) {
+  if (lang !== 'id') return sp;
+  const tr = PLANT_ID_MAP[sp.id];
+  return tr ? { ...sp, ...tr } : sp;
+}
+
+export function getDecorText(dec: DecorationMeta, lang: string) {
+  if (lang !== 'id') return dec;
+  const tr = DECOR_ID_MAP[dec.id];
+  return tr ? { ...dec, ...tr } : dec;
+}
+
+export function getThemeText(th: GardenThemeMeta, lang: string) {
+  if (lang !== 'id') return th;
+  const tr = THEME_ID_MAP[th.id];
+  return tr ? { ...th, ...tr } : th;
+}
+
+export function getRarityLabel(rarity: string, lang: string): string {
+  if (lang !== 'id') return rarity;
+  if (rarity === 'all') return 'Semua';
+  if (rarity === 'common') return 'Umum';
+  if (rarity === 'rare') return 'Langka';
+  if (rarity === 'epic') return 'Epik';
+  if (rarity === 'legendary') return 'Legendaris';
+  return rarity;
+}
+

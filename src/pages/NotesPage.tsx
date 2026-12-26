@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Edit3, Pin, Plus, Search, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { pickText } from '../i18n/translations';
 import type { NoteCategory, NoteItem } from '../types';
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { FlowerDoodle, NotebookDoodle } from '../components/doodles/DoodleIcons';
@@ -16,7 +17,8 @@ const NOTE_CATEGORIES: NoteCategory[] = [
 ];
 
 export const NotesPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [searchQuery, setSearchQuery] = useState('');
   const [catFilter, setCatFilter] = useState<'All' | NoteCategory>('All');
   const [modalOpen, setModalOpen] = useState(false);
@@ -162,7 +164,19 @@ export const NotesPage: React.FC = () => {
                   : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
               }`}
             >
-              {cat}
+              {cat === 'All'
+                ? tx('All', 'Semua')
+                : cat === 'Quick Notes'
+                  ? tx('Quick Notes', 'Catatan Cepat')
+                  : cat === 'Personal'
+                    ? tx('Personal', 'Pribadi')
+                    : cat === 'Ideas'
+                      ? tx('Ideas', 'Ide')
+                      : cat === 'Meetings'
+                        ? tx('Meetings', 'Rapat')
+                        : cat === 'Shopping'
+                          ? tx('Shopping', 'Belanja')
+                          : tx('Journal', 'Jurnal')}
             </button>
           ))}
         </div>
@@ -173,7 +187,10 @@ export const NotesPage: React.FC = () => {
         <StationeryCard className="p-8 text-center">
           <FlowerDoodle size={32} className="mx-auto mb-2" />
           <p className="text-sm font-semibold text-[var(--ink-secondary)]">
-            No matching notes yet. Click “New Note” to jot something down!
+            {tx(
+              'No matching notes yet. Click “New Note” to jot something down!',
+              'Belum ada catatan. Klik “Catatan Baru” untuk mulai menulis!',
+            )}
           </p>
         </StationeryCard>
       ) : (
@@ -188,7 +205,17 @@ export const NotesPage: React.FC = () => {
               <div>
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-secondary)]">
-                    {note.category}
+                    {note.category === 'Quick Notes'
+                      ? tx('Quick Notes', 'Catatan Cepat')
+                      : note.category === 'Personal'
+                        ? tx('Personal', 'Pribadi')
+                        : note.category === 'Ideas'
+                          ? tx('Ideas', 'Ide')
+                          : note.category === 'Meetings'
+                            ? tx('Meetings', 'Rapat')
+                            : note.category === 'Shopping'
+                              ? tx('Shopping', 'Belanja')
+                              : tx('Journal', 'Jurnal')}
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
@@ -249,7 +276,7 @@ export const NotesPage: React.FC = () => {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingId ? 'Edit Note' : 'New Note'}
+                {editingId ? tx('Edit Note', 'Edit Catatan') : t('notes.newNote')}
               </h2>
               <button
                 type="button"
@@ -267,14 +294,14 @@ export const NotesPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Note title..."
+                placeholder={tx('Note title...', 'Judul catatan...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Category
+                    {tx('Category', 'Kategori')}
                   </label>
                   <select
                     value={category}
@@ -283,14 +310,24 @@ export const NotesPage: React.FC = () => {
                   >
                     {NOTE_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {c === 'Quick Notes'
+                          ? tx('Quick Notes', 'Catatan Cepat')
+                          : c === 'Personal'
+                            ? tx('Personal', 'Pribadi')
+                            : c === 'Ideas'
+                              ? tx('Ideas', 'Ide')
+                              : c === 'Meetings'
+                                ? tx('Meetings', 'Rapat')
+                                : c === 'Shopping'
+                                  ? tx('Shopping', 'Belanja')
+                                  : tx('Journal', 'Jurnal')}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Date
+                    {tx('Date', 'Tanggal')}
                   </label>
                   <input
                     type="date"
@@ -306,7 +343,7 @@ export const NotesPage: React.FC = () => {
                 required
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="Write your note..."
+                placeholder={tx('Write your note...', 'Tulis catatanmu...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs leading-relaxed"
               />
 
@@ -316,7 +353,7 @@ export const NotesPage: React.FC = () => {
                   checked={pinned}
                   onChange={(e) => setPinned(e.target.checked)}
                 />
-                Pin this note to the top
+                {tx('Pin this note to the top', 'Sematkan catatan ini di atas')}
               </label>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -325,13 +362,13 @@ export const NotesPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Note' : 'Create Note'}
+                  {editingId ? tx('Save Note', 'Simpan Catatan') : tx('Create Note', 'Buat Catatan')}
                 </button>
               </div>
             </form>

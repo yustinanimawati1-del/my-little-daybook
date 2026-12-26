@@ -25,7 +25,7 @@ const PDF_SECTIONS: { id: PdfExportSection; navKey: 'daily' | 'goals' | 'habits'
 ];
 
 export const ExportBackupCard: React.FC = () => {
-  const { user, planner, restoreBackup, t } = useApp();
+  const { user, language, planner, restoreBackup, t } = useApp();
   const { creative, replaceCreativeData, storageUsage, autosaveError } = useCreative();
   const [selectedSections, setSelectedSections] = useState<PdfExportSection[]>([
     'daily',
@@ -117,9 +117,10 @@ export const ExportBackupCard: React.FC = () => {
           </p>
           {storageUsage.usedBytes > 0 && (
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink-muted)]">
-              Local Storage Used: {formatBytes(storageUsage.usedBytes)}
+              {language === 'id' ? 'Penyimpanan Lokal Terpakai:' : 'Local Storage Used:'}{' '}
+              {formatBytes(storageUsage.usedBytes)}
               {storageUsage.quotaBytes > 0
-                ? ` of ${formatBytes(storageUsage.quotaBytes)}`
+                ? ` ${language === 'id' ? 'dari' : 'of'} ${formatBytes(storageUsage.quotaBytes)}`
                 : ''}
             </p>
           )}
@@ -206,7 +207,9 @@ export const ExportBackupCard: React.FC = () => {
               {t('settings.restoreJson')}
             </div>
             <p className="text-[11px] text-[var(--ink-secondary)]">
-              Backups are validated before any existing data is replaced.
+              {language === 'id'
+                ? 'File cadangan divalidasi sebelum data yang ada digantikan.'
+                : 'Backups are validated before any existing data is replaced.'}
             </p>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">

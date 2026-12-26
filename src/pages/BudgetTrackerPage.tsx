@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Edit3, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatCurrency } from '../data/countries';
+import { pickText } from '../i18n/translations';
 import type { BudgetTransaction, FinancialGoal, TransactionType } from '../types';
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { ChickDoodle, HeartDoodle } from '../components/doodles/DoodleIcons';
@@ -18,7 +19,30 @@ const SPENDING_CATEGORIES = [
 ];
 
 export const BudgetTrackerPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
+  const catLabel = (c: string) =>
+    c === 'Groceries'
+      ? tx('Groceries', 'Belanja')
+      : c === 'Dining & Tea'
+        ? tx('Dining & Tea', 'Makan & Minum')
+        : c === 'Bills & Utilities'
+          ? tx('Bills & Utilities', 'Tagihan & Utilitas')
+          : c === 'Stationery & Gifts'
+            ? tx('Stationery & Gifts', 'Alat Tulis & Hadiah')
+            : c === 'Transport'
+              ? tx('Transport', 'Transportasi')
+              : c === 'Health'
+                ? tx('Health', 'Kesehatan')
+                : c === 'Other'
+                  ? tx('Other', 'Lainnya')
+                  : c === 'Salary / Stipend'
+                    ? tx('Salary / Stipend', 'Gaji / Uang Saku')
+                    : c === 'Savings Jar'
+                      ? tx('Savings Jar', 'Celengan Tabungan')
+                      : c === 'Laptop Fund'
+                        ? tx('Laptop Fund', 'Dana Laptop')
+                        : c;
   const [txFilter, setTxFilter] = useState<'all' | TransactionType>('all');
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [editingTxId, setEditingTxId] = useState<string | null>(null);
@@ -252,14 +276,15 @@ export const BudgetTrackerPage: React.FC = () => {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                Monthly Budget & Category Chart
+                {tx('Monthly Budget & Category Chart', 'Anggaran Bulanan & Grafik Kategori')}
               </h2>
               <p className="text-[11px] text-[var(--ink-muted)]">
-                {spentPct}% of {formatCurrency(monthlyBudget, user.currency)} limit used
+                {spentPct}% {tx('of', 'dari')} {formatCurrency(monthlyBudget, user.currency)}{' '}
+                {tx('limit used', 'batas terpakai')}
               </p>
             </div>
             <label className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--ink-secondary)]">
-              Limit:
+              {tx('Limit:', 'Batas:')}
               <input
                 type="number"
                 min={0}
@@ -281,14 +306,16 @@ export const BudgetTrackerPage: React.FC = () => {
 
           <div className="space-y-2.5">
             {categoryBreakdown.length === 0 ? (
-              <p className="text-xs text-[var(--ink-muted)]">No expenses recorded yet.</p>
+              <p className="text-xs text-[var(--ink-muted)]">
+                {tx('No expenses recorded yet.', 'Belum ada pengeluaran yang dicatat.')}
+              </p>
             ) : (
               categoryBreakdown.map(([cat, amount]) => {
                 const pct = Math.round((amount / Math.max(1, totals.expenses)) * 100);
                 return (
                   <div key={cat} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[var(--ink-primary)]">{cat}</span>
+                      <span className="font-semibold text-[var(--ink-primary)]">{catLabel(cat)}</span>
                       <span className="font-bold text-[var(--ink-secondary)]">
                         {formatCurrency(amount, user.currency)} ({pct}%)
                       </span>
@@ -312,7 +339,7 @@ export const BudgetTrackerPage: React.FC = () => {
             <div className="flex items-center gap-2">
               {showDoodles && <HeartDoodle size={20} />}
               <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                Financial Goals
+                {tx('Financial Goals', 'Target Keuangan')}
               </h2>
             </div>
             <button
@@ -320,14 +347,17 @@ export const BudgetTrackerPage: React.FC = () => {
               onClick={() => setGoalModalOpen(true)}
               className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)]"
             >
-              <Plus className="h-3.5 w-3.5" /> Add Goal
+              <Plus className="h-3.5 w-3.5" /> {tx('Add Goal', 'Tambah Target')}
             </button>
           </div>
 
           <div className="space-y-3">
             {financialGoals.length === 0 ? (
               <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-4 text-center text-xs text-[var(--ink-muted)]">
-                Add a savings jar or financial goal to track your progress.
+                {tx(
+                  'Add a savings jar or financial goal to track your progress.',
+                  'Tambahkan celengan atau target keuangan untuk memantau progresmu.',
+                )}
               </p>
             ) : (
               financialGoals.map((fg) => {
@@ -392,21 +422,27 @@ export const BudgetTrackerPage: React.FC = () => {
       <StationeryCard>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-            Transactions
+            {tx('Transactions', 'Transaksi')}
           </h2>
           <div className="flex flex-wrap gap-1.5">
-            {(['all', 'income', 'expense', 'savings'] as const).map((t) => (
+            {(['all', 'income', 'expense', 'savings'] as const).map((filterType) => (
               <button
-                key={t}
+                key={filterType}
                 type="button"
-                onClick={() => setTxFilter(t)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-bold capitalize ${
-                  txFilter === t
+                onClick={() => setTxFilter(filterType)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
+                  txFilter === filterType
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                     : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                 }`}
               >
-                {t}
+                {filterType === 'all'
+                  ? tx('All', 'Semua')
+                  : filterType === 'income'
+                    ? tx('Income', 'Pemasukan')
+                    : filterType === 'expense'
+                      ? tx('Expense', 'Pengeluaran')
+                      : tx('Savings', 'Tabungan')}
               </button>
             ))}
           </div>
@@ -414,54 +450,60 @@ export const BudgetTrackerPage: React.FC = () => {
 
         {filteredTx.length === 0 ? (
           <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
-            No transactions in this view.
+            {tx('No transactions in this view.', 'Belum ada transaksi di tampilan ini.')}
           </p>
         ) : (
           <div className="space-y-2">
-            {filteredTx.map((tx) => (
+            {filteredTx.map((item) => (
               <div
-                key={tx.id}
+                key={item.id}
                 className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2.5"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-[var(--ink-primary)]">{tx.title}</span>
+                    <span className="text-xs font-bold text-[var(--ink-primary)]">{item.title}</span>
                     <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
-                      {tx.category}
+                      {catLabel(item.category)}
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
-                    {formatDateByPreference(tx.date, user.dateFormat)} ·{' '}
-                    <span className="capitalize">{tx.type}</span>
-                    {tx.notes ? ` · ${tx.notes}` : ''}
+                    {formatDateByPreference(item.date, user.dateFormat)} ·{' '}
+                    <span>
+                      {item.type === 'income'
+                        ? tx('Income', 'Pemasukan')
+                        : item.type === 'savings'
+                          ? tx('Savings', 'Tabungan')
+                          : tx('Expense', 'Pengeluaran')}
+                    </span>
+                    {item.notes ? ` · ${item.notes}` : ''}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
                   <span
                     className={`text-xs font-extrabold ${
-                      tx.type === 'income'
+                      item.type === 'income'
                         ? 'text-emerald-700'
-                        : tx.type === 'savings'
+                        : item.type === 'savings'
                           ? 'text-amber-700'
                           : 'text-[var(--ink-primary)]'
                     }`}
                   >
-                    {tx.type === 'income' ? '+' : '-'}
-                    {formatCurrency(tx.amount, user.currency)}
+                    {item.type === 'income' ? '+' : '-'}
+                    {formatCurrency(item.amount, user.currency)}
                   </span>
                   <button
                     type="button"
-                    onClick={() => openEditTx(tx)}
-                    aria-label={`Edit ${tx.title}`}
+                    onClick={() => openEditTx(item)}
+                    aria-label={`Edit ${item.title}`}
                     className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => deleteTx(tx.id)}
-                    aria-label={`Delete ${tx.title}`}
+                    onClick={() => deleteTx(item.id)}
+                    aria-label={`Delete ${item.title}`}
                     className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -479,17 +521,17 @@ export const BudgetTrackerPage: React.FC = () => {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={editingTxId ? 'Edit Transaction' : 'Add Transaction'}
+            aria-label={editingTxId ? tx('Edit Transaction', 'Edit Transaksi') : tx('Add Transaction', 'Tambah Transaksi')}
             className="paper-card w-full max-w-md p-5"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingTxId ? 'Edit Transaction' : 'Add Transaction'}
+                {editingTxId ? tx('Edit Transaction', 'Edit Transaksi') : tx('Add Transaction', 'Tambah Transaksi')}
               </h2>
               <button
                 type="button"
                 onClick={() => setTxModalOpen(false)}
-                aria-label="Close"
+                aria-label={tx('Close', 'Tutup')}
                 className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
               >
                 <X className="h-4 w-4" />
@@ -498,18 +540,22 @@ export const BudgetTrackerPage: React.FC = () => {
 
             <form onSubmit={saveTx} className="space-y-3">
               <div className="grid grid-cols-3 gap-2">
-                {(['expense', 'income', 'savings'] as TransactionType[]).map((t) => (
+                {(['expense', 'income', 'savings'] as TransactionType[]).map((tp) => (
                   <button
-                    key={t}
+                    key={tp}
                     type="button"
-                    onClick={() => setTxType(t)}
+                    onClick={() => setTxType(tp)}
                     className={`rounded-xl border py-2 text-xs font-bold capitalize ${
-                      txType === t
+                      txType === tp
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                         : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                     }`}
                   >
-                    {t}
+                    {tp === 'expense'
+                      ? tx('Expense', 'Pengeluaran')
+                      : tp === 'income'
+                        ? tx('Income', 'Pemasukan')
+                        : tx('Savings', 'Tabungan')}
                   </button>
                 ))}
               </div>
@@ -519,14 +565,14 @@ export const BudgetTrackerPage: React.FC = () => {
                 required
                 value={txTitle}
                 onChange={(e) => setTxTitle(e.target.value)}
-                placeholder="Description..."
+                placeholder={tx('Description...', 'Deskripsi...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Amount ({user.currency})
+                    {tx('Amount', 'Jumlah')} ({user.currency})
                   </label>
                   <input
                     type="number"
@@ -540,7 +586,7 @@ export const BudgetTrackerPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Date
+                    {tx('Date', 'Tanggal')}
                   </label>
                   <input
                     type="date"
@@ -554,7 +600,7 @@ export const BudgetTrackerPage: React.FC = () => {
 
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                  Category
+                  {tx('Category', 'Kategori')}
                 </label>
                 <select
                   value={txCategory}
@@ -563,11 +609,23 @@ export const BudgetTrackerPage: React.FC = () => {
                 >
                   {SPENDING_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {c === 'Groceries'
+                        ? tx('Groceries', 'Belanja')
+                        : c === 'Dining & Tea'
+                          ? tx('Dining & Tea', 'Makan & Minum')
+                          : c === 'Bills & Utilities'
+                            ? tx('Bills & Utilities', 'Tagihan & Utilitas')
+                            : c === 'Stationery & Gifts'
+                              ? tx('Stationery & Gifts', 'Alat Tulis & Hadiah')
+                              : c === 'Transport'
+                                ? tx('Transport', 'Transportasi')
+                                : c === 'Health'
+                                  ? tx('Health', 'Kesehatan')
+                                  : tx('Other', 'Lainnya')}
                     </option>
                   ))}
-                  <option value="Salary / Stipend">Salary / Stipend</option>
-                  <option value="Savings Jar">Savings Jar</option>
+                  <option value="Salary / Stipend">{tx('Salary / Stipend', 'Gaji / Uang Saku')}</option>
+                  <option value="Savings Jar">{tx('Savings Jar', 'Celengan Tabungan')}</option>
                 </select>
               </div>
 
@@ -575,7 +633,7 @@ export const BudgetTrackerPage: React.FC = () => {
                 type="text"
                 value={txNotes}
                 onChange={(e) => setTxNotes(e.target.value)}
-                placeholder="Notes (optional)..."
+                placeholder={tx('Notes (optional)...', 'Catatan (opsional)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs"
               />
 
@@ -585,13 +643,13 @@ export const BudgetTrackerPage: React.FC = () => {
                   onClick={() => setTxModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingTxId ? 'Save Changes' : 'Save Transaction'}
+                  {editingTxId ? tx('Save Changes', 'Simpan Perubahan') : tx('Save Transaction', 'Simpan Transaksi')}
                 </button>
               </div>
             </form>
@@ -605,17 +663,17 @@ export const BudgetTrackerPage: React.FC = () => {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="New Financial Goal"
+            aria-label={tx('New Financial Goal', 'Target Keuangan Baru')}
             className="paper-card w-full max-w-sm p-5"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                New Savings Goal
+                {tx('New Savings Goal', 'Target Tabungan Baru')}
               </h2>
               <button
                 type="button"
                 onClick={() => setGoalModalOpen(false)}
-                aria-label="Close"
+                aria-label={tx('Close', 'Tutup')}
                 className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
               >
                 <X className="h-4 w-4" />
@@ -627,7 +685,7 @@ export const BudgetTrackerPage: React.FC = () => {
                 required
                 value={fgTitle}
                 onChange={(e) => setFgTitle(e.target.value)}
-                placeholder="Goal name (e.g., Kyoto Trip)..."
+                placeholder={tx('Goal name (e.g., Kyoto Trip)...', 'Nama target (mis., Liburan)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-2.5">
@@ -646,7 +704,7 @@ export const BudgetTrackerPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Saved So Far
+                    {tx('Saved So Far', 'Terkumpul Saat Ini')}
                   </label>
                   <input
                     type="number"
@@ -663,13 +721,13 @@ export const BudgetTrackerPage: React.FC = () => {
                   onClick={() => setGoalModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  Create Goal
+                  {tx('Create Goal', 'Buat Target')}
                 </button>
               </div>
             </form>

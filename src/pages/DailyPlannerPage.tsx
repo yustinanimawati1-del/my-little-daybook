@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { pickText } from '../i18n/translations';
 import type { DailyJournalEntry, DailyTask, DailyTimeBlock, PriorityLevel } from '../types';
 import {
   addDays,
@@ -32,7 +33,8 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 const BLOCK_COLORS = ['#FBE6A2', '#F7B7C8', '#BFE3D8', '#D7CEF2', '#CFE7F8'];
 
 export const DailyPlannerPage: React.FC = () => {
-  const { user, locale, t, planner, updatePlanner } = useApp();
+  const { user, language, locale, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [selectedDate, setSelectedDate] = useState<string>(() => toLocalDateKey(new Date()));
 
   // Time block form state
@@ -356,7 +358,7 @@ export const DailyPlannerPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Start
+                    {tx('Start', 'Mulai')}
                   </label>
                   <input
                     type="time"
@@ -368,7 +370,7 @@ export const DailyPlannerPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    End
+                    {tx('End', 'Selesai')}
                   </label>
                   <input
                     type="time"
@@ -384,7 +386,7 @@ export const DailyPlannerPage: React.FC = () => {
                 required
                 value={blockTitle}
                 onChange={(e) => setBlockTitle(e.target.value)}
-                placeholder="What are you focusing on?"
+                placeholder={tx('What are you focusing on?', 'Apa yang menjadi fokusmu?')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-2 text-xs"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -392,7 +394,7 @@ export const DailyPlannerPage: React.FC = () => {
                   type="text"
                   value={blockCategory}
                   onChange={(e) => setBlockCategory(e.target.value)}
-                  placeholder="Category"
+                  placeholder={tx('Category', 'Kategori')}
                   className="w-28 rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
                 />
                 <div className="flex items-center gap-1.5">
@@ -416,13 +418,13 @@ export const DailyPlannerPage: React.FC = () => {
                   onClick={() => setBlockFormOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-bold text-white"
                 >
-                  {editingBlockId ? 'Update' : 'Save Block'}
+                  {editingBlockId ? tx('Update', 'Perbarui') : tx('Save Block', 'Simpan Blok')}
                 </button>
               </div>
             </form>
@@ -430,7 +432,10 @@ export const DailyPlannerPage: React.FC = () => {
 
           {timeBlocks.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
-              No time blocks scheduled for this day yet. Add one above to map out your rhythm.
+              {tx(
+                'No time blocks scheduled for this day yet. Add one above to map out your rhythm.',
+                'Belum ada blok waktu untuk hari ini. Tambahkan di atas untuk mengatur ritme harimu.',
+              )}
             </div>
           ) : (
             <div className="space-y-2">
@@ -506,10 +511,11 @@ export const DailyPlannerPage: React.FC = () => {
               {showDoodles && <StarDoodle size={24} />}
               <div>
                 <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                  To-Do List & Priorities
+                  {tx('To-Do List & Priorities', 'Daftar Tugas & Prioritas')}
                 </h2>
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  {tasks.filter((t) => t.completed).length} of {tasks.length} completed
+                  {tasks.filter((item) => item.completed).length} {tx('of', 'dari')} {tasks.length}{' '}
+                  {tx('completed', 'selesai')}
                 </p>
               </div>
             </div>
@@ -518,7 +524,7 @@ export const DailyPlannerPage: React.FC = () => {
               onClick={openNewTask}
               className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
             >
-              <Plus className="h-3.5 w-3.5" /> Add Task
+              <Plus className="h-3.5 w-3.5" /> {t('daily.addTask')}
             </button>
           </div>
 
@@ -529,13 +535,19 @@ export const DailyPlannerPage: React.FC = () => {
                 key={level}
                 type="button"
                 onClick={() => setPriorityFilter(level)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold capitalize transition ${
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
                   priorityFilter === level
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                     : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                 }`}
               >
-                {level}
+                {level === 'all'
+                  ? tx('All', 'Semua')
+                  : level === 'high'
+                    ? tx('High', 'Tinggi')
+                    : level === 'medium'
+                      ? tx('Medium', 'Sedang')
+                      : tx('Low', 'Rendah')}
               </button>
             ))}
           </div>
@@ -550,7 +562,7 @@ export const DailyPlannerPage: React.FC = () => {
                 required
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="Task title..."
+                placeholder={tx('Task title...', 'Judul tugas...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-2 text-xs"
               />
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -560,15 +572,15 @@ export const DailyPlannerPage: React.FC = () => {
                   aria-label="Priority"
                   className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
                 >
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
+                  <option value="high">{tx('High', 'Tinggi')}</option>
+                  <option value="medium">{tx('Medium', 'Sedang')}</option>
+                  <option value="low">{tx('Low', 'Rendah')}</option>
                 </select>
                 <input
                   type="text"
                   value={taskCategory}
                   onChange={(e) => setTaskCategory(e.target.value)}
-                  placeholder="Category"
+                  placeholder={tx('Category', 'Kategori')}
                   className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
                 />
                 <select
@@ -581,10 +593,10 @@ export const DailyPlannerPage: React.FC = () => {
                   aria-label="Recurrence"
                   className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs"
                 >
-                  <option value="none">One-time</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
+                  <option value="none">{tx('One-time', 'Sekali')}</option>
+                  <option value="daily">{tx('Daily', 'Harian')}</option>
+                  <option value="weekly">{tx('Weekly', 'Mingguan')}</option>
+                  <option value="monthly">{tx('Monthly', 'Bulanan')}</option>
                 </select>
                 <input
                   type="time"
@@ -598,7 +610,7 @@ export const DailyPlannerPage: React.FC = () => {
                 type="text"
                 value={taskNotes}
                 onChange={(e) => setTaskNotes(e.target.value)}
-                placeholder="Optional note..."
+                placeholder={tx('Optional note...', 'Catatan opsional...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-white px-3 py-1.5 text-xs"
               />
               <div className="flex justify-end gap-2">
@@ -607,13 +619,13 @@ export const DailyPlannerPage: React.FC = () => {
                   onClick={() => setTaskFormOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-bold text-white"
                 >
-                  {editingTaskId ? 'Update Task' : 'Save Task'}
+                  {editingTaskId ? tx('Update Task', 'Perbarui Tugas') : tx('Save Task', 'Simpan Tugas')}
                 </button>
               </div>
             </form>
@@ -621,7 +633,10 @@ export const DailyPlannerPage: React.FC = () => {
 
           {tasks.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
-              No tasks matching this view. Add a gentle task when you’re ready.
+              {tx(
+                'No tasks matching this view. Add a gentle task when you’re ready.',
+                'Belum ada tugas di tampilan ini. Tambahkan tugas saat kamu siap.',
+              )}
             </div>
           ) : (
             <div className="space-y-2">
@@ -662,7 +677,11 @@ export const DailyPlannerPage: React.FC = () => {
                               : 'bg-emerald-100 text-emerald-700'
                         }`}
                       >
-                        {task.priority}
+                        {task.priority === 'high'
+                          ? tx('High', 'Tinggi')
+                          : task.priority === 'medium'
+                            ? tx('Medium', 'Sedang')
+                            : tx('Low', 'Rendah')}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
@@ -671,7 +690,12 @@ export const DailyPlannerPage: React.FC = () => {
                       </span>
                       {task.recurrence !== 'none' && (
                         <span className="inline-flex items-center gap-1">
-                          <Repeat className="h-3 w-3" /> {task.recurrence}
+                          <Repeat className="h-3 w-3" />{' '}
+                          {task.recurrence === 'daily'
+                            ? tx('Daily', 'Harian')
+                            : task.recurrence === 'weekly'
+                              ? tx('Weekly', 'Mingguan')
+                              : tx('Monthly', 'Bulanan')}
                         </span>
                       )}
                       {task.reminderTime && (
@@ -688,7 +712,7 @@ export const DailyPlannerPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => duplicateTask(task)}
-                      title="Duplicate task"
+                      title={tx('Duplicate task', 'Duplikat tugas')}
                       aria-label="Duplicate task"
                       className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
                     >
@@ -697,7 +721,7 @@ export const DailyPlannerPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEditTask(task)}
-                      title="Edit task"
+                      title={tx('Edit task', 'Edit tugas')}
                       aria-label="Edit task"
                       className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
                     >
@@ -706,7 +730,7 @@ export const DailyPlannerPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteTask(task.id)}
-                      title="Delete task"
+                      title={tx('Delete task', 'Hapus tugas')}
                       aria-label="Delete task"
                       className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-rose-50 hover:text-rose-600"
                     >
@@ -726,14 +750,14 @@ export const DailyPlannerPage: React.FC = () => {
           <div className="mb-2 flex items-center gap-2">
             {showDoodles && <FlowerDoodle size={20} />}
             <h3 className="font-round text-sm font-bold text-[var(--ink-primary)]">
-              Daily Highlights
+              {t('daily.highlights')}
             </h3>
           </div>
           <textarea
             rows={3}
             value={journal.highlights}
             onChange={(e) => updateJournalField('highlights', e.target.value)}
-            placeholder="What made today feel special?"
+            placeholder={tx('What made today feel special?', 'Apa yang membuat hari ini terasa spesial?')}
             className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
           />
         </StationeryCard>
@@ -742,40 +766,46 @@ export const DailyPlannerPage: React.FC = () => {
           <div className="mb-2 flex items-center gap-2">
             {showDoodles && <HeartDoodle size={20} />}
             <h3 className="font-round text-sm font-bold text-[var(--ink-primary)]">
-              Gratitude Journal
+              {t('daily.gratitude')}
             </h3>
           </div>
           <textarea
             rows={3}
             value={journal.gratitude}
             onChange={(e) => updateJournalField('gratitude', e.target.value)}
-            placeholder="Three small things you’re thankful for today..."
+            placeholder={tx(
+              'Three small things you’re thankful for today...',
+              'Tiga hal kecil yang kamu syukuri hari ini...',
+            )}
             className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
           />
         </StationeryCard>
 
         <StationeryCard>
           <h3 className="font-round mb-2 text-sm font-bold text-[var(--ink-primary)]">
-            Daily Notes
+            {t('daily.notes')}
           </h3>
           <textarea
             rows={3}
             value={journal.notes}
             onChange={(e) => updateJournalField('notes', e.target.value)}
-            placeholder="Jot down thoughts, errands, or reminders..."
+            placeholder={tx('Jot down thoughts, errands, or reminders...', 'Tulis pikiran, urusan, atau pengingat...')}
             className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
           />
         </StationeryCard>
 
         <StationeryCard>
           <h3 className="font-round mb-2 text-sm font-bold text-[var(--ink-primary)]">
-            Daily Reflection
+            {t('daily.reflection')}
           </h3>
           <textarea
             rows={3}
             value={journal.reflection}
             onChange={(e) => updateJournalField('reflection', e.target.value)}
-            placeholder="How did today feel? What would you like for tomorrow?"
+            placeholder={tx(
+              'How did today feel? What would you like for tomorrow?',
+              'Bagaimana perasaanmu hari ini? Apa harapanmu untuk esok?',
+            )}
             className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
           />
         </StationeryCard>

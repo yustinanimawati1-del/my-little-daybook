@@ -43,6 +43,7 @@ function getGreetingKey(): 'greeting.morning' | 'greeting.afternoon' | 'greeting
 export const DashboardPage: React.FC = () => {
   const {
     user,
+    language,
     locale,
     t,
     planner,
@@ -59,7 +60,7 @@ export const DashboardPage: React.FC = () => {
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
 
-  const quote = useMemo(() => getQuoteForToday(), []);
+  const quote = useMemo(() => getQuoteForToday(language), [language]);
   const now = useMemo(() => new Date(), []);
 
   if (!user) return null;
@@ -77,9 +78,13 @@ export const DashboardPage: React.FC = () => {
   const startOffset =
     user.firstDayOfWeek === 'monday' ? (firstDayOfMonth + 6) % 7 : firstDayOfMonth;
   const dayHeaders =
-    user.firstDayOfWeek === 'monday'
-      ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-      : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    language === 'id'
+      ? user.firstDayOfWeek === 'monday'
+        ? ['S', 'S', 'R', 'K', 'J', 'S', 'M']
+        : ['M', 'S', 'S', 'R', 'K', 'J', 'S']
+      : user.firstDayOfWeek === 'monday'
+        ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+        : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   const handleAddPriority = (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,12 +197,12 @@ export const DashboardPage: React.FC = () => {
               <select
                 value={newPriorityLevel}
                 onChange={(e) => setNewPriorityLevel(e.target.value as PriorityLevel)}
-                aria-label="Priority level"
+                aria-label={language === 'id' ? 'Tingkat prioritas' : 'Priority level'}
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]"
               >
-                <option value="high">High</option>
-                <option value="medium">Med</option>
-                <option value="low">Low</option>
+                <option value="high">{language === 'id' ? 'Tinggi' : 'High'}</option>
+                <option value="medium">{language === 'id' ? 'Sedang' : 'Med'}</option>
+                <option value="low">{language === 'id' ? 'Rendah' : 'Low'}</option>
               </select>
               <button
                 type="submit"
@@ -243,7 +248,17 @@ export const DashboardPage: React.FC = () => {
                           : 'bg-emerald-100 text-emerald-700'
                     }`}
                   >
-                    {task.priority}
+                    {task.priority === 'high'
+                      ? language === 'id'
+                        ? 'Tinggi'
+                        : 'High'
+                      : task.priority === 'medium'
+                        ? language === 'id'
+                          ? 'Sedang'
+                          : 'Medium'
+                        : language === 'id'
+                          ? 'Rendah'
+                          : 'Low'}
                   </span>
                 </button>
               ))}
@@ -347,7 +362,8 @@ export const DashboardPage: React.FC = () => {
                     </span>
                   </div>
                   <span className="shrink-0 rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink-secondary)]">
-                    {habit.streak}d {t('dashboard.streak')}
+                    {habit.streak}{language === 'id' ? ' ' : 'd '}
+                    {t('dashboard.streak')}
                   </span>
                 </button>
               ))}
@@ -443,7 +459,27 @@ export const DashboardPage: React.FC = () => {
                       {rem.title}
                     </div>
                     <div className="text-[11px] text-[var(--ink-muted)]">
-                      {rem.dateTime} · {rem.source}
+                      {(language === 'id'
+                        ? rem.dateTime
+                            .replace(/^Today\b/, 'Hari ini')
+                            .replace(/^Tomorrow\b/, 'Besok')
+                        : rem.dateTime)}{' '}
+                      ·{' '}
+                      {rem.source === 'Daily Planner'
+                        ? t('nav.daily')
+                        : rem.source === 'Calendar'
+                          ? t('nav.calendar')
+                          : rem.source === 'Goals'
+                            ? t('nav.goals')
+                            : rem.source === 'Habits' || rem.source === 'Habit Tracker'
+                              ? t('nav.habits')
+                              : rem.source === 'Meal Planner'
+                                ? t('nav.meals')
+                                : rem.source === 'Grocery List'
+                                  ? t('nav.groceries')
+                                  : rem.source === 'Budget Tracker'
+                                    ? t('nav.budget')
+                                    : rem.source}
                     </div>
                   </div>
                   <span
@@ -490,7 +526,15 @@ export const DashboardPage: React.FC = () => {
                   className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5"
                 >
                   <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent-primary)]">
-                    {meal.category}
+                    {language === 'id'
+                      ? meal.category === 'Breakfast'
+                        ? 'Sarapan'
+                        : meal.category === 'Lunch'
+                          ? 'Makan Siang'
+                          : meal.category === 'Dinner'
+                            ? 'Makan Malam'
+                            : 'Camilan'
+                      : meal.category}
                   </div>
                   <div className="mt-0.5 text-xs font-semibold text-[var(--ink-primary)]">
                     {meal.name}

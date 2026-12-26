@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { pickText } from '../i18n/translations';
 import { fetchCountryHolidays } from '../services/holidayService';
 import type { CalendarEvent, CalendarEventCategory, RecurrenceRule } from '../types';
 import {
@@ -25,15 +26,16 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 
 type CalendarView = 'month' | 'week' | 'day' | 'year';
 
-const EVENT_CATEGORIES: { id: CalendarEventCategory; label: string; color: string }[] = [
-  { id: 'personal', label: 'Personal', color: '#F7B7C8' },
-  { id: 'appointment', label: 'Appointment', color: '#CFE7F8' },
-  { id: 'birthday', label: 'Birthday', color: '#FBE6A2' },
-  { id: 'holiday', label: 'Holiday / Special', color: '#BFE3D8' },
+const EVENT_CATEGORIES: { id: CalendarEventCategory; label: string; idLabel: string; color: string }[] = [
+  { id: 'personal', label: 'Personal', idLabel: 'Pribadi', color: '#F7B7C8' },
+  { id: 'appointment', label: 'Appointment', idLabel: 'Janji Temu', color: '#CFE7F8' },
+  { id: 'birthday', label: 'Birthday', idLabel: 'Ulang Tahun', color: '#FBE6A2' },
+  { id: 'holiday', label: 'Holiday / Special', idLabel: 'Hari Libur / Spesial', color: '#BFE3D8' },
 ];
 
 export const CalendarPage: React.FC = () => {
-  const { user, locale, t, planner, updatePlanner } = useApp();
+  const { user, language, locale, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [view, setView] = useState<CalendarView>('month');
   const [cursorDate, setCursorDate] = useState<string>(() => toLocalDateKey(new Date()));
   const [showCountryHolidays, setShowCountryHolidays] = useState(true);
@@ -174,10 +176,10 @@ export const CalendarPage: React.FC = () => {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startOffset =
     user.firstDayOfWeek === 'monday' ? (firstOfMonth + 6) % 7 : firstOfMonth;
-  const weekdayHeaders =
-    user.firstDayOfWeek === 'monday'
-      ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-      : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekdayHeaders = Array.from({ length: 7 }, (_, i) => {
+    const base = new Date(2024, 0, user.firstDayOfWeek === 'monday' ? 1 + i : i);
+    return base.toLocaleDateString(locale, { weekday: 'short' });
+  });
 
   // Week grid helper
   const weekStartDate = (() => {
@@ -278,7 +280,7 @@ export const CalendarPage: React.FC = () => {
             onClick={() => openNewEvent(cursorDate)}
             className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
           >
-            <Plus className="h-3.5 w-3.5" /> New Event
+            <Plus className="h-3.5 w-3.5" /> {t('calendar.newEvent')}
           </button>
         </div>
       </div>
@@ -337,7 +339,7 @@ export const CalendarPage: React.FC = () => {
                       ))}
                       {dayEvents.length > 2 && (
                         <div className="text-[10px] font-bold text-[var(--ink-muted)]">
-                          +{dayEvents.length - 2} more
+                          +{dayEvents.length - 2} {tx('more', 'lainnya')}
                         </div>
                       )}
                     </div>
@@ -357,7 +359,7 @@ export const CalendarPage: React.FC = () => {
                     {formatDateByPreference(cursorDate, user.dateFormat)}
                   </h2>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    {cursorObj.toLocaleDateString('en-US', { weekday: 'long' })}
+                    {cursorObj.toLocaleDateString(locale, { weekday: 'long' })}
                   </p>
                 </div>
               </div>
@@ -366,13 +368,13 @@ export const CalendarPage: React.FC = () => {
                 onClick={() => openNewEvent(cursorDate)}
                 className="text-xs font-bold text-[var(--accent-primary)] hover:underline"
               >
-                + Add
+                + {t('common.add')}
               </button>
             </div>
 
             {selectedDayEvents.length === 0 ? (
               <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-4 text-center text-xs text-[var(--ink-muted)]">
-                No events on this day.
+                {tx('No events on this day.', 'Belum ada acara di hari ini.')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -393,7 +395,7 @@ export const CalendarPage: React.FC = () => {
                       </div>
                       {ev.id.startsWith('hol-') ? (
                         <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                          Public
+                          {tx('Public', 'Libur Nasional')}
                         </span>
                       ) : (
                         <div className="flex items-center gap-1 shrink-0">
@@ -417,8 +419,12 @@ export const CalendarPage: React.FC = () => {
                       )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
-                      <span className="capitalize">{ev.category}</span>
-                      <span>· {ev.allDay ? 'All day' : `${ev.startTime}–${ev.endTime}`}</span>
+                      <span>
+                        {language === 'id'
+                          ? (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.idLabel ?? ev.category)
+                          : (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.label ?? ev.category)}
+                      </span>
+                      <span>· {ev.allDay ? tx('All day', 'Seharian') : `${ev.startTime}–${ev.endTime}`}</span>
                       {ev.recurrence !== 'none' && (
                         <span className="inline-flex items-center gap-0.5">
                           <Repeat className="h-3 w-3" /> {ev.recurrence}
@@ -454,14 +460,14 @@ export const CalendarPage: React.FC = () => {
                   <div className="mb-2 flex items-center justify-between">
                     <div>
                       <div className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
-                        {dt.toLocaleDateString('en-US', { weekday: 'short' })}
+                        {dt.toLocaleDateString(locale, { weekday: 'short' })}
                       </div>
                       <div
                         className={`text-sm font-extrabold ${
                           isToday ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-primary)]'
                         }`}
                       >
-                        {dt.getDate()} {dt.toLocaleDateString('en-US', { month: 'short' })}
+                        {dt.getDate()} {dt.toLocaleDateString(locale, { month: 'short' })}
                       </div>
                     </div>
                     <button
@@ -475,7 +481,9 @@ export const CalendarPage: React.FC = () => {
                   </div>
                   <div className="space-y-1.5">
                     {dayEvents.length === 0 ? (
-                      <p className="text-[11px] text-[var(--ink-muted)]">Quiet day</p>
+                      <p className="text-[11px] text-[var(--ink-muted)]">
+                        {tx('Quiet day', 'Hari tenang')}
+                      </p>
                     ) : (
                       dayEvents.map((ev) => (
                         <button
@@ -487,7 +495,7 @@ export const CalendarPage: React.FC = () => {
                         >
                           <div className="truncate">{ev.title}</div>
                           <div className="text-[10px] font-normal opacity-80">
-                            {ev.allDay ? 'All day' : ev.startTime}
+                            {ev.allDay ? tx('All day', 'Seharian') : ev.startTime}
                           </div>
                         </button>
                       ))
@@ -507,7 +515,7 @@ export const CalendarPage: React.FC = () => {
             <div className="flex items-center gap-2">
               {showDoodles && <StarDoodle size={24} />}
               <h2 className="font-round text-lg font-bold text-[var(--ink-primary)]">
-                {cursorObj.toLocaleDateString('en-US', {
+                {cursorObj.toLocaleDateString(locale, {
                   weekday: 'long',
                   month: 'long',
                   day: 'numeric',
@@ -520,12 +528,12 @@ export const CalendarPage: React.FC = () => {
               onClick={() => openNewEvent(cursorDate)}
               className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white"
             >
-              <Plus className="h-3.5 w-3.5" /> Add Event
+              <Plus className="h-3.5 w-3.5" /> {tx('Add Event', 'Tambah Acara')}
             </button>
           </div>
           {selectedDayEvents.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-8 text-center text-xs text-[var(--ink-muted)]">
-              Nothing scheduled on this day yet.
+              {tx('Nothing scheduled on this day yet.', 'Belum ada jadwal di hari ini.')}
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -542,8 +550,12 @@ export const CalendarPage: React.FC = () => {
                     <div>
                       <div className="text-sm font-bold text-[var(--ink-primary)]">{ev.title}</div>
                       <div className="text-xs text-[var(--ink-secondary)]">
-                        {ev.allDay ? 'All day' : `${ev.startTime} – ${ev.endTime}`} ·{' '}
-                        <span className="capitalize">{ev.category}</span>
+                        {ev.allDay ? tx('All day', 'Seharian') : `${ev.startTime} – ${ev.endTime}`} ·{' '}
+                        <span>
+                          {language === 'id'
+                            ? (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.idLabel ?? ev.category)
+                            : (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.label ?? ev.category)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -577,7 +589,7 @@ export const CalendarPage: React.FC = () => {
             const firstDay = new Date(year, mIdx, 1).getDay();
             const totalDays = new Date(year, mIdx + 1, 0).getDate();
             const offset = user.firstDayOfWeek === 'monday' ? (firstDay + 6) % 7 : firstDay;
-            const monthName = new Date(year, mIdx, 1).toLocaleDateString('en-US', { month: 'long' });
+            const monthName = new Date(year, mIdx, 1).toLocaleDateString(locale, { month: 'long' });
 
             return (
               <StationeryCard key={mIdx} className="p-3.5">
@@ -638,7 +650,7 @@ export const CalendarPage: React.FC = () => {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingId ? 'Edit Event' : 'New Calendar Event'}
+                {editingId ? tx('Edit Event', 'Edit Acara') : tx('New Calendar Event', 'Acara Kalender Baru')}
               </h2>
               <button
                 type="button"
@@ -656,14 +668,14 @@ export const CalendarPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Event title..."
+                placeholder={tx('Event title...', 'Judul acara...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Date
+                    {tx('Date', 'Tanggal')}
                   </label>
                   <input
                     type="date"
@@ -675,7 +687,7 @@ export const CalendarPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Category
+                    {tx('Category', 'Kategori')}
                   </label>
                   <select
                     value={category}
@@ -689,7 +701,7 @@ export const CalendarPage: React.FC = () => {
                   >
                     {EVENT_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.label}
+                        {language === 'id' ? c.idLabel : c.label}
                       </option>
                     ))}
                   </select>
@@ -702,14 +714,14 @@ export const CalendarPage: React.FC = () => {
                   checked={allDay}
                   onChange={(e) => setAllDay(e.target.checked)}
                 />
-                All-day event
+                {tx('All-day event', 'Acara seharian')}
               </label>
 
               {!allDay && (
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                      Start Time
+                      {tx('Start Time', 'Waktu Mulai')}
                     </label>
                     <input
                       type="time"
@@ -720,7 +732,7 @@ export const CalendarPage: React.FC = () => {
                   </div>
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                      End Time
+                      {tx('End Time', 'Waktu Selesai')}
                     </label>
                     <input
                       type="time"
@@ -735,34 +747,34 @@ export const CalendarPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Repeat
+                    {tx('Repeat', 'Ulangi')}
                   </label>
                   <select
                     value={recurrence}
                     onChange={(e) => setRecurrence(e.target.value as RecurrenceRule)}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="none">Does not repeat</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
+                    <option value="none">{tx('Does not repeat', 'Tidak berulang')}</option>
+                    <option value="daily">{tx('Daily', 'Harian')}</option>
+                    <option value="weekly">{tx('Weekly', 'Mingguan')}</option>
+                    <option value="monthly">{tx('Monthly', 'Bulanan')}</option>
+                    <option value="yearly">{tx('Yearly', 'Tahunan')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Reminder
+                    {tx('Reminder', 'Pengingat')}
                   </label>
                   <select
                     value={reminderMinutes}
                     onChange={(e) => setReminderMinutes(e.target.value)}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="">No reminder</option>
-                    <option value="0">At time of event</option>
-                    <option value="15">15 minutes before</option>
-                    <option value="30">30 minutes before</option>
-                    <option value="60">1 hour before</option>
+                    <option value="">{tx('No reminder', 'Tanpa pengingat')}</option>
+                    <option value="0">{tx('At time of event', 'Saat acara dimulai')}</option>
+                    <option value="15">{tx('15 minutes before', '15 menit sebelumnya')}</option>
+                    <option value="30">{tx('30 minutes before', '30 menit sebelumnya')}</option>
+                    <option value="60">{tx('1 hour before', '1 jam sebelumnya')}</option>
                   </select>
                 </div>
               </div>
@@ -771,7 +783,7 @@ export const CalendarPage: React.FC = () => {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Notes (optional)..."
+                placeholder={tx('Notes (optional)...', 'Catatan (opsional)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
 
@@ -781,13 +793,13 @@ export const CalendarPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Changes' : 'Create Event'}
+                  {editingId ? tx('Save Changes', 'Simpan Perubahan') : tx('Create Event', 'Buat Acara')}
                 </button>
               </div>
             </form>

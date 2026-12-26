@@ -289,8 +289,8 @@ export const SettingsPage: React.FC = () => {
                 }}
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)]"
               >
-                <option value="sunday">Sunday</option>
-                <option value="monday">Monday</option>
+                <option value="sunday">{language === 'id' ? 'Minggu' : 'Sunday'}</option>
+                <option value="monday">{language === 'id' ? 'Senin' : 'Monday'}</option>
               </select>
               <select
                 value={user.dateFormat}
@@ -348,10 +348,10 @@ export const SettingsPage: React.FC = () => {
               }}
               className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--ink-primary)]"
             >
-              <option value={5}>5 min</option>
-              <option value={10}>10 min</option>
-              <option value={30}>30 min</option>
-              <option value={60}>60 min</option>
+              <option value={5}>5 {language === 'id' ? 'menit' : 'min'}</option>
+              <option value={10}>10 {language === 'id' ? 'menit' : 'min'}</option>
+              <option value={30}>30 {language === 'id' ? 'menit' : 'min'}</option>
+              <option value={60}>60 {language === 'id' ? 'menit' : 'min'}</option>
             </select>
           </div>
         </div>
@@ -365,23 +365,42 @@ export const SettingsPage: React.FC = () => {
               {t('settings.dataSync')}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              IndexedDB (Offline-first) ·{' '}
-              {syncState.cloudEnabled ? 'Supabase Cloud' : 'Local Mode'}
+              IndexedDB ({language === 'id' ? 'Utama Offline' : 'Offline-first'}) ·{' '}
+              {syncState.cloudEnabled
+                ? 'Supabase Cloud'
+                : language === 'id'
+                  ? 'Mode Lokal'
+                  : 'Local Mode'}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--ink-secondary)]">
               <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-0.5 capitalize text-[var(--ink-primary)]">
-                Status: {syncState.status.replace('_', ' ')}
+                Status:{' '}
+                {syncState.status === 'synced'
+                  ? language === 'id'
+                    ? 'Tersinkronisasi'
+                    : 'Synced'
+                  : syncState.status === 'offline'
+                    ? 'Offline'
+                    : syncState.status === 'syncing'
+                      ? language === 'id'
+                        ? 'Menyinkronkan'
+                        : 'Syncing'
+                      : language === 'id'
+                        ? 'Gagal Sinkron'
+                        : 'Sync Failed'}
               </span>
-              <span>Pending: {syncState.pendingCount}</span>
+              <span>
+                {language === 'id' ? 'Tertunda' : 'Pending'}: {syncState.pendingCount}
+              </span>
               {syncState.lastSyncedAt && (
                 <span>
-                  · {new Date(syncState.lastSyncedAt).toLocaleTimeString()}
+                  · {new Date(syncState.lastSyncedAt).toLocaleTimeString(language === 'id' ? 'id-ID' : undefined)}
                 </span>
               )}
             </div>
             {syncState.lastError && (
               <p className="mt-1.5 text-xs font-semibold text-rose-600">
-                Sync error: {syncState.lastError}
+                {language === 'id' ? 'Galat sinkronisasi' : 'Sync error'}: {syncState.lastError}
               </p>
             )}
           </div>

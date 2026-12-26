@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { THEMES } from '../../data/themes';
 import type { ThemeId } from '../../types';
 
@@ -8,7 +9,15 @@ interface ThemePickerProps {
   onChange: (theme: ThemeId) => void;
 }
 
+const THEME_SUB_ID: Record<ThemeId, string> = {
+  'pastel-kawaii': 'Krim, merah muda lembut, kuning mentega & mint',
+  'sakura-garden': 'Merah muda sakura, gading, mawar lembut & hijau muda',
+  'matcha-days': 'Hijau matcha, sage, krem & zaitun hangat',
+  'creamy-cafe': 'Krem teh susu, karamel, cokelat & persik lembut',
+};
+
 export const ThemePicker: React.FC<ThemePickerProps> = ({ value, onChange }) => {
+  const { language } = useApp();
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {THEMES.map((theme) => {
@@ -44,7 +53,9 @@ export const ThemePicker: React.FC<ThemePickerProps> = ({ value, onChange }) => 
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{theme.subtitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                {language === 'id' ? THEME_SUB_ID[theme.id] : theme.subtitle}
+              </p>
             </div>
           </button>
         );

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatCurrency } from '../data/countries';
+import { pickText } from '../i18n/translations';
 import type { GroceryItem, MealCategory, MealIngredient, MealPlanItem } from '../types';
 import {
   addDays,
@@ -24,7 +25,8 @@ import { StationeryCard } from '../components/ui/StationeryCard';
 const MEAL_CATEGORIES: MealCategory[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
 export const MealPlannerPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, locale, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [cursorDate, setCursorDate] = useState<string>(() => toLocalDateKey(new Date()));
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -292,10 +294,10 @@ export const MealPlannerPage: React.FC = () => {
                 <div className="mb-3 flex items-center justify-between border-b border-dashed border-[var(--border-dashed)] pb-2">
                   <div>
                     <div className="text-[11px] font-bold uppercase text-[var(--ink-muted)]">
-                      {dt.toLocaleDateString('en-US', { weekday: 'short' })}
+                      {dt.toLocaleDateString(locale, { weekday: 'short' })}
                     </div>
                     <div className="text-sm font-extrabold text-[var(--ink-primary)]">
-                      {dt.getDate()} {dt.toLocaleDateString('en-US', { month: 'short' })}
+                      {dt.getDate()} {dt.toLocaleDateString(locale, { month: 'short' })}
                     </div>
                   </div>
                   <button
@@ -311,11 +313,19 @@ export const MealPlannerPage: React.FC = () => {
                 <div className="space-y-2.5">
                   {MEAL_CATEGORIES.map((cat) => {
                     const catMeals = dayMeals.filter((m) => m.category === cat);
+                    const catLabel =
+                      cat === 'Breakfast'
+                        ? tx('Breakfast', 'Sarapan')
+                        : cat === 'Lunch'
+                          ? tx('Lunch', 'Makan Siang')
+                          : cat === 'Dinner'
+                            ? tx('Dinner', 'Makan Malam')
+                            : tx('Snacks', 'Camilan');
                     return (
                       <div key={cat}>
                         <div className="mb-1 flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent-primary)]">
-                            {cat}
+                            {catLabel}
                           </span>
                           <button
                             type="button"
@@ -355,11 +365,11 @@ export const MealPlannerPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => sendIngredientsToGrocery([meal])}
-                                  title="Send ingredients to Grocery List"
+                                  title={tx('Send ingredients to Grocery List', 'Kirim bahan ke Daftar Belanja')}
                                   className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 hover:underline"
                                 >
                                   <ShoppingBasket className="h-3 w-3 shrink-0" />
-                                  <span>List</span>
+                                  <span>{tx('List', 'Daftar')}</span>
                                 </button>
                                 <div className="flex items-center gap-0.5">
                                   <button
@@ -406,7 +416,7 @@ export const MealPlannerPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 {showDoodles && <TeacupDoodle size={24} />}
                 <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                  {editingId ? 'Edit Meal' : 'Plan a Meal'}
+                  {editingId ? tx('Edit Meal', 'Edit Menu') : tx('Plan a Meal', 'Rencanakan Menu')}
                 </h2>
               </div>
               <button
@@ -425,14 +435,14 @@ export const MealPlannerPage: React.FC = () => {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Meal name (e.g., Strawberry Milk Toast)..."
+                placeholder={tx('Meal name (e.g., Strawberry Milk Toast)...', 'Nama menu (mis. Roti Panggang Susu)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <div className="col-span-2 sm:col-span-2">
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Date
+                    {tx('Date', 'Tanggal')}
                   </label>
                   <input
                     type="date"
@@ -444,7 +454,7 @@ export const MealPlannerPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Category
+                    {tx('Category', 'Kategori')}
                   </label>
                   <select
                     value={category}
@@ -453,14 +463,20 @@ export const MealPlannerPage: React.FC = () => {
                   >
                     {MEAL_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {c === 'Breakfast'
+                          ? tx('Breakfast', 'Sarapan')
+                          : c === 'Lunch'
+                            ? tx('Lunch', 'Makan Siang')
+                            : c === 'Dinner'
+                              ? tx('Dinner', 'Makan Malam')
+                              : tx('Snacks', 'Camilan')}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Portions
+                    {tx('Portions', 'Porsi')}
                   </label>
                   <input
                     type="number"
@@ -475,7 +491,7 @@ export const MealPlannerPage: React.FC = () => {
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Estimated Cost ({user.currency})
+                    {tx('Estimated Cost', 'Perkiraan Biaya')} ({user.currency})
                   </label>
                   <input
                     type="number"
@@ -488,7 +504,7 @@ export const MealPlannerPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Optional Image URL
+                    {tx('Optional Image URL', 'URL Gambar (Opsional)')}
                   </label>
                   <input
                     type="url"
@@ -504,7 +520,7 @@ export const MealPlannerPage: React.FC = () => {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label className="text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Ingredients (can be sent to Grocery List)
+                    {tx('Ingredients (can be sent to Grocery List)', 'Bahan-bahan (bisa dikirim ke Daftar Belanja)')}
                   </label>
                   <button
                     type="button"
@@ -516,7 +532,7 @@ export const MealPlannerPage: React.FC = () => {
                     }
                     className="text-[11px] font-bold text-[var(--accent-primary)] hover:underline"
                   >
-                    + Add Ingredient
+                    + {tx('Add Ingredient', 'Tambah Bahan')}
                   </button>
                 </div>
                 <div className="space-y-1.5">
@@ -530,7 +546,7 @@ export const MealPlannerPage: React.FC = () => {
                             prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)),
                           )
                         }
-                        placeholder="Ingredient name"
+                        placeholder={tx('Ingredient name', 'Nama bahan')}
                         className="min-w-0 flex-1 rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                       />
                       <input
@@ -541,7 +557,7 @@ export const MealPlannerPage: React.FC = () => {
                             prev.map((x, i) => (i === idx ? { ...x, quantity: e.target.value } : x)),
                           )
                         }
-                        placeholder="Qty"
+                        placeholder={tx('Qty', 'Jml')}
                         className="w-16 rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs"
                       />
                       <input
@@ -552,7 +568,7 @@ export const MealPlannerPage: React.FC = () => {
                             prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)),
                           )
                         }
-                        placeholder="Unit"
+                        placeholder={tx('Unit', 'Satuan')}
                         className="w-20 rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs"
                       />
                     </div>
@@ -564,7 +580,7 @@ export const MealPlannerPage: React.FC = () => {
                 rows={2}
                 value={prepNotes}
                 onChange={(e) => setPrepNotes(e.target.value)}
-                placeholder="Preparation notes..."
+                placeholder={tx('Preparation notes...', 'Catatan persiapan...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
 
@@ -574,13 +590,13 @@ export const MealPlannerPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Meal' : 'Add Meal'}
+                  {editingId ? tx('Save Meal', 'Simpan Menu') : t('meals.addMeal')}
                 </button>
               </div>
             </form>

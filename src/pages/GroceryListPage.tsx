@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Check, Edit3, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatCurrency } from '../data/countries';
+import { pickText } from '../i18n/translations';
 import type { GroceryItem } from '../types';
 import { ShoppingBasketDoodle, StrawberryDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
 
 export const GroceryListPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -158,7 +160,7 @@ export const GroceryListPage: React.FC = () => {
           <div>
             <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">{title}</h2>
             <p className="text-[11px] text-[var(--ink-muted)]">
-              {subtitle} · Est. {formatCurrency(subtotal, user.currency)}
+              {subtitle} · {tx('Est.', 'Perkiraan')} {formatCurrency(subtotal, user.currency)}
             </p>
           </div>
           <button
@@ -166,13 +168,13 @@ export const GroceryListPage: React.FC = () => {
             onClick={() => openNewItem(cat)}
             className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:opacity-90"
           >
-            <Plus className="h-3.5 w-3.5" /> Add
+            <Plus className="h-3.5 w-3.5" /> {t('common.add')}
           </button>
         </div>
 
         {list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-6 text-center text-xs text-[var(--ink-muted)]">
-            Nothing in {title} yet.
+            {tx(`Nothing in ${title} yet.`, `Belum ada item di ${title}.`)}
           </div>
         ) : (
           <div className="space-y-2">
@@ -271,7 +273,7 @@ export const GroceryListPage: React.FC = () => {
               onClick={clearPurchased}
               className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
             >
-              Clear Purchased ({purchasedCount})
+              {tx('Clear Purchased', 'Hapus yang Sudah Dibeli')} ({purchasedCount})
             </button>
           )}
           <button
@@ -287,13 +289,17 @@ export const GroceryListPage: React.FC = () => {
       {/* Cost Summary Strip */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StationeryCard className="bg-[var(--bg-soft)]/70">
-          <div className="text-xs font-bold text-[var(--ink-secondary)]">Estimated Total</div>
+          <div className="text-xs font-bold text-[var(--ink-secondary)]">
+            {tx('Estimated Total', 'Perkiraan Total')}
+          </div>
           <div className="font-hand mt-1 text-3xl font-bold text-[var(--ink-primary)]">
             {formatCurrency(totalCost, user.currency)}
           </div>
         </StationeryCard>
         <StationeryCard className="bg-[var(--bg-soft-alt)]/70">
-          <div className="text-xs font-bold text-[var(--ink-secondary)]">Remaining to Buy</div>
+          <div className="text-xs font-bold text-[var(--ink-secondary)]">
+            {tx('Remaining to Buy', 'Sisa yang Perlu Dibeli')}
+          </div>
           <div className="font-hand mt-1 text-3xl font-bold text-[var(--ink-primary)]">
             {formatCurrency(remainingCost, user.currency)}
           </div>
@@ -301,9 +307,11 @@ export const GroceryListPage: React.FC = () => {
         <StationeryCard className="flex items-center gap-3">
           {showDoodles && <StrawberryDoodle size={34} className="shrink-0" />}
           <div>
-            <div className="text-xs font-bold text-[var(--ink-primary)]">Basket Progress</div>
+            <div className="text-xs font-bold text-[var(--ink-primary)]">
+              {tx('Basket Progress', 'Progres Keranjang')}
+            </div>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              {purchasedCount} of {items.length} items checked off
+              {purchasedCount} {tx('of', 'dari')} {items.length} {tx('items checked off', 'item sudah dibeli')}
             </p>
           </div>
         </StationeryCard>
@@ -312,15 +320,15 @@ export const GroceryListPage: React.FC = () => {
       {/* Need vs Want Columns */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {renderCategoryCard(
-          'Need to Buy',
-          'Everyday essentials & meal ingredients',
+          t('groceries.needToBuy'),
+          tx('Everyday essentials & meal ingredients', 'Kebutuhan harian & bahan masakan'),
           'need',
           needItems,
           'var(--accent-secondary-soft)',
         )}
         {renderCategoryCard(
-          'Want to Buy',
-          'Special snacks, teas & cozy extras',
+          t('groceries.wantToBuy'),
+          tx('Special snacks, teas & cozy extras', 'Camilan spesial & barang tambahan'),
           'want',
           wantItems,
           'var(--accent-butter)',
@@ -338,7 +346,7 @@ export const GroceryListPage: React.FC = () => {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingId ? 'Edit Grocery Item' : 'Add Grocery Item'}
+                {editingId ? tx('Edit Grocery Item', 'Edit Item Belanja') : tx('Add Grocery Item', 'Tambah Item Belanja')}
               </h2>
               <button
                 type="button"
@@ -356,27 +364,27 @@ export const GroceryListPage: React.FC = () => {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Item name..."
+                placeholder={tx('Item name...', 'Nama barang...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Category
+                    {tx('Category', 'Kategori')}
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as 'need' | 'want')}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="need">Need to Buy</option>
-                    <option value="want">Want to Buy</option>
+                    <option value="need">{t('groceries.needToBuy')}</option>
+                    <option value="want">{t('groceries.wantToBuy')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Est. Price ({user.currency})
+                    {tx('Est. Price', 'Perkiraan Harga')} ({user.currency})
                   </label>
                   <input
                     type="number"
@@ -389,7 +397,7 @@ export const GroceryListPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Quantity
+                    {tx('Quantity', 'Jumlah')}
                   </label>
                   <input
                     type="text"
@@ -400,13 +408,13 @@ export const GroceryListPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Unit
+                    {tx('Unit', 'Satuan')}
                   </label>
                   <input
                     type="text"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
-                    placeholder="e.g., pack, kg, tin"
+                    placeholder={tx('e.g., pack, kg, tin', 'mis. bungkus, kg, kaleng')}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   />
                 </div>
@@ -416,7 +424,7 @@ export const GroceryListPage: React.FC = () => {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Notes (brand, store, etc.)..."
+                placeholder={tx('Notes (brand, store, etc.)...', 'Catatan (merek, toko, dll.)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
 
@@ -426,13 +434,13 @@ export const GroceryListPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Item' : 'Add to List'}
+                  {editingId ? tx('Save Item', 'Simpan Item') : tx('Add to List', 'Tambah ke Daftar')}
                 </button>
               </div>
             </form>

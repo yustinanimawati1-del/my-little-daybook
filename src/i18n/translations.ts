@@ -379,7 +379,7 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.budget': 'Catatan Keuangan',
   'nav.notes': 'Catatan',
   'nav.reminders': 'Pengingat',
-  'nav.growth': 'Growth Garden',
+  'nav.growth': 'Taman Tumbuh',
   'growth.subtitle': 'Taman virtual hangat yang tumbuh seiring perjalananmu setiap hari.',
   'nav.photos': 'Jurnal Foto',
   'nav.stickers': 'Studio Stiker',
@@ -826,4 +826,16 @@ const DICTIONARIES: Record<AppLanguage, Partial<Record<TranslationKey, string>>>
 export function translate(lang: AppLanguage | undefined, key: TranslationKey): string {
   const active = lang ?? 'en';
   return DICTIONARIES[active]?.[key] ?? EN[key];
+}
+
+export function pickText(
+  lang: AppLanguage | undefined,
+  en: string,
+  id: string,
+  extra?: Partial<Record<AppLanguage, string>>,
+): string {
+  if (!lang || lang === 'en') return en;
+  if (lang === 'id') return id;
+  if (extra && extra[lang]) return extra[lang]!;
+  return en;
 }

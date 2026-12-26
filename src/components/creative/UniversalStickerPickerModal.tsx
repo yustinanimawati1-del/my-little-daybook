@@ -3,25 +3,27 @@ import { Heart, Search, Send, Sparkles, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { BUILTIN_STICKERS, STICKER_CATEGORIES } from '../../data/builtinStickers';
+import { pickText } from '../../i18n/translations';
 import { svgToDataUrl } from '../../services/creativeStorage';
 import type { NavSection } from '../../types';
 import type { BuiltinSticker, CustomSticker, StickerCategory } from '../../types/creative';
 
-const DESTINATION_PAGES: { id: NavSection; label: string }[] = [
-  { id: 'dashboard', label: 'Home Dashboard' },
-  { id: 'daily', label: 'Daily Planner & Journal' },
-  { id: 'calendar', label: 'Calendar' },
-  { id: 'goals', label: 'Goals & Targets' },
-  { id: 'habits', label: 'Habit Tracker' },
-  { id: 'meals', label: 'Meal Planner' },
-  { id: 'groceries', label: 'Grocery List' },
-  { id: 'budget', label: 'Budget & Savings Tracker' },
-  { id: 'notes', label: 'Notes & Journal' },
-  { id: 'reminders', label: 'Reminders' },
-];
-
 export const UniversalStickerPickerModal: React.FC = () => {
-  const { activeSection } = useApp();
+  const { activeSection, language, t } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
+
+  const destinationPages: { id: NavSection; label: string }[] = [
+    { id: 'dashboard', label: t('nav.dashboard') },
+    { id: 'daily', label: t('nav.daily') },
+    { id: 'calendar', label: t('nav.calendar') },
+    { id: 'goals', label: t('nav.goals') },
+    { id: 'habits', label: t('nav.habits') },
+    { id: 'meals', label: t('nav.meals') },
+    { id: 'groceries', label: t('nav.groceries') },
+    { id: 'budget', label: t('nav.budget') },
+    { id: 'notes', label: t('nav.notes') },
+    { id: 'reminders', label: t('nav.reminders') },
+  ];
   const {
     creative,
     stickerPickerOpen,
@@ -114,10 +116,13 @@ export const UniversalStickerPickerModal: React.FC = () => {
             <Sparkles className="h-5 w-5 text-[var(--accent-primary)]" />
             <div>
               <h2 className="font-hand text-2xl font-bold leading-none text-[var(--ink-primary)]">
-                Sticker Picker
+                {tx('Sticker Picker', 'Pemilih Stiker')}
               </h2>
               <p className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-                Tap any sticker to place an independent instance on your current page
+                {tx(
+                  'Tap any sticker to place an independent instance on your current page',
+                  'Ketuk stiker mana saja untuk menempelkannya di halaman ini'
+                )}
               </p>
             </div>
           </div>
@@ -126,7 +131,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
             <button
               type="button"
               onClick={() => setStickerPickerOpen(false)}
-              aria-label="Close sticker picker"
+              aria-label={tx('Close', 'Tutup')}
               className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
             >
               <X className="h-4 w-4" />
@@ -140,10 +145,10 @@ export const UniversalStickerPickerModal: React.FC = () => {
             <div className="inline-flex rounded-xl border border-[var(--border-paper)] bg-white p-1">
               {(
                 [
-                  { id: 'all', label: 'All Stickers' },
-                  { id: 'custom', label: `My Stickers (${creative.customStickers.length})` },
-                  { id: 'favorites', label: 'Favorites' },
-                  { id: 'recent', label: 'Recently Used' },
+                  { id: 'all', label: tx('All Stickers', 'Semua Stiker') },
+                  { id: 'custom', label: `${tx('My Stickers', 'Stikerku')} (${creative.customStickers.length})` },
+                  { id: 'favorites', label: tx('Favorites', 'Favorit') },
+                  { id: 'recent', label: tx('Recently Used', 'Baru Dipakai') },
                 ] as const
               ).map((item) => (
                 <button
@@ -167,7 +172,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search stickers..."
+                placeholder={tx('Search stickers...', 'Cari stiker...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-white py-1.5 pr-3 pl-8 text-xs"
               />
             </div>
@@ -185,7 +190,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                     : 'border-[var(--border-paper)] bg-white text-[var(--ink-secondary)]'
                 }`}
               >
-                {cat}
+                {cat === 'All' ? tx('All', 'Semua') : cat}
               </button>
             ))}
           </div>
@@ -196,7 +201,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
           {filteredCustom.length > 0 && (
             <div className="mb-5">
               <div className="mb-2 text-xs font-bold text-[var(--ink-secondary)]">
-                My Custom Stickers
+                {tx('My Custom Stickers', 'Stiker Kustomku')}
               </div>
               <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
                 {filteredCustom.map((st) => {
@@ -224,7 +229,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleFavoriteSticker(st.id)}
-                          aria-label="Toggle favorite"
+                          aria-label={tx('Toggle favorite', 'Tandai favorit')}
                           className={`p-0.5 ${isFav ? 'text-rose-500' : 'text-[var(--ink-muted)]'}`}
                         >
                           <Heart className={`h-3 w-3 ${isFav ? 'fill-current' : ''}`} />
@@ -235,7 +240,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                             setDestPage(activeSection);
                             setSendTarget({ kind: 'custom', sticker: st });
                           }}
-                          title="Use Sticker In..."
+                          title={tx('Use Sticker In...', 'Gunakan Stiker di...')}
                           className="p-0.5 text-[10px] font-bold text-[var(--accent-primary)] hover:underline"
                         >
                           <Send className="h-3 w-3" />
@@ -251,11 +256,11 @@ export const UniversalStickerPickerModal: React.FC = () => {
           {tab !== 'custom' && (
             <div>
               <div className="mb-2 text-xs font-bold text-[var(--ink-secondary)]">
-                Built-in Stickers ({filteredBuiltin.length})
+                {tx('Built-in Stickers', 'Stiker Bawaan')} ({filteredBuiltin.length})
               </div>
               {filteredBuiltin.length === 0 ? (
                 <p className="py-8 text-center text-xs text-[var(--ink-muted)]">
-                  No stickers match your filter.
+                  {tx('No stickers match your filter.', 'Tidak ada stiker yang cocok dengan filter.')}
                 </p>
               ) : (
                 <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
@@ -284,7 +289,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => toggleFavoriteSticker(st.id)}
-                            aria-label="Toggle favorite"
+                            aria-label={tx('Toggle favorite', 'Tandai favorit')}
                             className={`p-0.5 ${isFav ? 'text-rose-500' : 'text-[var(--ink-muted)]'}`}
                           >
                             <Heart className={`h-3 w-3 ${isFav ? 'fill-current' : ''}`} />
@@ -295,7 +300,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                               setDestPage(activeSection);
                               setSendTarget({ kind: 'builtin', sticker: st });
                             }}
-                            title="Use Sticker In..."
+                            title={tx('Use Sticker In...', 'Gunakan Stiker di...')}
                             className="p-0.5 text-[var(--accent-primary)]"
                           >
                             <Send className="h-3 w-3" />
@@ -314,7 +319,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
         {sendTarget && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-paper)] bg-[var(--bg-soft)] px-5 py-3">
             <div className="text-xs font-bold text-[var(--ink-primary)]">
-              Send “{sendTarget.sticker.name}” to:
+              {tx('Send', 'Kirim')} “{sendTarget.sticker.name}” {tx('to:', 'ke:')}
             </div>
             <div className="flex items-center gap-2">
               <select
@@ -322,7 +327,7 @@ export const UniversalStickerPickerModal: React.FC = () => {
                 onChange={(e) => setDestPage(e.target.value as NavSection)}
                 className="rounded-xl border border-[var(--border-paper)] bg-white px-2.5 py-1.5 text-xs font-semibold"
               >
-                {DESTINATION_PAGES.map((p) => (
+                {destinationPages.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label}
                   </option>
@@ -339,14 +344,14 @@ export const UniversalStickerPickerModal: React.FC = () => {
                 }}
                 className="rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white"
               >
-                Place Sticker
+                {tx('Place Sticker', 'Tempel Stiker')}
               </button>
               <button
                 type="button"
                 onClick={() => setSendTarget(null)}
                 className="text-xs font-bold text-[var(--ink-secondary)]"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>

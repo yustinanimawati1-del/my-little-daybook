@@ -18,7 +18,14 @@ import {
   GARDEN_DECORATIONS,
   GARDEN_LEVELS,
   GARDEN_THEMES,
+  getDecorText,
+  getLevelName,
+  getLevelName as getLevelLabel,
+  getLevelRewardText,
   getLevelForPoints,
+  getPlantText,
+  getRarityLabel,
+  getThemeText,
   PLANT_SPECIES,
 } from '../data/growthCatalog';
 import type { GrowthSubTab, PlantRarity } from '../types/growth';
@@ -142,10 +149,12 @@ export const GrowthGardenPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Sprout className="h-6 w-6 text-emerald-600" />
               <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
-                {garden.gardenName}
+                {garden.gardenName === 'My Cozy Garden' && language === 'id'
+                  ? 'Taman Hangatku'
+                  : garden.gardenName}
               </h1>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                Lv. {levelMeta.level} · {levelMeta.name}
+                Lv. {levelMeta.level} · {getLevelLabel(levelMeta, language)}
               </span>
             </div>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
@@ -165,7 +174,9 @@ export const GrowthGardenPage: React.FC = () => {
         {/* Garden Stats Strip */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           <div className="rounded-2xl bg-[var(--bg-paper)] p-3 border border-[var(--border-paper)]">
-            <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">Growth Points</div>
+            <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+              {language === 'id' ? 'Poin Tumbuh' : 'Growth Points'}
+            </div>
             <div className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
               {garden.growthPoints} GP
             </div>
@@ -190,7 +201,7 @@ export const GrowthGardenPage: React.FC = () => {
             <div className="flex items-center justify-between text-[10px] font-bold text-[var(--ink-secondary)]">
               <span>
                 {nextLevelMeta
-                  ? `${language === 'id' ? 'Hadiah Berikutnya' : 'Next Reward'}: ${nextLevelMeta.rewardText}`
+                  ? `${language === 'id' ? 'Hadiah Berikutnya' : 'Next Reward'}: ${getLevelRewardText(nextLevelMeta, language)}`
                   : language === 'id'
                     ? 'Level Maksimum Tercapai!'
                     : 'Max Level Reached!'}
@@ -275,7 +286,7 @@ export const GrowthGardenPage: React.FC = () => {
                       : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                   }`}
                 >
-                  {r}
+                  {getRarityLabel(r, language)}
                 </button>
               ))}
             </div>
@@ -283,7 +294,8 @@ export const GrowthGardenPage: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PLANT_SPECIES.filter((sp) => rarityFilter === 'all' || sp.rarity === rarityFilter).map(
-              (sp) => {
+              (rawSp) => {
+                const sp = getPlantText(rawSp, language);
                 const unlocked = garden.unlockedSpecies.includes(sp.id);
                 return (
                   <div
@@ -316,7 +328,7 @@ export const GrowthGardenPage: React.FC = () => {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize ${RARITY_BADGE[sp.rarity]}`}
                         >
-                          {sp.rarity}
+                          {getRarityLabel(sp.rarity, language)}
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] text-[var(--ink-secondary)]">
@@ -339,7 +351,7 @@ export const GrowthGardenPage: React.FC = () => {
       {/* SUBMENU 3: GARDEN DECORATIONS */}
       {subTab === 'decorations' && (
         <StationeryCard>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
                 {language === 'id' ? 'Dekorasi Taman' : 'Garden Decorations'}
@@ -372,7 +384,8 @@ export const GrowthGardenPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {GARDEN_DECORATIONS.map((decor) => {
+            {GARDEN_DECORATIONS.map((rawDecor) => {
+              const decor = getDecorText(rawDecor, language);
               const unlocked = garden.unlockedDecorations.includes(decor.id);
               const isPlacedHere = garden.placedDecorations.some(
                 (d) => d.slotIndex === selectedSlotForDecorTab && d.decorationId === decor.id,
@@ -400,7 +413,7 @@ export const GrowthGardenPage: React.FC = () => {
                         onClick={() => removeDecoration(selectedSlotForDecorTab)}
                         className="w-full rounded-xl border border-rose-200 bg-rose-50 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
                       >
-                        Remove Decoration
+                        {language === 'id' ? 'Lepas Dekorasi' : 'Remove Decoration'}
                       </button>
                     ) : (
                       <button
@@ -408,7 +421,9 @@ export const GrowthGardenPage: React.FC = () => {
                         onClick={() => placeDecoration(selectedSlotForDecorTab, decor.id)}
                         className="w-full rounded-xl bg-[var(--accent-primary)] py-1.5 text-xs font-bold text-white hover:opacity-95"
                       >
-                        Place Decoration (Slot {selectedSlotForDecorTab + 1})
+                        {language === 'id'
+                          ? `Pasang Dekorasi (Slot ${selectedSlotForDecorTab + 1})`
+                          : `Place Decoration (Slot ${selectedSlotForDecorTab + 1})`}
                       </button>
                     )}
                   </div>
@@ -440,14 +455,14 @@ export const GrowthGardenPage: React.FC = () => {
                   >
                     <div>
                       <div className="text-xs font-bold text-[var(--ink-primary)]">
-                        Level {lvl.level} — {lvl.name}
+                        Level {lvl.level} — {getLevelName(lvl, language)}
                       </div>
                       <div className="text-[11px] text-[var(--ink-secondary)]">
-                        {lvl.rewardText}
+                        {getLevelRewardText(lvl, language)}
                       </div>
                     </div>
                     <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)]">
-                      {reached ? '✓ Unlocked' : `${lvl.minPoints} GP`}
+                      {reached ? (language === 'id' ? '✓ Terbuka' : '✓ Unlocked') : `${lvl.minPoints} GP`}
                     </span>
                   </div>
                 );
@@ -492,25 +507,33 @@ export const GrowthGardenPage: React.FC = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StationeryCard>
-              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Total Growth Points</div>
+              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                {language === 'id' ? 'Total Poin Tumbuh' : 'Total Growth Points'}
+              </div>
               <div className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
                 {garden.growthPoints}
               </div>
             </StationeryCard>
             <StationeryCard>
-              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Completed Goals</div>
+              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                {language === 'id' ? 'Target Selesai' : 'Completed Goals'}
+              </div>
               <div className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
                 {garden.completedGoalsCount}
               </div>
             </StationeryCard>
             <StationeryCard>
-              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Blooming Plants</div>
+              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                {language === 'id' ? 'Tanaman Mekar' : 'Blooming Plants'}
+              </div>
               <div className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
                 {garden.totalBloomedCount}
               </div>
             </StationeryCard>
             <StationeryCard>
-              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Collected Species</div>
+              <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                {language === 'id' ? 'Spesies Terkumpul' : 'Collected Species'}
+              </div>
               <div className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
                 {garden.unlockedSpecies.length}/{PLANT_SPECIES.length}
               </div>
@@ -520,10 +543,12 @@ export const GrowthGardenPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <StationeryCard>
               <h3 className="font-round mb-3 text-sm font-bold text-[var(--ink-primary)]">
-                Weekly Growth (GP)
+                {language === 'id' ? 'Pertumbuhan Mingguan (GP)' : 'Weekly Growth (GP)'}
               </h3>
               {weeklyEntries.length === 0 ? (
-                <p className="text-xs text-[var(--ink-muted)]">No weekly growth recorded yet.</p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  {language === 'id' ? 'Belum ada pertumbuhan mingguan.' : 'No weekly growth recorded yet.'}
+                </p>
               ) : (
                 <div className="space-y-2">
                   {weeklyEntries.map(([wk, pts]) => (
@@ -546,10 +571,12 @@ export const GrowthGardenPage: React.FC = () => {
 
             <StationeryCard>
               <h3 className="font-round mb-3 text-sm font-bold text-[var(--ink-primary)]">
-                Monthly Growth (GP)
+                {language === 'id' ? 'Pertumbuhan Bulanan (GP)' : 'Monthly Growth (GP)'}
               </h3>
               {monthlyEntries.length === 0 ? (
-                <p className="text-xs text-[var(--ink-muted)]">No monthly growth recorded yet.</p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  {language === 'id' ? 'Belum ada pertumbuhan bulanan.' : 'No monthly growth recorded yet.'}
+                </p>
               ) : (
                 <div className="space-y-2">
                   {monthlyEntries.map(([mo, pts]) => (
@@ -583,7 +610,7 @@ export const GrowthGardenPage: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
-                  Garden Name
+                  {language === 'id' ? 'Nama Taman' : 'Garden Name'}
                 </label>
                 <input
                   type="text"
@@ -603,7 +630,8 @@ export const GrowthGardenPage: React.FC = () => {
                       : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                   }`}
                 >
-                  Butterflies: {garden.showButterflies ? 'On' : 'Off'}
+                  {language === 'id' ? 'Kupu-kupu:' : 'Butterflies:'}{' '}
+                  {garden.showButterflies ? (language === 'id' ? 'Aktif' : 'On') : language === 'id' ? 'Mati' : 'Off'}
                 </button>
                 <button
                   type="button"
@@ -616,17 +644,19 @@ export const GrowthGardenPage: React.FC = () => {
                       : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
                   }`}
                 >
-                  Animations: {garden.animationsEnabled ? 'On' : 'Off'}
+                  {language === 'id' ? 'Animasi:' : 'Animations:'}{' '}
+                  {garden.animationsEnabled ? (language === 'id' ? 'Aktif' : 'On') : language === 'id' ? 'Mati' : 'Off'}
                 </button>
               </div>
             </div>
 
             <div className="mt-4">
               <label className="mb-2 block text-xs font-bold text-[var(--ink-secondary)]">
-                Garden Themes
+                {language === 'id' ? 'Tema Taman' : 'Garden Themes'}
               </label>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                {GARDEN_THEMES.map((gt) => {
+                {GARDEN_THEMES.map((rawGt) => {
+                  const gt = getThemeText(rawGt, language);
                   const unlocked = garden.unlockedThemes.includes(gt.id);
                   const active = garden.theme === gt.id;
                   return (
@@ -653,7 +683,15 @@ export const GrowthGardenPage: React.FC = () => {
                         <div>
                           <div className="text-xs font-bold text-[var(--ink-primary)]">{gt.name}</div>
                           <div className="text-[10px] text-[var(--ink-muted)]">
-                            {unlocked ? (active ? 'Active' : 'Unlocked') : gt.unlockRequirement}
+                            {unlocked
+                              ? active
+                                ? language === 'id'
+                                  ? 'Aktif'
+                                  : 'Active'
+                                : language === 'id'
+                                  ? 'Terbuka'
+                                  : 'Unlocked'
+                              : gt.unlockRequirement}
                           </div>
                         </div>
                       </div>
@@ -669,10 +707,12 @@ export const GrowthGardenPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-round text-sm font-bold text-[var(--ink-primary)]">
-                  Garden Backup (Export & Import)
+                  {language === 'id' ? 'Cadangan Taman (Ekspor & Impor)' : 'Garden Backup (Export & Import)'}
                 </h3>
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Save your garden progress or restore from a JSON backup.
+                  {language === 'id'
+                    ? 'Simpan progres tamanmu atau pulihkan dari file cadangan JSON.'
+                    : 'Save your garden progress or restore from a JSON backup.'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -681,10 +721,12 @@ export const GrowthGardenPage: React.FC = () => {
                   onClick={handleExportGarden}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
                 >
-                  <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Export Garden
+                  <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />{' '}
+                  {language === 'id' ? 'Ekspor Taman' : 'Export Garden'}
                 </button>
                 <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
-                  <Upload className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Import Garden
+                  <Upload className="h-3.5 w-3.5 text-[var(--accent-primary)]" />{' '}
+                  {language === 'id' ? 'Impor Taman' : 'Import Garden'}
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -718,17 +760,20 @@ export const GrowthGardenPage: React.FC = () => {
               <PlantIllustration speciesId={bloomCelebration.speciesId} stage={5} size={110} />
             </div>
             <h2 className="font-hand mt-2 text-3xl font-bold text-[var(--ink-primary)]">
-              Your little garden is blooming! You did it!
+              {language === 'id'
+                ? 'Taman kecilmu bermekaran! Kamu berhasil!'
+                : 'Your little garden is blooming! You did it!'}
             </h2>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              {bloomCelebration.plantName} reached 100% and bloomed!
+              {bloomCelebration.plantName}{' '}
+              {language === 'id' ? 'mencapai 100% dan mekar!' : 'reached 100% and bloomed!'}
             </p>
             <button
               type="button"
               onClick={clearBloomCelebration}
               className="mt-4 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-bold text-white"
             >
-              Yay!
+              {language === 'id' ? 'Hore!' : 'Yay!'}
             </button>
           </div>
         </div>
@@ -746,14 +791,14 @@ export const GrowthGardenPage: React.FC = () => {
               Level {levelUpCelebration.level}: {levelUpCelebration.name}!
             </h2>
             <p className="mt-1 text-xs font-semibold text-[var(--ink-secondary)]">
-              Unlocked: {levelUpCelebration.rewardText}
+              {language === 'id' ? 'Terbuka:' : 'Unlocked:'} {levelUpCelebration.rewardText}
             </p>
             <button
               type="button"
               onClick={clearLevelUpCelebration}
               className="mt-4 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white"
             >
-              Continue Growing
+              {language === 'id' ? 'Lanjut Bertumbuh' : 'Continue Growing'}
             </button>
           </div>
         </div>

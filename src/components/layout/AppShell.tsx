@@ -61,6 +61,7 @@ const MOBILE_PRIMARY: NavSection[] = ['dashboard', 'daily', 'calendar', 'habits'
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     user,
+    language,
     t,
     activeSection,
     setActiveSection,
@@ -112,7 +113,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   My Little Daybook
                 </div>
                 <div className="mt-0.5 truncate text-[11px] text-[var(--ink-secondary)]">
-                  {user?.displayName ? `${user.displayName}’s journal` : 'Everyday journal'}
+                  {user?.displayName
+                    ? language === 'id'
+                      ? `Jurnal ${user.displayName}`
+                      : `${user.displayName}’s journal`
+                    : language === 'id'
+                      ? 'Jurnal harian'
+                      : 'Everyday journal'}
                 </div>
               </div>
             </div>

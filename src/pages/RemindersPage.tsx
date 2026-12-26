@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { pickText } from '../i18n/translations';
 import {
   getNextReminderDate,
   getNotificationPermission,
@@ -36,7 +37,8 @@ const SOURCE_SECTIONS: ReminderSourceSection[] = [
 ];
 
 export const RemindersPage: React.FC = () => {
-  const { user, t, planner, updatePlanner } = useApp();
+  const { user, language, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming');
   const [sourceFilter, setSourceFilter] = useState<'All' | ReminderSourceSection>('All');
   const [permission, setPermission] = useState<BrowserNotificationPermission>(() =>
@@ -281,12 +283,22 @@ export const RemindersPage: React.FC = () => {
             )}
             <div>
               <div className="text-xs font-bold text-[var(--ink-primary)]">
-                Browser Notifications:{' '}
-                <span className="capitalize text-[var(--accent-primary)]">{permission}</span>
+                {tx('Browser Notifications:', 'Notifikasi Browser:')}{' '}
+                <span className="capitalize text-[var(--accent-primary)]">
+                  {permission === 'granted'
+                    ? tx('Granted', 'Diizinkan')
+                    : permission === 'denied'
+                      ? tx('Denied', 'Ditolak')
+                      : permission === 'default'
+                        ? tx('Not Set', 'Belum Diatur')
+                        : tx('Unsupported', 'Tidak Didukung')}
+                </span>
               </div>
               <p className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-                Browser notifications work while your browser or app is open. Exact alarms when the
-                browser is fully closed require server-side push scheduling.
+                {tx(
+                  'Browser notifications work while your browser or app is open. Exact alarms when the browser is fully closed require server-side push scheduling.',
+                  'Notifikasi browser bekerja saat browser atau aplikasi terbuka. Alarm tepat waktu saat aplikasi tertutup penuh memerlukan penjadwalan push server.',
+                )}
               </p>
             </div>
           </div>
@@ -298,18 +310,21 @@ export const RemindersPage: React.FC = () => {
                 onClick={() => void handleRequestPermission()}
                 className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
               >
-                Enable Notifications
+                {tx('Enable Notifications', 'Aktifkan Notifikasi')}
               </button>
             )}
             {permission === 'granted' && (
               <button
                 type="button"
                 onClick={() =>
-                  showBrowserNotification('My Little Daybook', 'This is a gentle test reminder!')
+                  showBrowserNotification(
+                    'My Little Daybook',
+                    tx('This is a gentle test reminder!', 'Ini adalah pengingat uji coba yang lembut!'),
+                  )
                 }
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
               >
-                Test Notification
+                {tx('Test Notification', 'Uji Notifikasi')}
               </button>
             )}
           </div>
@@ -335,7 +350,7 @@ export const RemindersPage: React.FC = () => {
                 : 'text-[var(--ink-secondary)]'
             }`}
           >
-            <Bell className="h-3.5 w-3.5" /> Upcoming ({upcomingList.length})
+            <Bell className="h-3.5 w-3.5" /> {tx('Upcoming', 'Mendatang')} ({upcomingList.length})
           </button>
           <button
             type="button"
@@ -346,25 +361,43 @@ export const RemindersPage: React.FC = () => {
                 : 'text-[var(--ink-secondary)]'
             }`}
           >
-            <History className="h-3.5 w-3.5" /> History ({historyList.length})
+            <History className="h-3.5 w-3.5" /> {tx('History', 'Riwayat')} ({historyList.length})
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {(['All', ...SOURCE_SECTIONS] as const).map((src) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => setSourceFilter(src)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
-                sourceFilter === src
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
-                  : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
-              }`}
-            >
-              {src}
-            </button>
-          ))}
+          {(['All', ...SOURCE_SECTIONS] as const).map((src) => {
+            const srcLabel =
+              src === 'All'
+                ? tx('All', 'Semua')
+                : src === 'Daily Planner'
+                  ? t('nav.daily')
+                  : src === 'Calendar'
+                    ? t('nav.calendar')
+                    : src === 'Goals'
+                      ? t('nav.goals')
+                      : src === 'Habits'
+                        ? t('nav.habits')
+                        : src === 'Meal Planner'
+                          ? t('nav.meals')
+                          : src === 'Grocery List'
+                            ? t('nav.groceries')
+                            : t('nav.budget');
+            return (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setSourceFilter(src)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                  sourceFilter === src
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                    : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                {srcLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -375,7 +408,10 @@ export const RemindersPage: React.FC = () => {
             <StationeryCard className="p-8 text-center">
               <StarDoodle size={34} className="mx-auto mb-2" />
               <p className="text-sm font-semibold text-[var(--ink-secondary)]">
-                All caught up! No upcoming reminders in this view.
+                {tx(
+                  'All caught up! No upcoming reminders in this view.',
+                  'Semua beres! Tidak ada pengingat mendatang di tampilan ini.',
+                )}
               </p>
             </StationeryCard>
           ) : (
@@ -395,7 +431,19 @@ export const RemindersPage: React.FC = () => {
                           {rem.title}
                         </span>
                         <span className="rounded-full bg-[var(--accent-primary-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-primary)]">
-                          {rem.source}
+                          {rem.source === 'Daily Planner'
+                            ? t('nav.daily')
+                            : rem.source === 'Calendar'
+                              ? t('nav.calendar')
+                              : rem.source === 'Goals'
+                                ? t('nav.goals')
+                                : rem.source === 'Habits'
+                                  ? t('nav.habits')
+                                  : rem.source === 'Meal Planner'
+                                    ? t('nav.meals')
+                                    : rem.source === 'Grocery List'
+                                      ? t('nav.groceries')
+                                      : t('nav.budget')}
                         </span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[11px] text-[var(--ink-secondary)]">
@@ -404,16 +452,20 @@ export const RemindersPage: React.FC = () => {
                           {formatDateByPreference(rem.date, user.dateFormat)} · {rem.time}
                         </span>
                         {rem.repeat !== 'none' && (
-                          <span className="inline-flex items-center gap-1 capitalize">
+                          <span className="inline-flex items-center gap-1">
                             <Repeat className="h-3 w-3" />
                             {rem.repeat === 'custom'
-                              ? `Every ${rem.customIntervalDays ?? 2} days`
-                              : rem.repeat}
+                              ? tx(`Every ${rem.customIntervalDays ?? 2} days`, `Setiap ${rem.customIntervalDays ?? 2} hari`)
+                              : rem.repeat === 'daily'
+                                ? tx('Daily', 'Harian')
+                                : rem.repeat === 'weekly'
+                                  ? tx('Weekly', 'Mingguan')
+                                  : tx('Monthly', 'Bulanan')}
                           </span>
                         )}
                         {rem.snoozedUntil && (
                           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                            Snoozed
+                            {tx('Snoozed', 'Ditunda')}
                           </span>
                         )}
                       </div>
@@ -429,21 +481,21 @@ export const RemindersPage: React.FC = () => {
                       onClick={() => snoozeReminder(rem.id, 10)}
                       className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
                     >
-                      Snooze 10m
+                      {tx('Snooze 10m', 'Tunda 10m')}
                     </button>
                     <button
                       type="button"
                       onClick={() => snoozeReminder(rem.id, 60)}
                       className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
                     >
-                      1h
+                      {tx('1h', '1j')}
                     </button>
                     <button
                       type="button"
                       onClick={() => completeReminder(rem)}
                       className="rounded-lg bg-[var(--accent-secondary-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)] hover:opacity-90"
                     >
-                      Done
+                      {tx('Done', 'Selesai')}
                     </button>
                     <button
                       type="button"
@@ -479,14 +531,14 @@ export const RemindersPage: React.FC = () => {
                 onClick={clearHistory}
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
               >
-                Clear History
+                {tx('Clear History', 'Hapus Riwayat')}
               </button>
             </div>
           )}
           {historyList.length === 0 ? (
             <StationeryCard className="p-8 text-center">
               <p className="text-sm font-semibold text-[var(--ink-secondary)]">
-                No completed reminders in history yet.
+                {tx('No completed reminders in history yet.', 'Belum ada pengingat selesai di riwayat.')}
               </p>
             </StationeryCard>
           ) : (
@@ -499,7 +551,21 @@ export const RemindersPage: React.FC = () => {
                         {rem.title}
                       </span>
                       <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
-                        {rem.source}
+                        {rem.source === 'Daily Planner'
+                          ? t('nav.daily')
+                          : rem.source === 'Calendar'
+                            ? t('nav.calendar')
+                            : rem.source === 'Goals'
+                              ? t('nav.goals')
+                              : rem.source === 'Habits'
+                                ? t('nav.habits')
+                                : rem.source === 'Meal Planner'
+                                  ? t('nav.meals')
+                                  : rem.source === 'Grocery List'
+                                    ? t('nav.groceries')
+                                    : rem.source === 'Budget Tracker'
+                                      ? t('nav.budget')
+                                      : rem.source}
                       </span>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
@@ -512,12 +578,12 @@ export const RemindersPage: React.FC = () => {
                       onClick={() => restoreReminder(rem.id)}
                       className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-paper)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
                     >
-                      <RotateCcw className="h-3 w-3" /> Restore
+                      <RotateCcw className="h-3 w-3" /> {tx('Restore', 'Pulihkan')}
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteReminder(rem.id)}
-                      aria-label={`Delete ${rem.title}`}
+                      aria-label={`${tx('Delete', 'Hapus')} ${rem.title}`}
                       className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -536,17 +602,17 @@ export const RemindersPage: React.FC = () => {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={editingId ? 'Edit Reminder' : 'New Reminder'}
+            aria-label={editingId ? tx('Edit Reminder', 'Edit Pengingat') : tx('New Reminder', 'Pengingat Baru')}
             className="paper-card w-full max-w-md p-5"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingId ? 'Edit Reminder' : 'New Reminder'}
+                {editingId ? tx('Edit Reminder', 'Edit Pengingat') : tx('New Reminder', 'Pengingat Baru')}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                aria-label="Close"
+                aria-label={tx('Close', 'Tutup')}
                 className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
               >
                 <X className="h-4 w-4" />
@@ -559,14 +625,14 @@ export const RemindersPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Reminder title..."
+                placeholder={tx('Reminder title...', 'Judul pengingat...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Date
+                    {tx('Date', 'Tanggal')}
                   </label>
                   <input
                     type="date"
@@ -578,7 +644,7 @@ export const RemindersPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Time
+                    {tx('Time', 'Waktu')}
                   </label>
                   <input
                     type="time"
@@ -593,7 +659,7 @@ export const RemindersPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Planner Section
+                    {tx('Planner Section', 'Bagian Jurnal')}
                   </label>
                   <select
                     value={source}
@@ -602,25 +668,39 @@ export const RemindersPage: React.FC = () => {
                   >
                     {SOURCE_SECTIONS.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {s === 'Daily Planner'
+                          ? t('nav.daily')
+                          : s === 'Calendar'
+                            ? t('nav.calendar')
+                            : s === 'Goals'
+                              ? t('nav.goals')
+                              : s === 'Habits'
+                                ? t('nav.habits')
+                                : s === 'Meal Planner'
+                                  ? t('nav.meals')
+                                  : s === 'Grocery List'
+                                    ? t('nav.groceries')
+                                    : s === 'Budget Tracker'
+                                      ? t('nav.budget')
+                                      : s}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Repeat
+                    {tx('Repeat', 'Ulangi')}
                   </label>
                   <select
                     value={repeat}
                     onChange={(e) => setRepeat(e.target.value as ReminderRepeat)}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="none">One-time</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="custom">Custom interval</option>
+                    <option value="none">{tx('One-time', 'Sekali')}</option>
+                    <option value="daily">{tx('Daily', 'Harian')}</option>
+                    <option value="weekly">{tx('Weekly', 'Mingguan')}</option>
+                    <option value="monthly">{tx('Monthly', 'Bulanan')}</option>
+                    <option value="custom">{tx('Custom interval', 'Interval kustom')}</option>
                   </select>
                 </div>
               </div>
@@ -628,7 +708,7 @@ export const RemindersPage: React.FC = () => {
               {repeat === 'custom' && (
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Repeat every (days)
+                    {tx('Repeat every (days)', 'Ulangi setiap (hari)')}
                   </label>
                   <input
                     type="number"
@@ -644,7 +724,7 @@ export const RemindersPage: React.FC = () => {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Notes (optional)..."
+                placeholder={tx('Notes (optional)...', 'Catatan (opsional)...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
 
@@ -654,13 +734,13 @@ export const RemindersPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Changes' : 'Create Reminder'}
+                  {editingId ? tx('Save Changes', 'Simpan Perubahan') : tx('Create Reminder', 'Buat Pengingat')}
                 </button>
               </div>
             </form>

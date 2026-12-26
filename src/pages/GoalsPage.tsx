@@ -1,31 +1,45 @@
 import React, { useState } from 'react';
 import { Check, Edit3, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { pickText } from '../i18n/translations';
 import type { GoalItem, GoalStatus, GoalSubItem, GoalTerm } from '../types';
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { HeartDoodle, StarDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
 
-const TERM_META: Record<GoalTerm, { label: string; range: string; example: string }> = {
+const TERM_META: Record<
+  GoalTerm,
+  { label: string; idLabel: string; range: string; idRange: string; example: string; idExample: string }
+> = {
   short: {
     label: 'Short-term',
+    idLabel: 'Jangka Pendek',
     range: '1–3 months',
+    idRange: '1–3 bulan',
     example: 'Read two books this month',
+    idExample: 'Membaca dua buku bulan ini',
   },
   medium: {
     label: 'Medium-term',
+    idLabel: 'Jangka Menengah',
     range: '3–12 months',
+    idRange: '3–12 bulan',
     example: 'Save money for a new laptop within six months',
+    idExample: 'Menabung untuk laptop baru dalam enam bulan',
   },
   long: {
     label: 'Long-term',
+    idLabel: 'Jangka Panjang',
     range: '1–5 years',
+    idRange: '1–5 tahun',
     example: 'Build a sustainable online business within three years',
+    idExample: 'Membangun usaha online berkelanjutan dalam tiga tahun',
   },
 };
 
 export const GoalsPage: React.FC = () => {
   const { user, language, t, planner, updatePlanner } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const [termFilter, setTermFilter] = useState<'all' | GoalTerm>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -258,10 +272,11 @@ export const GoalsPage: React.FC = () => {
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-3"
               >
                 <div className="text-[11px] font-bold text-[var(--accent-primary)]">
-                  {TERM_META[termKey].label} ({TERM_META[termKey].range})
+                  {language === 'id' ? TERM_META[termKey].idLabel : TERM_META[termKey].label} (
+                  {language === 'id' ? TERM_META[termKey].idRange : TERM_META[termKey].range})
                 </div>
                 <div className="mt-1 text-xs font-semibold text-[var(--ink-primary)]">
-                  “{TERM_META[termKey].example}”
+                  “{language === 'id' ? TERM_META[termKey].idExample : TERM_META[termKey].example}”
                 </div>
               </div>
             ))}
@@ -271,18 +286,20 @@ export const GoalsPage: React.FC = () => {
 
       {/* Category Filter Tabs */}
       <div className="flex flex-wrap gap-2">
-        {(['all', 'short', 'medium', 'long'] as const).map((t) => (
+        {(['all', 'short', 'medium', 'long'] as const).map((termTab) => (
           <button
-            key={t}
+            key={termTab}
             type="button"
-            onClick={() => setTermFilter(t)}
+            onClick={() => setTermFilter(termTab)}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
-              termFilter === t
+              termFilter === termTab
                 ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                 : 'border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
             }`}
           >
-            {t === 'all' ? 'All Goals' : `${TERM_META[t].label} (${TERM_META[t].range})`}
+            {termTab === 'all'
+              ? tx('All Goals', 'Semua Target')
+              : `${language === 'id' ? TERM_META[termTab].idLabel : TERM_META[termTab].label} (${language === 'id' ? TERM_META[termTab].idRange : TERM_META[termTab].range})`}
           </button>
         ))}
       </div>
@@ -292,7 +309,7 @@ export const GoalsPage: React.FC = () => {
         <StationeryCard className="p-8 text-center">
           <StarDoodle size={36} className="mx-auto mb-2" />
           <p className="text-sm font-semibold text-[var(--ink-secondary)]">
-            No goals in this category yet.
+            {tx('No goals in this category yet.', 'Belum ada target di kategori ini.')}
           </p>
         </StationeryCard>
       ) : (
@@ -303,10 +320,16 @@ export const GoalsPage: React.FC = () => {
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-full bg-[var(--accent-primary-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-primary)]">
-                      {TERM_META[goal.term].label}
+                      {language === 'id' ? TERM_META[goal.term].idLabel : TERM_META[goal.term].label}
                     </span>
-                    <span className="rounded-full bg-[var(--bg-soft-alt)] px-2.5 py-0.5 text-[10px] font-bold capitalize text-[var(--ink-secondary)]">
-                      {goal.status.replace('_', ' ')}
+                    <span className="rounded-full bg-[var(--bg-soft-alt)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-secondary)]">
+                      {goal.status === 'not_started'
+                        ? tx('Not Started', 'Belum Mulai')
+                        : goal.status === 'in_progress'
+                          ? tx('In Progress', 'Berjalan')
+                          : goal.status === 'completed'
+                            ? tx('Completed', 'Selesai')
+                            : tx('Paused', 'Dijeda')}
                     </span>
                   </div>
                   <h2 className="font-round mt-1.5 text-base font-bold text-[var(--ink-primary)]">
@@ -344,7 +367,7 @@ export const GoalsPage: React.FC = () => {
               {/* Progress Slider */}
               <div className="mt-3">
                 <div className="mb-1 flex items-center justify-between text-xs font-bold">
-                  <span className="text-[var(--ink-secondary)]">Progress</span>
+                  <span className="text-[var(--ink-secondary)]">{tx('Progress', 'Progres')}</span>
                   <span className="text-[var(--accent-primary)]">{goal.progress}%</span>
                 </div>
                 <input
@@ -362,7 +385,7 @@ export const GoalsPage: React.FC = () => {
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
                   <div className="mb-2 text-[11px] font-bold uppercase text-[var(--ink-secondary)]">
-                    Milestones
+                    {tx('Milestones', 'Pencapaian')}
                   </div>
                   <div className="space-y-1.5">
                     {goal.milestones.map((m) => (
@@ -400,7 +423,7 @@ export const GoalsPage: React.FC = () => {
                       onChange={(e) =>
                         setNewMilestoneText((prev) => ({ ...prev, [goal.id]: e.target.value }))
                       }
-                      placeholder="Add milestone..."
+                      placeholder={tx('Add milestone...', 'Tambah pencapaian...')}
                       className="min-w-0 flex-1 rounded-lg border border-[var(--border-paper)] bg-white px-2 py-1 text-[11px]"
                     />
                     <button
@@ -416,7 +439,7 @@ export const GoalsPage: React.FC = () => {
 
                 <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
                   <div className="mb-2 text-[11px] font-bold uppercase text-[var(--ink-secondary)]">
-                    Action Steps
+                    {tx('Action Steps', 'Langkah Aksi')}
                   </div>
                   <div className="space-y-1.5">
                     {goal.actionSteps.map((s) => (
@@ -454,7 +477,7 @@ export const GoalsPage: React.FC = () => {
                       onChange={(e) =>
                         setNewStepText((prev) => ({ ...prev, [goal.id]: e.target.value }))
                       }
-                      placeholder="Add step..."
+                      placeholder={tx('Add step...', 'Tambah langkah...')}
                       className="min-w-0 flex-1 rounded-lg border border-[var(--border-paper)] bg-white px-2 py-1 text-[11px]"
                     />
                     <button
@@ -471,7 +494,7 @@ export const GoalsPage: React.FC = () => {
 
               {goal.notes && (
                 <p className="mt-3 rounded-xl bg-[var(--bg-soft)]/50 px-3 py-2 text-[11px] text-[var(--ink-secondary)]">
-                  Note: {goal.notes}
+                  {tx('Note:', 'Catatan:')} {goal.notes}
                 </p>
               )}
             </StationeryCard>
@@ -490,7 +513,7 @@ export const GoalsPage: React.FC = () => {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                {editingId ? 'Edit Goal' : 'Create a New Goal'}
+                {editingId ? tx('Edit Goal', 'Edit Target') : tx('Create a New Goal', 'Buat Target Baru')}
               </h2>
               <button
                 type="button"
@@ -508,29 +531,29 @@ export const GoalsPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Goal title..."
+                placeholder={tx('Goal title...', 'Judul target...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-sm"
               />
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Why does this goal matter to you?"
+                placeholder={tx('Why does this goal matter to you?', 'Mengapa target ini penting bagimu?')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Category
+                    {tx('Category', 'Kategori')}
                   </label>
                   <select
                     value={term}
                     onChange={(e) => setTerm(e.target.value as GoalTerm)}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="short">Short-term (1–3m)</option>
-                    <option value="medium">Medium-term (3–12m)</option>
-                    <option value="long">Long-term (1–5y)</option>
+                    <option value="short">{tx('Short-term (1–3m)', 'Jangka Pendek (1–3b)')}</option>
+                    <option value="medium">{tx('Medium-term (3–12m)', 'Jangka Menengah (3–12b)')}</option>
+                    <option value="long">{tx('Long-term (1–5y)', 'Jangka Panjang (1–5t)')}</option>
                   </select>
                 </div>
                 <div>
@@ -542,15 +565,15 @@ export const GoalsPage: React.FC = () => {
                     onChange={(e) => setStatus(e.target.value as GoalStatus)}
                     className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs"
                   >
-                    <option value="not_started">Not Started</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="completed">Completed</option>
-                    <option value="paused">Paused</option>
+                    <option value="not_started">{tx('Not Started', 'Belum Mulai')}</option>
+                    <option value="in_progress">{tx('In Progress', 'Berjalan')}</option>
+                    <option value="completed">{tx('Completed', 'Selesai')}</option>
+                    <option value="paused">{tx('Paused', 'Dijeda')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Start Date
+                    {tx('Start Date', 'Tanggal Mulai')}
                   </label>
                   <input
                     type="date"
@@ -561,7 +584,7 @@ export const GoalsPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
-                    Target Date
+                    {tx('Target Date', 'Tanggal Target')}
                   </label>
                   <input
                     type="date"
@@ -576,7 +599,7 @@ export const GoalsPage: React.FC = () => {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Notes..."
+                placeholder={tx('Notes...', 'Catatan...')}
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-2.5 text-xs"
               />
 
@@ -586,13 +609,13 @@ export const GoalsPage: React.FC = () => {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  {editingId ? 'Save Goal' : 'Create Goal'}
+                  {editingId ? tx('Save Goal', 'Simpan Target') : tx('Create Goal', 'Buat Target')}
                 </button>
               </div>
             </form>

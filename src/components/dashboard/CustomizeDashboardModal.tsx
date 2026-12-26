@@ -29,6 +29,7 @@ export const CustomizeDashboardModal: React.FC<CustomizeDashboardModalProps> = (
 }) => {
   const {
     user,
+    language,
     t,
     setCardDensity,
     setShowDoodles,
@@ -40,6 +41,19 @@ export const CustomizeDashboardModal: React.FC<CustomizeDashboardModalProps> = (
   if (!open || !user) return null;
 
   const { widgetOrder, hiddenWidgets } = user.dashboardPreferences;
+
+  const widgetSubId: Record<DashboardWidgetId, string> = {
+    schedule: 'Blok waktu untuk harimu',
+    priorities: 'Tugas utama yang jadi fokus',
+    calendar: 'Sekilas kalender bulan ini',
+    habits: 'Rangkaian kebiasaan harian & mingguan',
+    goals: 'Jangka pendek, menengah & panjang',
+    reminders: 'Catatan & pengingat lembut',
+    meals: 'Sarapan, makan siang, malam & camilan',
+    groceries: 'Perlu dibeli & ingin dibeli',
+    budget: 'Pengeluaran & tabungan bulanan',
+    quote: 'Pikiran hangat untuk hari ini',
+  };
 
   const moveWidget = (index: number, direction: -1 | 1) => {
     const target = index + direction;
@@ -151,7 +165,7 @@ export const CustomizeDashboardModal: React.FC<CustomizeDashboardModalProps> = (
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[var(--ink-primary)]">{title}</div>
                       <div className="truncate text-[11px] text-[var(--ink-muted)]">
-                        {meta.subtitle}
+                        {language === 'id' ? widgetSubId[id] : meta.subtitle}
                       </div>
                     </div>
 

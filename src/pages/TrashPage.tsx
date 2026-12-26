@@ -2,14 +2,24 @@ import React from 'react';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useCreative } from '../context/CreativeContext';
+import { pickText } from '../i18n/translations';
 import { StationeryCard } from '../components/ui/StationeryCard';
 
 export const TrashPage: React.FC = () => {
-  const { t } = useApp();
+  const { language, locale, t } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const { creative, restoreTrashItem, permanentlyDeleteTrashItem, emptyTrash } = useCreative();
 
   const handlePermanentDelete = (id: string, title: string) => {
-    if (!window.confirm(`Permanently delete "${title}"? This cannot be undone.`)) return;
+    if (
+      !window.confirm(
+        tx(
+          `Permanently delete "${title}"? This cannot be undone.`,
+          `Hapus permanen "${title}"? Tindakan ini tidak dapat dibatalkan.`,
+        ),
+      )
+    )
+      return;
     permanentlyDeleteTrashItem(id);
   };
 
@@ -17,7 +27,10 @@ export const TrashPage: React.FC = () => {
     if (creative.trash.length === 0) return;
     if (
       !window.confirm(
-        `Permanently delete all ${creative.trash.length} item(s) in Trash? This cannot be undone.`,
+        tx(
+          `Permanently delete all ${creative.trash.length} item(s) in Trash? This cannot be undone.`,
+          `Hapus permanen semua ${creative.trash.length} item di Sampah? Tindakan ini tidak dapat dibatalkan.`,
+        ),
       )
     ) {
       return;
@@ -46,7 +59,7 @@ export const TrashPage: React.FC = () => {
             onClick={handleEmptyTrash}
             className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
           >
-            Empty Trash ({creative.trash.length})
+            {tx('Empty Trash', 'Kosongkan Sampah')} ({creative.trash.length})
           </button>
         )}
       </div>
@@ -54,7 +67,10 @@ export const TrashPage: React.FC = () => {
       {creative.trash.length === 0 ? (
         <StationeryCard className="p-10 text-center">
           <p className="text-sm font-semibold text-[var(--ink-secondary)]">
-            Your Trash is empty! Everything you’ve kept is safe.
+            {tx(
+              'Your Trash is empty! Everything you’ve kept is safe.',
+              'Sampahmu kosong! Semua catatanmu aman.',
+            )}
           </p>
         </StationeryCard>
       ) : (
@@ -78,7 +94,8 @@ export const TrashPage: React.FC = () => {
                     {item.title}
                   </div>
                   <div className="text-[10px] capitalize text-[var(--ink-muted)]">
-                    {item.type} · Deleted {new Date(item.deletedAt).toLocaleDateString()}
+                    {item.type} · {tx('Deleted', 'Dihapus')}{' '}
+                    {new Date(item.deletedAt).toLocaleDateString(locale)}
                   </div>
                 </div>
               </div>
@@ -87,7 +104,7 @@ export const TrashPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => restoreTrashItem(item.id)}
-                  title="Restore"
+                  title={tx('Restore', 'Pulihkan')}
                   aria-label={`Restore ${item.title}`}
                   className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] p-1.5 text-emerald-700 hover:bg-emerald-50"
                 >
@@ -96,7 +113,7 @@ export const TrashPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handlePermanentDelete(item.id, item.title)}
-                  title="Permanently Delete"
+                  title={tx('Permanently Delete', 'Hapus Permanen')}
                   aria-label={`Permanently delete ${item.title}`}
                   className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100"
                 >

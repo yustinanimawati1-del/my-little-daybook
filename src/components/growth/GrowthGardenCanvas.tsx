@@ -3,10 +3,13 @@ import { Lock, Plus, Sparkles, Sprout, Trash2, X } from 'lucide-react';
 import {
   GARDEN_DECORATIONS,
   GARDEN_THEMES,
+  getPlantText,
   PLANT_SPECIES,
   STAGE_LABELS,
 } from '../../data/growthCatalog';
+import { useApp } from '../../context/AppContext';
 import { useGrowth } from '../../context/GrowthContext';
+import { pickText } from '../../i18n/translations';
 import type { DecorationId, PlantedItem } from '../../types/growth';
 import { DecorationIllustration } from './DecorationIllustration';
 import { PlantIllustration } from './PlantIllustration';
@@ -16,15 +19,25 @@ interface GrowthGardenCanvasProps {
 }
 
 const DECORATION_SLOTS = [
-  { index: 0, label: 'Left Meadow' },
-  { index: 1, label: 'Top Path' },
-  { index: 2, label: 'Right Meadow' },
-  { index: 3, label: 'Front Corner' },
+  { index: 0, label: 'Left Meadow', idLabel: 'Padang Kiri' },
+  { index: 1, label: 'Top Path', idLabel: 'Jalan Atas' },
+  { index: 2, label: 'Right Meadow', idLabel: 'Padang Kanan' },
+  { index: 3, label: 'Front Corner', idLabel: 'Sudut Depan' },
 ];
+
+const STAGE_ID_LABELS: Record<number, string> = {
+  1: 'Benih',
+  2: 'Tunas',
+  3: 'Tumbuh',
+  4: 'Kuncup',
+  5: 'Mekar',
+};
 
 export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
   onOpenPlantModal,
 }) => {
+  const { language } = useApp();
+  const tx = (en: string, id: string) => pickText(language, en, id);
   const {
     garden,
     nurturePlant,
@@ -140,6 +153,7 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
           const decorMeta = placedId
             ? GARDEN_DECORATIONS.find((d) => d.id === placedId)
             : null;
+          const slotLabel = language === 'id' ? slot.idLabel : slot.label;
           return (
             <button
               key={slot.index}
@@ -152,13 +166,13 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                   <DecorationIllustration decorationId={placedId} size={32} />
                   <div className="text-[11px]">
                     <div className="font-bold text-[#4A3C39]">{decorMeta?.name}</div>
-                    <div className="text-[10px] text-[#7D6D69]">{slot.label}</div>
+                    <div className="text-[10px] text-[#7D6D69]">{slotLabel}</div>
                   </div>
                 </>
               ) : (
                 <div className="flex items-center gap-1.5 px-1 py-1 text-[11px] font-semibold text-[#7D6D69]">
                   <Plus className="h-3.5 w-3.5" />
-                  <span>{slot.label}</span>
+                  <span>{slotLabel}</span>
                 </div>
               )}
             </button>
@@ -181,8 +195,12 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-[var(--accent-primary)] shadow-2xs transition group-hover:scale-105">
                     <Sprout className="h-5 w-5" />
                   </div>
-                  <span className="mt-2 text-xs font-bold text-[#5D4B47]">Plant Seed</span>
-                  <span className="text-[10px] text-[#7E6F6B]">Link a goal or grow</span>
+                  <span className="mt-2 text-xs font-bold text-[#5D4B47]">
+                    {tx('Plant Seed', 'Tanam Benih')}
+                  </span>
+                  <span className="text-[10px] text-[#7E6F6B]">
+                    {tx('Link a goal or grow', 'Hubungkan target atau rawat')}
+                  </span>
                 </button>
               );
             }
@@ -199,7 +217,7 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
               >
                 <div className="flex w-full items-center justify-between text-[10px] font-bold">
                   <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[#5D4B47]">
-                    {STAGE_LABELS[plant.stage]}
+                    {language === 'id' ? STAGE_ID_LABELS[plant.stage] : STAGE_LABELS[plant.stage]}
                   </span>
                   <span className="text-[#7E6F6B]">{plant.progress}%</span>
                 </div>
@@ -241,8 +259,10 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-xs">
           <div className="paper-card w-full max-w-sm p-5">
             {(() => {
-              const sp =
-                PLANT_SPECIES.find((s) => s.id === selectedPlant.speciesId) ?? PLANT_SPECIES[0];
+              const sp = getPlantText(
+                PLANT_SPECIES.find((s) => s.id === selectedPlant.speciesId) ?? PLANT_SPECIES[0],
+                language,
+              );
               const livePlant =
                 garden.plants.find((p) => p.id === selectedPlant.id) ?? selectedPlant;
               return (
@@ -269,16 +289,17 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                       animated={garden.animationsEnabled}
                     />
                     <div className="mt-2 text-xs font-bold text-[var(--ink-primary)]">
-                      Stage {livePlant.stage}: {STAGE_LABELS[livePlant.stage]} ({livePlant.progress}%)
+                      {tx('Stage', 'Tahap')} {livePlant.stage}:{' '}
+                      {language === 'id' ? STAGE_ID_LABELS[livePlant.stage] : STAGE_LABELS[livePlant.stage]} ({livePlant.progress}%)
                     </div>
                     {livePlant.linkedGoalTitle && (
                       <div className="mt-1 text-center text-[11px] font-semibold text-[var(--ink-secondary)]">
-                        Linked Goal: {livePlant.linkedGoalTitle}
+                        {tx('Linked Goal:', 'Target Terhubung:')} {livePlant.linkedGoalTitle}
                       </div>
                     )}
                     <div className="mt-1 text-[10px] text-[var(--ink-muted)]">
-                      Planted: {livePlant.plantedAt}
-                      {livePlant.bloomingAt ? ` · Bloomed!` : ''}
+                      {tx('Planted:', 'Ditanam:')} {livePlant.plantedAt}
+                      {livePlant.bloomingAt ? ` · ${tx('Bloomed!', 'Sudah Mekar!')}` : ''}
                     </div>
                   </div>
 
@@ -291,7 +312,7 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                       }}
                       className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
                     >
-                      <Trash2 className="h-3.5 w-3.5" /> Remove
+                      <Trash2 className="h-3.5 w-3.5" /> {tx('Remove', 'Hapus')}
                     </button>
 
                     {!livePlant.linkedGoalId && livePlant.progress < 100 && (
@@ -300,7 +321,7 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                         onClick={() => nurturePlant(livePlant.id, 25)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
                       >
-                        <Sparkles className="h-3.5 w-3.5" /> Water & Care (+25%)
+                        <Sparkles className="h-3.5 w-3.5" /> {tx('Water & Care (+25%)', 'Siram & Rawat (+25%)')}
                       </button>
                     )}
                   </div>
@@ -317,7 +338,11 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
           <div className="paper-card w-full max-w-md p-5">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                Choose Decoration ({DECORATION_SLOTS[activeSlot]?.label})
+                {tx('Choose Decoration', 'Pilih Dekorasi')} (
+                {language === 'id'
+                  ? DECORATION_SLOTS[activeSlot]?.idLabel
+                  : DECORATION_SLOTS[activeSlot]?.label}
+                )
               </h3>
               <button
                 type="button"
@@ -370,7 +395,7 @@ export const GrowthGardenCanvas: React.FC<GrowthGardenCanvasProps> = ({
                 }}
                 className="mt-3 w-full rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
               >
-                Remove Decoration from Slot
+                {tx('Remove Decoration from Slot', 'Lepas Dekorasi dari Slot')}
               </button>
             )}
           </div>
