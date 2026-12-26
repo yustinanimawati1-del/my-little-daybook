@@ -2,14 +2,14 @@
   "name": "My Little Daybook",
   "short_name": "Daybook",
   "description": "A Little Journal for Your Everyday Life — personal planner, habits, goals, meals, budget, and notes.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#FDF8F2",
   "theme_color": "#E889A2",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
@@ -20,15 +20,15 @@
       "name": "Daily Planner",
       "short_name": "Daily",
       "description": "Open today's schedule & tasks",
-      "url": "/?section=daily",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "url": "./?section=daily",
+      "icons": [{ "src": "./favicon.svg", "sizes": "any" }]
     },
     {
       "name": "Habit Tracker",
       "short_name": "Habits",
       "description": "Check in on daily habits",
-      "url": "/?section=habits",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "url": "./?section=habits",
+      "icons": [{ "src": "./favicon.svg", "sizes": "any" }]
     }
   ]
 }
