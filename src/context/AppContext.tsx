@@ -3,12 +3,18 @@ import { createEmptyPlannerSnapshot, DEFAULT_WIDGET_ORDER } from '../data/seedDa
 import {
   getCurrentSessionUser,
   getUserPlannerSnapshot,
+  hydrateSupabaseUser,
   loginDemoUser,
+  loginGuestUser,
   loginWithEmail,
   logoutSession,
+  requestEmailOtp,
   saveUserPlannerSnapshot,
   saveUserProfile,
+  signInWithOAuthProvider,
   signUpWithEmail,
+  verifyEmailOtp,
+  type OAuthProviderId,
 } from '../services/authService';
 import { getSyncThemeCache, setSyncThemeCache } from '../services/storage';
 import {
@@ -18,7 +24,7 @@ import {
   runSyncCycle,
   type SyncState,
 } from '../services/syncManager';
-import { isSupabaseConfigured } from '../services/supabaseClient';
+import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 import { getCountryByName, getLocaleForLanguage } from '../data/countries';
 import { translate, type TranslationKey } from '../i18n/translations';
 import type {
@@ -54,6 +60,10 @@ interface AppContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, displayName?: string) => Promise<void>;
   loginDemo: () => Promise<void>;
+  loginGuest: () => Promise<void>;
+  loginWithOAuth: (provider: OAuthProviderId) => Promise<void>;
+  requestOtp: (email: string) => Promise<{ devCode?: string }>;
+  verifyOtp: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => Promise<void>;
   setTheme: (theme: ThemeId) => Promise<void>;
@@ -173,6 +183,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
+  // Listen for Supabase OAuth / OTP auth state changes and sync immediately
+  useEffect(() => {
+    if (!isSupabaseConfigured() || !supabase) return;
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        const profile = await hydrateSupabaseUser(session.user);
+        setUser(profile);
+        applyDocumentAppearance(profile);
+        const snapshot = await getUserPlannerSnapshot(profile.id);
+        setPlanner(snapshot);
+        const nextSync = await runSyncCycle(profile.id);
+        setSyncStatus(nextSync.status);
+        setSyncState(nextSync);
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+      }
+    });
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
   // Online/offline connectivity listener with automatic sync on reconnect
   useEffect(() => {
     const handleOnline = () => {
@@ -260,6 +292,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const snapshot = await getUserPlannerSnapshot(demoUser.id);
     setPlanner(snapshot);
     setActiveSection('dashboard');
+  }, []);
+
+  const loginGuest = useCallback(async () => {
+    const { user: guestUser } = await loginGuestUser();
+    setUser(guestUser);
+    applyDocumentAppearance(guestUser);
+    const snapshot = await getUserPlannerSnapshot(guestUser.id);
+    setPlanner(snapshot);
+    setActiveSection('dashboard');
+  }, []);
+
+  const loginWithOAuth = useCallback(async (provider: OAuthProviderId) => {
+    await signInWithOAuthProvider(provider);
+  }, []);
+
+  const requestOtp = useCallback(async (email: string) => {
+    return await requestEmailOtp(email);
+  }, []);
+
+  const verifyOtp = useCallback(async (email: string, code: string) => {
+    const { user: verified } = await verifyEmailOtp(email, code);
+    setUser(verified);
+    applyDocumentAppearance(verified);
+    const snapshot = await getUserPlannerSnapshot(verified.id);
+    setPlanner(snapshot);
+    setActiveSection('dashboard');
+    const nextSync = await runSyncCycle(verified.id);
+    setSyncStatus(nextSync.status);
+    setSyncState(nextSync);
   }, []);
 
   const logout = useCallback(async () => {
@@ -487,6 +548,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         login,
         signup,
         loginDemo,
+        loginGuest,
+        loginWithOAuth,
+        requestOtp,
+        verifyOtp,
         logout,
         updateProfile,
         setTheme,

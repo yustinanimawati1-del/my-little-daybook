@@ -1,3 +1,4 @@
+import type { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   DEFAULT_WIDGET_ORDER,
   createEmptyPlannerSnapshot,
@@ -5,6 +6,9 @@ import {
 } from '../data/seedData';
 import type { PlannerSnapshot, UserProfile } from '../types';
 import { dbDelete, dbGet, dbSet } from './storage';
+import { isSupabaseConfigured, supabase } from './supabaseClient';
+
+export type OAuthProviderId = 'google' | 'azure' | 'apple';
 
 interface StoredAccount {
   id: string;
@@ -16,11 +20,21 @@ interface StoredAccount {
 interface StoredSession {
   userId: string;
   email: string;
+  provider?: string;
   createdAt: string;
+}
+
+interface StoredOtpRecord {
+  email: string;
+  code: string;
+  expiresAt: number;
+  used: boolean;
 }
 
 const ACCOUNTS_KEY = 'auth:accounts';
 const SESSION_KEY = 'auth:session';
+const OTP_KEY_PREFIX = 'auth:otp:';
+const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 
 function simpleHash(input: string): string {
   let hash = 0;
@@ -60,6 +74,189 @@ export function createDefaultProfile(userId: string, email: string, displayName 
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export async function signInWithOAuthProvider(provider: OAuthProviderId): Promise<void> {
+  if (!isSupabaseConfigured() || !supabase) {
+    const label =
+      provider === 'google' ? 'Google' : provider === 'azure' ? 'Microsoft' : 'Apple';
+    throw new Error(
+      `Login ${label} memerlukan konfigurasi Supabase (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY). Untuk mencoba sekarang, gunakan "Sign in with one-time code" atau "Coba tanpa login".`,
+    );
+  }
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: window.location.origin,
+    },
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function requestEmailOtp(email: string): Promise<{ devCode?: string }> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw new Error('Masukkan alamat email yang valid (contoh: nama@gmail.com).');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: normalizedEmail,
+      options: {
+        shouldCreateUser: true,
+      },
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return {};
+  }
+
+  // Local 6-digit OTP fallback when Supabase credentials are not configured
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const record: StoredOtpRecord = {
+    email: normalizedEmail,
+    code,
+    expiresAt: Date.now() + OTP_EXPIRY_MS,
+    used: false,
+  };
+  await dbSet(`${OTP_KEY_PREFIX}${normalizedEmail}`, record);
+  return { devCode: code };
+}
+
+export async function verifyEmailOtp(
+  email: string,
+  token: string,
+): Promise<{ user: UserProfile }> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const cleanCode = token.replace(/\D/g, '');
+  if (cleanCode.length !== 6) {
+    throw new Error('Masukkan 6 digit kode verifikasi dengan lengkap.');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: normalizedEmail,
+      token: cleanCode,
+      type: 'email',
+    });
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('expired')) {
+        throw new Error('Kode sudah kedaluwarsa. Silakan kirim ulang kode baru.');
+      }
+      throw new Error('Kode OTP salah atau sudah tidak berlaku. Silakan periksa kembali.');
+    }
+    if (!data.user) {
+      throw new Error('Verifikasi berhasil, namun sesi pengguna tidak ditemukan.');
+    }
+    const profile = await hydrateSupabaseUser(data.user);
+    return { user: profile };
+  }
+
+  // Local 6-digit OTP verification
+  const record = await dbGet<StoredOtpRecord>(`${OTP_KEY_PREFIX}${normalizedEmail}`);
+  if (!record) {
+    throw new Error('Kode belum diminta atau sudah kedaluwarsa. Silakan kirim ulang kode.');
+  }
+  if (record.used) {
+    throw new Error('Kode ini sudah pernah digunakan. Silakan kirim ulang kode baru.');
+  }
+  if (Date.now() > record.expiresAt) {
+    throw new Error('Kode sudah kedaluwarsa (lebih dari 10 menit). Silakan kirim ulang kode.');
+  }
+  if (record.code !== cleanCode) {
+    throw new Error('Kode OTP tidak cocok. Periksa kembali 6 angka yang Anda masukkan.');
+  }
+
+  await dbSet(`${OTP_KEY_PREFIX}${normalizedEmail}`, { ...record, used: true });
+
+  const accounts = (await dbGet<StoredAccount[]>(ACCOUNTS_KEY)) ?? [];
+  let account = accounts.find((a) => a.email === normalizedEmail);
+  if (!account) {
+    const userId = `usr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    account = {
+      id: userId,
+      email: normalizedEmail,
+      passwordHash: simpleHash(`otp-${Date.now()}`),
+      createdAt: new Date().toISOString(),
+    };
+    await dbSet(ACCOUNTS_KEY, [...accounts, account]);
+    const newProfile = createDefaultProfile(
+      userId,
+      normalizedEmail,
+      normalizedEmail.split('@')[0],
+    );
+    await dbSet(`user:${userId}:profile`, newProfile);
+    await dbSet(`user:${userId}:planner`, createEmptyPlannerSnapshot());
+  }
+
+  let profile = await dbGet<UserProfile>(`user:${account.id}:profile`);
+  if (!profile) {
+    profile = createDefaultProfile(account.id, normalizedEmail);
+    await dbSet(`user:${account.id}:profile`, profile);
+  }
+
+  await dbSet<StoredSession>(SESSION_KEY, {
+    userId: account.id,
+    email: account.email,
+    provider: 'email_otp',
+    createdAt: new Date().toISOString(),
+  });
+
+  return { user: profile };
+}
+
+export async function hydrateSupabaseUser(sbUser: SupabaseUser): Promise<UserProfile> {
+  const userId = sbUser.id;
+  const email = (sbUser.email ?? '').toLowerCase();
+  const metaName =
+    (sbUser.user_metadata?.full_name as string | undefined) ||
+    (sbUser.user_metadata?.name as string | undefined) ||
+    email.split('@')[0] ||
+    '';
+
+  let profile = await dbGet<UserProfile>(`user:${userId}:profile`);
+  if (!profile) {
+    profile = createDefaultProfile(userId, email, metaName);
+    await dbSet(`user:${userId}:profile`, profile);
+    const existingPlanner = await dbGet<PlannerSnapshot>(`user:${userId}:planner`);
+    if (!existingPlanner) {
+      await dbSet(`user:${userId}:planner`, createEmptyPlannerSnapshot());
+    }
+  }
+
+  await dbSet<StoredSession>(SESSION_KEY, {
+    userId,
+    email,
+    provider: (sbUser.app_metadata?.provider as string | undefined) ?? 'supabase',
+    createdAt: new Date().toISOString(),
+  });
+
+  return profile;
+}
+
+export async function loginGuestUser(): Promise<{ user: UserProfile }> {
+  const guestId = 'usr_local_guest';
+  const guestEmail = 'tamu@daybook.local';
+  let profile = await dbGet<UserProfile>(`user:${guestId}:profile`);
+  if (!profile) {
+    profile = {
+      ...createDefaultProfile(guestId, guestEmail, 'Sahabat Daybook'),
+      onboardingCompleted: true,
+    };
+    await dbSet(`user:${guestId}:profile`, profile);
+    await dbSet(`user:${guestId}:planner`, createEmptyPlannerSnapshot());
+  }
+  await dbSet<StoredSession>(SESSION_KEY, {
+    userId: guestId,
+    email: guestEmail,
+    provider: 'guest',
+    createdAt: new Date().toISOString(),
+  });
+  return { user: profile };
 }
 
 export async function signUpWithEmail(
@@ -193,8 +390,19 @@ export async function resetPassword(email: string, newPassword: string): Promise
 
 export async function getCurrentSessionUser(): Promise<UserProfile | null> {
   const session = await dbGet<StoredSession>(SESSION_KEY);
-  if (!session) return null;
-  return await dbGet<UserProfile>(`user:${session.userId}:profile`);
+  if (session) {
+    const localProfile = await dbGet<UserProfile>(`user:${session.userId}:profile`);
+    if (localProfile) return localProfile;
+  }
+
+  if (isSupabaseConfigured() && supabase && (typeof navigator === 'undefined' || navigator.onLine)) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user) {
+      return await hydrateSupabaseUser(data.session.user);
+    }
+  }
+
+  return null;
 }
 
 export async function saveUserProfile(profile: UserProfile): Promise<UserProfile> {
@@ -240,4 +448,11 @@ export async function saveUserPlannerSnapshot(
 
 export async function logoutSession(): Promise<void> {
   await dbDelete(SESSION_KEY);
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore network errors on signOut; local session is already cleared
+    }
+  }
 }

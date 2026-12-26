@@ -29,6 +29,7 @@ export const SettingsPage: React.FC = () => {
   } = useApp();
 
   const [savedNotice, setSavedNotice] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   if (!user) return null;
 
@@ -456,13 +457,52 @@ export const SettingsPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => void logout()}
+            onClick={() => setConfirmLogoutOpen(true)}
             className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
           >
-            {t('nav.signOut')}
+            {language === 'id' ? 'Keluar Akun' : t('nav.signOut')}
           </button>
         </div>
       </StationeryCard>
+
+      {confirmLogoutOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={language === 'id' ? 'Konfirmasi Keluar Akun' : 'Confirm Sign Out'}
+            className="paper-card w-full max-w-sm p-5"
+          >
+            <h3 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
+              {language === 'id' ? 'Keluar dari Akun?' : 'Sign Out?'}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              {language === 'id'
+                ? 'Sesi Anda di perangkat ini akan diakhiri. Data lokal Anda tetap tersimpan dengan aman di perangkat.'
+                : 'Your session on this device will end. Your local data remains safely stored on this device.'}
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmLogoutOpen(false)}
+                className="rounded-xl border border-[var(--border-paper)] px-4 py-2 text-xs font-bold text-[var(--ink-secondary)]"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmLogoutOpen(false);
+                  void logout();
+                }}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              >
+                {language === 'id' ? 'Ya, Keluar Akun' : 'Yes, Sign Out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
