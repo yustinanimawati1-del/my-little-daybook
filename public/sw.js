@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-little-daybook-v1';
+const CACHE_NAME = 'my-little-daybook-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
