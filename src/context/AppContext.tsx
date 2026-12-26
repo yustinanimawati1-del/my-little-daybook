@@ -15,10 +15,8 @@ import {
   requestEmailOtp,
   saveUserPlannerSnapshot,
   saveUserProfile,
-  signInWithOAuthProvider,
   signUpWithEmail,
   verifyEmailOtp,
-  type OAuthProviderId,
 } from '../services/authService';
 import { getSyncThemeCache, setSyncThemeCache } from '../services/storage';
 import {
@@ -71,7 +69,6 @@ interface AppContextValue {
   signup: (email: string, password: string, displayName?: string) => Promise<void>;
   loginDemo: () => Promise<void>;
   loginGuest: () => Promise<void>;
-  loginWithOAuth: (provider: OAuthProviderId) => Promise<void>;
   requestOtp: (email: string) => Promise<{ devCode?: string }>;
   verifyOtp: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -235,134 +232,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [user, isDemoMode, syncState.conflict],
   );
 
-  // Hydrate session on mount (prioritize OAuth callback before Demo Mode)
+  // Hydrate session on mount (check ?demo=true or active demo session first)
   useEffect(() => {
     applyDocumentAppearance(null);
     let mounted = true;
-
-    const cleanOAuthParamsFromUrl = () => {
-      if (typeof window === 'undefined') return;
-      const url = new URL(window.location.href);
-      let changed = false;
-      for (const key of ['code', 'state', 'error', 'error_code', 'error_description']) {
-        if (url.searchParams.has(key)) {
-          url.searchParams.delete(key);
-          changed = true;
-        }
-      }
-      if (
-        url.hash &&
-        (url.hash.includes('access_token=') ||
-          url.hash.includes('refresh_token=') ||
-          url.hash.includes('error='))
-      ) {
-        url.hash = '';
-        changed = true;
-      }
-      if (changed) {
-        window.history.replaceState({}, '', url.toString());
-      }
-    };
-
     (async () => {
       try {
-        const searchParams =
-          typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-        const hashParams =
-          typeof window !== 'undefined' && window.location.hash.startsWith('#')
-            ? new URLSearchParams(window.location.hash.slice(1))
-            : null;
-
-        const oauthError =
-          searchParams?.get('error_description') ||
-          searchParams?.get('error') ||
-          hashParams?.get('error_description') ||
-          hashParams?.get('error');
-
-        if (oauthError) {
-          if (mounted) {
-            setAuthError(`Login Google gagal: ${oauthError}`);
-          }
-          cleanOAuthParamsFromUrl();
-          return;
-        }
-
-        const hasOAuthCallback = Boolean(
-          searchParams?.has('code') ||
-            hashParams?.has('access_token') ||
-            hashParams?.has('refresh_token'),
-        );
-
-        if (hasOAuthCallback && isSupabaseConfigured() && supabase) {
-          // Ensure stale demo session never shadows real OAuth callback
-          try {
-            sessionStorage.removeItem(DEMO_SESSION_KEYS.active);
-            sessionStorage.removeItem(DEMO_SESSION_KEYS.profile);
-            sessionStorage.removeItem(DEMO_SESSION_KEYS.planner);
-            sessionStorage.removeItem(DEMO_SESSION_KEYS.growth);
-          } catch {
-            // Ignore
-          }
-
-          let { data, error } = await supabase.auth.getSession();
-          if (!data.session && searchParams?.has('code')) {
-            // Give Supabase initialize() a moment or explicitly exchange code if still pending
-            await new Promise((resolve) => setTimeout(resolve, 600));
-            const retry = await supabase.auth.getSession();
-            data = retry.data;
-            error = retry.error ?? error;
-          }
-
-          if (error) {
-            if (mounted) {
-              setAuthError(`Login Google gagal: ${error.message}`);
-            }
-            cleanOAuthParamsFromUrl();
-            return;
-          }
-
-          if (data.session?.user) {
-            const profile = await hydrateSupabaseUser(data.session.user);
-            if (!mounted) return;
-            setIsDemoMode(false);
-            setUser(profile);
-            applyDocumentAppearance(profile);
-            const snapshot = await getUserPlannerSnapshot(profile.id);
-            if (mounted) setPlanner(snapshot);
-            cleanOAuthParamsFromUrl();
-            const nextSync = await runSyncCycle(profile.id);
-            if (mounted) {
-              setSyncStatus(nextSync.status);
-              setSyncState(nextSync);
-            }
-            return;
-          }
-
-          // Wait briefly for onAuthStateChange SIGNED_IN if session wasn't ready yet
-          await new Promise((resolve) => setTimeout(resolve, 1200));
-          const finalCheck = await supabase.auth.getSession();
-          if (finalCheck.data.session?.user) {
-            const profile = await hydrateSupabaseUser(finalCheck.data.session.user);
-            if (!mounted) return;
-            setIsDemoMode(false);
-            setUser(profile);
-            applyDocumentAppearance(profile);
-            const snapshot = await getUserPlannerSnapshot(profile.id);
-            if (mounted) setPlanner(snapshot);
-            cleanOAuthParamsFromUrl();
-            return;
-          }
-
-          if (mounted) {
-            setAuthError(
-              'Login Google belum dapat memverifikasi sesi. Pastikan URL situs ini terdaftar di Supabase Redirect URLs, lalu coba lagi.',
-            );
-          }
-          cleanOAuthParamsFromUrl();
-          return;
-        }
-
-        const urlDemo = searchParams?.get('demo') === 'true';
+        const urlDemo =
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('demo') === 'true';
         const sessionDemo =
           typeof window !== 'undefined' &&
           sessionStorage.getItem(DEMO_SESSION_KEYS.active) === 'true';
@@ -555,10 +433,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const snapshot = await getUserPlannerSnapshot(guestUser.id);
     setPlanner(snapshot);
     setActiveSection('dashboard');
-  }, []);
-
-  const loginWithOAuth = useCallback(async (provider: OAuthProviderId) => {
-    await signInWithOAuthProvider(provider);
   }, []);
 
   const requestOtp = useCallback(async (email: string) => {
@@ -874,7 +748,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signup,
         loginDemo,
         loginGuest,
-        loginWithOAuth,
         requestOtp,
         verifyOtp,
         logout,

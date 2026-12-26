@@ -8,8 +8,6 @@ import type { PlannerSnapshot, UserProfile } from '../types';
 import { dbDelete, dbGet, dbSet } from './storage';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
-export type OAuthProviderId = 'google';
-
 interface StoredAccount {
   id: string;
   email: string;
@@ -74,31 +72,6 @@ export function createDefaultProfile(userId: string, email: string, displayName 
     createdAt: now,
     updatedAt: now,
   };
-}
-
-export async function signInWithOAuthProvider(provider: OAuthProviderId): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) {
-    throw new Error(
-      'Login Google memerlukan konfigurasi Supabase (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY). Untuk mencoba sekarang, gunakan "Sign in with one-time code" atau "Coba tanpa login".',
-    );
-  }
-  try {
-    sessionStorage.removeItem('daybook:demo:active');
-    sessionStorage.removeItem('daybook:demo:profile');
-    sessionStorage.removeItem('daybook:demo:planner');
-    sessionStorage.removeItem('daybook:demo:growth');
-  } catch {
-    // Ignore sessionStorage errors
-  }
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo: window.location.origin,
-    },
-  });
-  if (error) {
-    throw new Error(error.message);
-  }
 }
 
 export async function requestEmailOtp(email: string): Promise<{ devCode?: string }> {
