@@ -8,7 +8,7 @@ import type { PlannerSnapshot, UserProfile } from '../types';
 import { dbDelete, dbGet, dbSet } from './storage';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
-export type OAuthProviderId = 'google' | 'azure' | 'apple';
+export type OAuthProviderId = 'google';
 
 interface StoredAccount {
   id: string;
@@ -78,10 +78,8 @@ export function createDefaultProfile(userId: string, email: string, displayName 
 
 export async function signInWithOAuthProvider(provider: OAuthProviderId): Promise<void> {
   if (!isSupabaseConfigured() || !supabase) {
-    const label =
-      provider === 'google' ? 'Google' : provider === 'azure' ? 'Microsoft' : 'Apple';
     throw new Error(
-      `Login ${label} memerlukan konfigurasi Supabase (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY). Untuk mencoba sekarang, gunakan "Sign in with one-time code" atau "Coba tanpa login".`,
+      'Login Google memerlukan konfigurasi Supabase (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY). Untuk mencoba sekarang, gunakan "Sign in with one-time code" atau "Coba tanpa login".',
     );
   }
   const { error } = await supabase.auth.signInWithOAuth({

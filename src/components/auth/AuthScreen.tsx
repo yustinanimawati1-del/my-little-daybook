@@ -28,21 +28,6 @@ const GoogleIcon: React.FC = () => (
   </svg>
 );
 
-const MicrosoftIcon: React.FC = () => (
-  <svg width="17" height="17" viewBox="0 0 23 23" aria-hidden="true">
-    <rect x="1" y="1" width="10" height="10" fill="#F25022" />
-    <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
-    <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
-    <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
-  </svg>
-);
-
-const AppleIcon: React.FC = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
-  </svg>
-);
-
 export const AuthScreen: React.FC = () => {
   const { loginWithOAuth, requestOtp, verifyOtp, loginGuest } = useApp();
 
@@ -217,26 +202,6 @@ export const AuthScreen: React.FC = () => {
             >
               <GoogleIcon />
               <span>Sign in with Google</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleOAuth('azure')}
-              className="font-round flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-5 py-3.5 text-sm font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)] active:scale-[0.99] disabled:opacity-60"
-            >
-              <MicrosoftIcon />
-              <span>Sign in with Microsoft</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleOAuth('apple')}
-              className="font-round flex w-full items-center justify-center gap-3 rounded-full bg-[#1F1B1D] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#312B2E] active:scale-[0.99] disabled:opacity-60"
-            >
-              <AppleIcon />
-              <span>Sign in with Apple</span>
             </button>
 
             <button
@@ -473,10 +438,10 @@ export const AuthScreen: React.FC = () => {
             <div className="font-round space-y-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
               <div>
                 <p className="font-bold text-[var(--ink-primary)]">
-                  1. Masuk dengan Google, Microsoft, atau Apple
+                  1. Masuk dengan Google
                 </p>
                 <p>
-                  Pilih tombol penyedia akun Anda untuk masuk cepat dan menyinkronkan jurnal di semua perangkat.
+                  Pilih tombol Sign in with Google untuk masuk cepat dan menyinkronkan jurnal di semua perangkat.
                 </p>
               </div>
               <div>
