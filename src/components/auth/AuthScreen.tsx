@@ -33,7 +33,7 @@ export const AuthScreen: React.FC = () => {
 
   const [view, setView] = useState<AuthView>('main');
   const [email, setEmail] = useState('');
-  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(8).fill(''));
   const [resendSeconds, setResendSeconds] = useState(0);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,10 +72,10 @@ export const AuthScreen: React.FC = () => {
     try {
       const res = await requestOtp(email);
       setDevCode(res.devCode ?? null);
-      setOtpDigits(['', '', '', '', '', '']);
+      setOtpDigits(Array(8).fill(''));
       setResendSeconds(60);
       setView('otp-verify');
-      setNotice(`Kode 6 digit telah dikirim ke ${email.trim().toLowerCase()}.`);
+      setNotice(`Kode 8 digit telah dikirim ke ${email.trim().toLowerCase()}.`);
       window.setTimeout(() => otpRefs.current[0]?.focus(), 80);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim kode OTP.');
@@ -109,11 +109,11 @@ export const AuthScreen: React.FC = () => {
     // Handle multi-digit paste or autofill
     if (digitsOnly.length > 1) {
       const next = [...otpDigits];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 8; i++) {
         next[i] = digitsOnly[i] ?? '';
       }
       setOtpDigits(next);
-      const focusIdx = Math.min(digitsOnly.length, 5);
+      const focusIdx = Math.min(digitsOnly.length, 7);
       otpRefs.current[focusIdx]?.focus();
       return;
     }
@@ -121,7 +121,7 @@ export const AuthScreen: React.FC = () => {
     const next = [...otpDigits];
     next[index] = digitsOnly;
     setOtpDigits(next);
-    if (index < 5) {
+    if (index < 7) {
       otpRefs.current[index + 1]?.focus();
     }
   };
@@ -133,15 +133,15 @@ export const AuthScreen: React.FC = () => {
   };
 
   const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 8);
     if (!pasted) return;
     e.preventDefault();
-    const next = ['', '', '', '', '', ''];
+    const next = Array(8).fill('');
     for (let i = 0; i < pasted.length; i++) {
       next[i] = pasted[i];
     }
     setOtpDigits(next);
-    otpRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
+    otpRefs.current[Math.min(pasted.length - 1, 7)]?.focus();
   };
 
   return (
@@ -232,7 +232,7 @@ export const AuthScreen: React.FC = () => {
           </div>
         )}
 
-        {/* VIEW 2: Email Input for 6-digit One-Time Code */}
+        {/* VIEW 2: Email Input for 8-digit One-Time Code */}
         {view === 'otp-email' && (
           <form onSubmit={handleSendOtp} className="paper-card mt-6 w-full space-y-4 p-5 text-left sm:p-6">
             <button
@@ -253,7 +253,7 @@ export const AuthScreen: React.FC = () => {
                 Masuk dengan Kode Sekali Pakai
               </h2>
               <p className="font-round mt-1 text-xs text-[var(--ink-secondary)]">
-                Masukkan email Anda (Gmail, Yahoo, Outlook, iCloud, atau lainnya). Kami akan mengirim kode OTP 6 digit yang aman untuk perangkat ini.
+                Masukkan email Anda (Gmail, Yahoo, Outlook, iCloud, atau lainnya). Kami akan mengirim kode OTP 8 digit yang aman untuk perangkat ini.
               </p>
             </div>
 
@@ -285,14 +285,14 @@ export const AuthScreen: React.FC = () => {
               disabled={submitting}
               className="font-round w-full rounded-full bg-[var(--accent-primary)] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60"
             >
-              {submitting ? 'Mengirim kode...' : 'Kirim Kode 6 Digit'}
+              {submitting ? 'Mengirim kode...' : 'Kirim Kode 8 Digit'}
             </button>
           </form>
         )}
 
-        {/* VIEW 3: 6-Digit Touch-Friendly OTP Verification */}
+        {/* VIEW 3: 8-Digit Touch-Friendly OTP Verification */}
         {view === 'otp-verify' && (
-          <form onSubmit={handleVerifyOtp} className="paper-card mt-6 w-full space-y-4 p-5 text-left sm:p-6">
+          <form onSubmit={handleVerifyOtp} className="paper-card mt-6 w-full space-y-4 p-4 text-left sm:p-6">
             <button
               type="button"
               onClick={() => {
@@ -308,7 +308,7 @@ export const AuthScreen: React.FC = () => {
 
             <div>
               <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
-                Masukkan Kode 6 Digit
+                Masukkan Kode 8 Digit
               </h2>
               <p className="font-round mt-1 text-xs text-[var(--ink-secondary)]">
                 Kode berlaku selama <strong>10 menit</strong> dan hanya bisa digunakan sekali.
@@ -322,8 +322,8 @@ export const AuthScreen: React.FC = () => {
               </div>
             )}
 
-            {/* 6 Large Touch-Friendly Numeric Input Boxes */}
-            <div className="grid grid-cols-6 gap-2 py-1">
+            {/* 8 Touch-Friendly Numeric Input Boxes */}
+            <div className="grid grid-cols-8 gap-1.5 py-1 sm:gap-2">
               {otpDigits.map((digit, idx) => (
                 <input
                   key={idx}
@@ -340,14 +340,14 @@ export const AuthScreen: React.FC = () => {
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                   onPaste={handleOtpPaste}
-                  className="font-round h-13 w-full rounded-2xl border-2 border-[var(--border-paper)] bg-[var(--bg-paper)] text-center text-xl font-bold text-[var(--ink-primary)] outline-none transition focus:border-[var(--accent-primary)] focus:bg-[var(--bg-card)] sm:h-14 sm:text-2xl"
+                  className="font-round h-12 w-full rounded-xl border-2 border-[var(--border-paper)] bg-[var(--bg-paper)] text-center text-lg font-bold text-[var(--ink-primary)] outline-none transition focus:border-[var(--accent-primary)] focus:bg-[var(--bg-card)] sm:h-13 sm:rounded-2xl sm:text-xl"
                 />
               ))}
             </div>
 
             <button
               type="submit"
-              disabled={submitting || otpDigits.join('').length < 6}
+              disabled={submitting || otpDigits.join('').length < 8}
               className="font-round w-full rounded-full bg-[var(--accent-primary)] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-50"
             >
               {submitting ? 'Memverifikasi...' : 'Verifikasi & Masuk'}
@@ -449,7 +449,7 @@ export const AuthScreen: React.FC = () => {
                   2. Masuk dengan Kode Sekali Pakai (One-Time Code)
                 </p>
                 <p>
-                  Cocok untuk perangkat atau browser baru. Masukkan email Anda, lalu ketik 6 angka OTP yang dikirim ke kotak masuk (berlaku 10 menit, 1 kali pakai).
+                  Cocok untuk perangkat atau browser baru. Masukkan email Anda, lalu ketik 8 angka OTP yang dikirim ke kotak masuk (berlaku 10 menit, 1 kali pakai).
                 </p>
               </div>
               <div>

@@ -112,8 +112,8 @@ export async function requestEmailOtp(email: string): Promise<{ devCode?: string
     return {};
   }
 
-  // Local 6-digit OTP fallback when Supabase credentials are not configured
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  // Local 8-digit OTP fallback when Supabase credentials are not configured
+  const code = String(Math.floor(10000000 + Math.random() * 90000000));
   const record: StoredOtpRecord = {
     email: normalizedEmail,
     code,
@@ -130,8 +130,8 @@ export async function verifyEmailOtp(
 ): Promise<{ user: UserProfile }> {
   const normalizedEmail = email.trim().toLowerCase();
   const cleanCode = token.replace(/\D/g, '');
-  if (cleanCode.length !== 6) {
-    throw new Error('Masukkan 6 digit kode verifikasi dengan lengkap.');
+  if (cleanCode.length !== 8) {
+    throw new Error('Masukkan 8 digit kode verifikasi dengan lengkap.');
   }
 
   if (isSupabaseConfigured() && supabase) {
@@ -154,7 +154,7 @@ export async function verifyEmailOtp(
     return { user: profile };
   }
 
-  // Local 6-digit OTP verification
+  // Local 8-digit OTP verification
   const record = await dbGet<StoredOtpRecord>(`${OTP_KEY_PREFIX}${normalizedEmail}`);
   if (!record) {
     throw new Error('Kode belum diminta atau sudah kedaluwarsa. Silakan kirim ulang kode.');
@@ -166,7 +166,7 @@ export async function verifyEmailOtp(
     throw new Error('Kode sudah kedaluwarsa (lebih dari 10 menit). Silakan kirim ulang kode.');
   }
   if (record.code !== cleanCode) {
-    throw new Error('Kode OTP tidak cocok. Periksa kembali 6 angka yang Anda masukkan.');
+    throw new Error('Kode OTP tidak cocok. Periksa kembali 8 angka yang Anda masukkan.');
   }
 
   await dbSet(`${OTP_KEY_PREFIX}${normalizedEmail}`, { ...record, used: true });
