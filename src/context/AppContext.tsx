@@ -1,5 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { createEmptyPlannerSnapshot, DEFAULT_WIDGET_ORDER } from '../data/seedData';
+import {
+  createEmptyPlannerSnapshot,
+  createInitialPlannerSnapshot,
+  DEFAULT_WIDGET_ORDER,
+} from '../data/seedData';
 import {
   getCurrentSessionUser,
   getUserPlannerSnapshot,
@@ -45,6 +49,10 @@ import type { DaybookBackupPayload } from '../services/exportService';
 
 interface AppContextValue {
   user: UserProfile | null;
+  isDemoMode: boolean;
+  enterDemoMode: () => void;
+  resetDemoMode: () => void;
+  exitDemoMode: () => void;
   language: AppLanguage;
   locale: string;
   t: (key: TranslationKey) => string;
@@ -97,8 +105,76 @@ function applyDocumentAppearance(profile: UserProfile | null) {
   setSyncThemeCache(theme);
 }
 
+const DEMO_SESSION_KEYS = {
+  active: 'daybook:demo:active',
+  profile: 'daybook:demo:profile',
+  planner: 'daybook:demo:planner',
+  growth: 'daybook:demo:growth',
+};
+
+function createDemoUserProfile(): UserProfile {
+  const now = new Date().toISOString();
+  return {
+    id: 'demo-interactive-user',
+    email: 'demo@mylittledaybook.app',
+    displayName: 'Hana',
+    avatar: 'rabbit',
+    country: 'Indonesia',
+    region: 'DKI Jakarta',
+    city: 'Jakarta',
+    timezone: 'Asia/Jakarta',
+    firstDayOfWeek: 'monday',
+    dateFormat: 'DD/MM/YYYY',
+    currency: 'IDR',
+    language: 'id',
+    theme: 'pastel-kawaii',
+    fontPairing: 'caveat-nunito',
+    fontSize: 'medium',
+    cardDensity: 'cozy',
+    showDoodles: true,
+    onboardingCompleted: true,
+    dashboardPreferences: {
+      widgetOrder: [...DEFAULT_WIDGET_ORDER],
+      hiddenWidgets: [],
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function readDemoSession(): { profile: UserProfile; planner: PlannerSnapshot } {
+  try {
+    const rawProfile = sessionStorage.getItem(DEMO_SESSION_KEYS.profile);
+    const rawPlanner = sessionStorage.getItem(DEMO_SESSION_KEYS.planner);
+    const profile = rawProfile ? (JSON.parse(rawProfile) as UserProfile) : createDemoUserProfile();
+    const planner = rawPlanner
+      ? (JSON.parse(rawPlanner) as PlannerSnapshot)
+      : createInitialPlannerSnapshot();
+    return { profile, planner };
+  } catch {
+    return { profile: createDemoUserProfile(), planner: createInitialPlannerSnapshot() };
+  }
+}
+
+function writeDemoProfile(profile: UserProfile) {
+  try {
+    sessionStorage.setItem(DEMO_SESSION_KEYS.profile, JSON.stringify(profile));
+  } catch {
+    // Ignore sessionStorage quota errors in demo mode
+  }
+}
+
+function writeDemoPlanner(planner: PlannerSnapshot) {
+  try {
+    sessionStorage.setItem(DEMO_SESSION_KEYS.planner, JSON.stringify(planner));
+  } catch {
+    // Ignore sessionStorage quota errors in demo mode
+  }
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [planner, setPlanner] = useState<PlannerSnapshot>(createEmptyPlannerSnapshot);
   const [activeSection, setActiveSection] = useState<NavSection>(() => {
@@ -119,7 +195,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const syncNow = useCallback(async () => {
-    if (!user) return;
+    if (!user || isDemoMode) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       const q = await getSyncQueue(user.id);
       setSyncStatus('offline');
@@ -135,11 +211,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const next = await runSyncCycle(user.id);
     setSyncStatus(next.status);
     setSyncState(next);
-  }, [user]);
+  }, [user, isDemoMode]);
 
   const resolveConflict = useCallback(
     async (resolution: 'keep_local' | 'use_cloud') => {
-      if (!user) return;
+      if (!user || isDemoMode) return;
       const next = await resolvePlannerConflict(
         user.id,
         resolution,
@@ -152,15 +228,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPlanner(snapshot);
       }
     },
-    [user, syncState.conflict],
+    [user, isDemoMode, syncState.conflict],
   );
 
-  // Hydrate session on mount
+  // Hydrate session on mount (check ?demo=true or active demo session first)
   useEffect(() => {
     applyDocumentAppearance(null);
     let mounted = true;
     (async () => {
       try {
+        const urlDemo =
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('demo') === 'true';
+        const sessionDemo =
+          typeof window !== 'undefined' &&
+          sessionStorage.getItem(DEMO_SESSION_KEYS.active) === 'true';
+
+        if (urlDemo || sessionDemo) {
+          const { profile: demoProfile, planner: demoPlanner } = readDemoSession();
+          sessionStorage.setItem(DEMO_SESSION_KEYS.active, 'true');
+          writeDemoProfile(demoProfile);
+          writeDemoPlanner(demoPlanner);
+          if (!mounted) return;
+          setIsDemoMode(true);
+          setUser(demoProfile);
+          setPlanner(demoPlanner);
+          applyDocumentAppearance(demoProfile);
+          return;
+        }
+
         const sessionUser = await getCurrentSessionUser();
         if (!mounted) return;
         if (sessionUser) {
@@ -187,6 +283,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (!isSupabaseConfigured() || !supabase) return;
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (
+        typeof window !== 'undefined' &&
+        sessionStorage.getItem(DEMO_SESSION_KEYS.active) === 'true'
+      ) {
+        return;
+      }
       if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
         const profile = await hydrateSupabaseUser(session.user);
         setUser(profile);
@@ -245,17 +347,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const persistPlanner = useCallback(
     (next: PlannerSnapshot) => {
       setPlanner(next);
+      if (isDemoMode) {
+        writeDemoPlanner(next);
+        return;
+      }
       if (user) {
         void saveUserPlannerSnapshot(user.id, next).then(() => queueAndSync(user.id, 'planner'));
       }
     },
-    [user, queueAndSync],
+    [user, isDemoMode, queueAndSync],
   );
 
   const updatePlanner = useCallback(
     (updater: (prev: PlannerSnapshot) => PlannerSnapshot) => {
       setPlanner((prev) => {
         const next = updater(prev);
+        if (isDemoMode) {
+          writeDemoPlanner(next);
+          return next;
+        }
         if (user) {
           void saveUserPlannerSnapshot(user.id, next).then(() =>
             queueAndSync(user.id, 'planner'),
@@ -264,7 +374,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return next;
       });
     },
-    [user, queueAndSync],
+    [user, isDemoMode, queueAndSync],
   );
 
   const login = useCallback(async (email: string, password: string) => {
@@ -323,11 +433,72 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSyncState(nextSync);
   }, []);
 
+  const enterDemoMode = useCallback(() => {
+    const demoProfile = createDemoUserProfile();
+    const demoPlanner = createInitialPlannerSnapshot();
+    try {
+      sessionStorage.setItem(DEMO_SESSION_KEYS.active, 'true');
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.growth);
+    } catch {
+      // Ignore sessionStorage errors
+    }
+    writeDemoProfile(demoProfile);
+    writeDemoPlanner(demoPlanner);
+    setIsDemoMode(true);
+    setUser(demoProfile);
+    setPlanner(demoPlanner);
+    applyDocumentAppearance(demoProfile);
+    setActiveSection('dashboard');
+  }, []);
+
+  const resetDemoMode = useCallback(() => {
+    const freshProfile = createDemoUserProfile();
+    const freshPlanner = createInitialPlannerSnapshot();
+    try {
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.growth);
+    } catch {
+      // Ignore
+    }
+    writeDemoProfile(freshProfile);
+    writeDemoPlanner(freshPlanner);
+    setUser(freshProfile);
+    setPlanner(freshPlanner);
+    applyDocumentAppearance(freshProfile);
+    window.dispatchEvent(new CustomEvent('daybook:demo-reset'));
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    try {
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.active);
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.profile);
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.planner);
+      sessionStorage.removeItem(DEMO_SESSION_KEYS.growth);
+    } catch {
+      // Ignore
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('demo')) {
+        url.searchParams.delete('demo');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+    setIsDemoMode(false);
+    setUser(null);
+    setPlanner(createEmptyPlannerSnapshot());
+    setActiveSection('dashboard');
+    applyDocumentAppearance(null);
+  }, []);
+
   const logout = useCallback(async () => {
+    if (isDemoMode) {
+      exitDemoMode();
+      return;
+    }
     await logoutSession();
     setUser(null);
     setActiveSection('dashboard');
-  }, []);
+  }, [isDemoMode, exitDemoMode]);
 
   const updateProfile = useCallback(
     async (partial: Partial<UserProfile>) => {
@@ -335,10 +506,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const merged: UserProfile = { ...user, ...partial };
       setUser(merged);
       applyDocumentAppearance(merged);
+      if (isDemoMode) {
+        writeDemoProfile(merged);
+        return;
+      }
       await saveUserProfile(merged);
       await queueAndSync(user.id, 'profile');
     },
-    [user, queueAndSync],
+    [user, isDemoMode, queueAndSync],
   );
 
   const restoreBackup = useCallback(
@@ -533,6 +708,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider
       value={{
         user,
+        isDemoMode,
+        enterDemoMode,
+        resetDemoMode,
+        exitDemoMode,
         language: activeLanguage,
         locale: activeLocale,
         t,

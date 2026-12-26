@@ -120,10 +120,10 @@ export const CreativeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Load user-scoped creative data
   useEffect(() => {
-    if (!user) {
+    if (!user || user.id === 'demo-interactive-user') {
       setCreative(createEmptyCreativeData());
       setHasUnsavedChanges(false);
-      setAutosaveStatus('idle');
+      setAutosaveStatus(user?.id === 'demo-interactive-user' ? 'saved' : 'idle');
       return;
     }
     let mounted = true;

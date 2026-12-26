@@ -54,7 +54,7 @@ function getWeekKey(dateKey: string): string {
 }
 
 export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, planner } = useApp();
+  const { user, isDemoMode, planner } = useApp();
   const todayKey = toLocalDateKey(new Date());
 
   const [garden, setGarden] = useState<GrowthGardenState>(() =>
@@ -86,7 +86,7 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Load persisted garden for active user
+  // Load persisted garden for active user (or sessionStorage in Demo Mode)
   useEffect(() => {
     if (!user) {
       loadedUserIdRef.current = null;
@@ -95,9 +95,32 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
     let cancelled = false;
     void (async () => {
+      const base = createInitialGrowthGardenState(todayKey);
+      if (isDemoMode) {
+        let demoSaved: GrowthGardenState | null = null;
+        try {
+          const raw = sessionStorage.getItem('daybook:demo:growth');
+          if (raw) demoSaved = JSON.parse(raw) as GrowthGardenState;
+        } catch {
+          // Ignore
+        }
+        const nextDemo: GrowthGardenState = demoSaved
+          ? { ...base, ...demoSaved }
+          : { ...base, lastVisitDate: todayKey };
+        if (cancelled) return;
+        setGarden(nextDemo);
+        try {
+          sessionStorage.setItem('daybook:demo:growth', JSON.stringify(nextDemo));
+        } catch {
+          // Ignore
+        }
+        loadedUserIdRef.current = user.id;
+        setIsLoaded(true);
+        return;
+      }
+
       const saved = await dbGet<GrowthGardenState>(`user:${user.id}:growthGarden`);
       if (cancelled) return;
-      const base = createInitialGrowthGardenState(todayKey);
       const next: GrowthGardenState = saved ? { ...base, ...saved } : base;
 
       if (saved && saved.lastVisitDate && saved.lastVisitDate !== todayKey) {
@@ -122,7 +145,23 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => {
       cancelled = true;
     };
-  }, [user?.id, todayKey, pushToast]);
+  }, [user?.id, isDemoMode, todayKey, pushToast]);
+
+  // Listen for Demo Mode reset
+  useEffect(() => {
+    if (!isDemoMode) return;
+    const onReset = () => {
+      const fresh = createInitialGrowthGardenState(todayKey);
+      setGarden(fresh);
+      try {
+        sessionStorage.setItem('daybook:demo:growth', JSON.stringify(fresh));
+      } catch {
+        // Ignore
+      }
+    };
+    window.addEventListener('daybook:demo-reset', onReset);
+    return () => window.removeEventListener('daybook:demo-reset', onReset);
+  }, [isDemoMode, todayKey]);
 
   // Persist helper
   const commitGarden = useCallback(
@@ -130,12 +169,20 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setGarden((prev) => {
         const next = updater(prev);
         if (user && loadedUserIdRef.current === user.id) {
-          void dbSet(`user:${user.id}:growthGarden`, next);
+          if (isDemoMode) {
+            try {
+              sessionStorage.setItem('daybook:demo:growth', JSON.stringify(next));
+            } catch {
+              // Ignore
+            }
+          } else {
+            void dbSet(`user:${user.id}:growthGarden`, next);
+          }
         }
         return next;
       });
     },
-    [user],
+    [user, isDemoMode],
   );
 
   // Automatic integration with Daily Planner, Habits, Journal, and Goals

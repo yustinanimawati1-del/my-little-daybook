@@ -29,7 +29,7 @@ const GoogleIcon: React.FC = () => (
 );
 
 export const AuthScreen: React.FC = () => {
-  const { loginWithOAuth, requestOtp, verifyOtp, loginGuest } = useApp();
+  const { loginWithOAuth, requestOtp, verifyOtp, loginGuest, enterDemoMode } = useApp();
 
   const [view, setView] = useState<AuthView>('main');
   const [email, setEmail] = useState('');
@@ -218,7 +218,7 @@ export const AuthScreen: React.FC = () => {
               <span>Sign in with one-time code</span>
             </button>
 
-            <div className="pt-3">
+            <div className="flex flex-col items-center gap-2 pt-3">
               <button
                 type="button"
                 disabled={submitting}
@@ -227,6 +227,15 @@ export const AuthScreen: React.FC = () => {
               >
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                 <span>Coba tanpa login (Mode Lokal/Tamu)</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={enterDemoMode}
+                className="font-round inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--border-dashed)] bg-[var(--bg-soft)]/80 px-4 py-2 text-xs font-bold text-[var(--ink-primary)] transition hover:bg-[var(--accent-primary-soft)] active:scale-[0.99]"
+              >
+                <span>Coba Demo (Lihat Contoh Isi)</span>
               </button>
             </div>
           </div>

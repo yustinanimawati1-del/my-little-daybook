@@ -60,6 +60,9 @@ const MOBILE_PRIMARY: NavSection[] = ['dashboard', 'daily', 'calendar', 'habits'
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     user,
+    isDemoMode,
+    resetDemoMode,
+    exitDemoMode,
     language,
     t,
     activeSection,
@@ -200,6 +203,37 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-6">
+        {isDemoMode && (
+          <div className="border-b border-dashed border-[var(--border-dashed)] bg-[var(--accent-butter)]/55 px-4 py-2 sm:px-6">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink-primary)]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                <span>
+                  Mode Demo — Perubahan hanya sementara dan tidak tersimpan ke akun.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={resetDemoMode}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1 text-[11px] font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+                >
+                  <RefreshCw className="h-3 w-3 text-[var(--accent-primary)]" />
+                  <span>Reset Demo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={exitDemoMode}
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition hover:opacity-95"
+                >
+                  <LogOut className="h-3 w-3" />
+                  <span>Keluar Demo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Top Utility Bar */}
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--border-paper)] bg-[var(--bg-page)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
