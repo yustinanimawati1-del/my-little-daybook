@@ -10,6 +10,7 @@ import { CreativeProvider } from './context/CreativeContext';
 import { GrowthProvider } from './context/GrowthContext';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
+import { CycleTrackerPage } from './pages/CycleTrackerPage';
 import { DailyPlannerPage } from './pages/DailyPlannerPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { GroceryListPage } from './pages/GroceryListPage';
@@ -55,6 +56,7 @@ const AppContent: React.FC = () => {
       {activeSection === 'budget' && <BudgetTrackerPage />}
       {activeSection === 'notes' && <NotesPage />}
       {activeSection === 'reminders' && <RemindersPage />}
+      {activeSection === 'cycle' && <CycleTrackerPage />}
       {activeSection === 'growth' && <GrowthGardenPage />}
       {activeSection === 'trash' && <TrashPage />}
       {activeSection === 'settings' && <SettingsPage />}

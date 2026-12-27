@@ -12,6 +12,7 @@ export type TranslationKey =
   | 'nav.budget'
   | 'nav.notes'
   | 'nav.reminders'
+  | 'nav.cycle'
   | 'nav.growth'
   | 'growth.subtitle'
   | 'nav.photos'
@@ -195,6 +196,7 @@ const EN: Record<TranslationKey, string> = {
   'nav.budget': 'Budget Tracker',
   'nav.notes': 'Notes',
   'nav.reminders': 'Reminders',
+  'nav.cycle': 'Cycle Tracker',
   'nav.growth': 'Growth Garden',
   'growth.subtitle': 'Your cozy virtual garden that grows alongside your everyday journey.',
   'nav.photos': 'Photo Journal',
@@ -379,6 +381,7 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.budget': 'Catatan Keuangan',
   'nav.notes': 'Catatan',
   'nav.reminders': 'Pengingat',
+  'nav.cycle': 'Pelacak Siklus',
   'nav.growth': 'Taman Tumbuh',
   'growth.subtitle': 'Taman virtual hangat yang tumbuh seiring perjalananmu setiap hari.',
   'nav.photos': 'Jurnal Foto',

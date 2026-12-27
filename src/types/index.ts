@@ -36,6 +36,7 @@ export type NavSection =
   | 'budget'
   | 'notes'
   | 'reminders'
+  | 'cycle'
   | 'growth'
   | 'trash'
   | 'settings';
@@ -350,6 +351,24 @@ export interface CustomWidget {
   items?: CustomWidgetChecklistItem[];
 }
 
+export type CycleFlowLevel = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
+
+export interface CycleDayLog {
+  date: string; // YYYY-MM-DD
+  flow: CycleFlowLevel;
+  moods: string[];
+  symptoms: string[];
+  selfCare: string[];
+  notes: string;
+  updatedAt: string;
+}
+
+export interface CycleTrackerData {
+  averageCycleLength: number; // default 28
+  averagePeriodLength: number; // default 5
+  logs: Record<string, CycleDayLog>;
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -376,6 +395,8 @@ export interface PlannerSnapshot {
   reminderItems?: ReminderItem[];
   // Custom Dashboard Widgets
   customWidgets?: CustomWidget[];
+  // Cycle Tracker
+  cycleTracker?: CycleTrackerData;
 }
 
 

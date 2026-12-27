@@ -412,6 +412,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       financialGoals: existing.financialGoals ?? initial.financialGoals,
       notesList: existing.notesList ?? initial.notesList,
       reminderItems: existing.reminderItems ?? initial.reminderItems,
+      cycleTracker: existing.cycleTracker ?? initial.cycleTracker,
     };
   }
   await dbSet(`user:${userId}:planner`, initial);

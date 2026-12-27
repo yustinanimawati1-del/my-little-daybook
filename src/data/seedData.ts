@@ -54,6 +54,11 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     financialGoals: [],
     notesList: [],
     reminderItems: [],
+    cycleTracker: {
+      averageCycleLength: 28,
+      averagePeriodLength: 5,
+      logs: {},
+    },
   };
 }
 
@@ -632,6 +637,57 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
         completedAt: new Date(Date.now() - 86400000).toISOString(),
       },
     ],
+    cycleTracker: {
+      averageCycleLength: 28,
+      averagePeriodLength: 5,
+      logs: {
+        [addDays(today, -16)]: {
+          date: addDays(today, -16),
+          flow: 'medium',
+          moods: ['Lelah', 'Tenang'],
+          symptoms: ['Kram ringan'],
+          selfCare: ['Minum air hangat', 'Kompres hangat'],
+          notes: 'Hari pertama siklus, istirahat lebih awal.',
+          updatedAt: new Date().toISOString(),
+        },
+        [addDays(today, -15)]: {
+          date: addDays(today, -15),
+          flow: 'heavy',
+          moods: ['Sensitif'],
+          symptoms: ['Kram ringan', 'Nyeri punggung'],
+          selfCare: ['Kompres hangat', 'Teh herbal', 'Istirahat cukup'],
+          notes: 'Minum teh chamomile hangat.',
+          updatedAt: new Date().toISOString(),
+        },
+        [addDays(today, -14)]: {
+          date: addDays(today, -14),
+          flow: 'medium',
+          moods: ['Tenang'],
+          symptoms: ['Kembung'],
+          selfCare: ['Minum air hangat', 'Stretching ringan'],
+          notes: '',
+          updatedAt: new Date().toISOString(),
+        },
+        [addDays(today, -13)]: {
+          date: addDays(today, -13),
+          flow: 'light',
+          moods: ['Senang'],
+          symptoms: [],
+          selfCare: ['Minum air hangat'],
+          notes: 'Sudah terasa jauh lebih ringan.',
+          updatedAt: new Date().toISOString(),
+        },
+        [addDays(today, -12)]: {
+          date: addDays(today, -12),
+          flow: 'spotting',
+          moods: ['Berenergi'],
+          symptoms: [],
+          selfCare: ['Stretching ringan'],
+          notes: '',
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    },
   };
 }
 
