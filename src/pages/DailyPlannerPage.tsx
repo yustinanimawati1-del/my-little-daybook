@@ -29,7 +29,6 @@ import {
   TeacupDoodle,
 } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const BLOCK_COLORS = ['#FBE6A2', '#F7B7C8', '#BFE3D8', '#D7CEF2', '#CFE7F8'];
 
@@ -281,11 +280,7 @@ export const DailyPlannerPage: React.FC = () => {
       {/* Header & Date Switcher */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <PageIllustration
-            page="daily"
-            alt={t('daily.title')}
-            fallback={<NotebookDoodle size={40} className="shrink-0" />}
-          />
+          {showDoodles && <NotebookDoodle size={40} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('daily.title')}

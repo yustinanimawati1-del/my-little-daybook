@@ -6,7 +6,6 @@ import { FONT_PAIRINGS } from '../data/themes';
 import type { AppLanguage, AvatarId, DateFormat, FirstDayOfWeek, FontSize } from '../types';
 import { AvatarDoodle, FlowerDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 import { ThemePicker } from '../components/ui/ThemePicker';
 import { ExportBackupCard } from '../components/settings/ExportBackupCard';
 
@@ -60,11 +59,7 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <PageIllustration
-            page="settings"
-            alt={t('settings.title')}
-            fallback={<FlowerDoodle size={24} />}
-          />
+          {user.showDoodles && <FlowerDoodle size={24} />}
           <div>
             <h1 className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
               {t('settings.title')}

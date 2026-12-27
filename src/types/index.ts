@@ -1,4 +1,4 @@
-export type ThemeId = 'cozy-bakery-bear' | 'sakura-garden' | 'matcha-days' | 'creamy-cafe';
+export type ThemeId = 'pastel-kawaii' | 'sakura-garden' | 'matcha-days' | 'creamy-cafe';
 
 export type FontPairingId = 'caveat-nunito' | 'patrick-quicksand' | 'kalam-dmsans';
 

@@ -21,7 +21,6 @@ import {
 } from '../utils/dateUtils';
 import { BreadDoodle, TeacupDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const MEAL_CATEGORIES: MealCategory[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
@@ -215,11 +214,7 @@ export const MealPlannerPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <PageIllustration
-            page="meals"
-            alt={t('meals.title')}
-            fallback={<BreadDoodle size={38} className="shrink-0" />}
-          />
+          {showDoodles && <BreadDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('meals.title')}

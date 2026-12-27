@@ -11,7 +11,6 @@ import {
 } from '../utils/dateUtils';
 import { PlantDoodle, StrawberryDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const HABIT_COLORS = ['#BFE3D8', '#F7B7C8', '#FBE6A2', '#DCD4F5', '#CFE7F8'];
 
@@ -166,11 +165,7 @@ export const HabitTrackerPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-2.5">
-          <PageIllustration
-            page="habits"
-            alt={t('habits.title')}
-            fallback={<PlantDoodle size={36} />}
-          />
+          {showDoodles && <PlantDoodle size={36} />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('habits.title')}

@@ -6,7 +6,6 @@ import { pickText } from '../i18n/translations';
 import type { GroceryItem } from '../types';
 import { ShoppingBasketDoodle, StrawberryDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 export const GroceryListPage: React.FC = () => {
   const { user, language, t, planner, updatePlanner } = useApp();
@@ -256,11 +255,7 @@ export const GroceryListPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <PageIllustration
-            page="groceries"
-            alt={t('groceries.title')}
-            fallback={<ShoppingBasketDoodle size={38} className="shrink-0" />}
-          />
+          {showDoodles && <ShoppingBasketDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('groceries.title')}

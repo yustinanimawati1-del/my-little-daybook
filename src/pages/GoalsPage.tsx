@@ -6,7 +6,6 @@ import type { GoalItem, GoalStatus, GoalSubItem, GoalTerm } from '../types';
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { HeartDoodle, StarDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const TERM_META: Record<
   GoalTerm,
@@ -65,6 +64,7 @@ export const GoalsPage: React.FC = () => {
   const goals = planner.goalItems ?? [];
   const filteredGoals =
     termFilter === 'all' ? goals : goals.filter((g) => g.term === termFilter);
+  const showDoodles = user.showDoodles;
 
   const syncGoalPreviews = (nextItems: GoalItem[]) =>
     nextItems.slice(0, 4).map((g) => ({
@@ -229,11 +229,7 @@ export const GoalsPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-2.5">
-          <PageIllustration
-            page="goals"
-            alt={t('goals.title')}
-            fallback={<HeartDoodle size={28} />}
-          />
+          {showDoodles && <HeartDoodle size={28} />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('goals.title')}

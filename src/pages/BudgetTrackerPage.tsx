@@ -7,7 +7,6 @@ import type { BudgetTransaction, FinancialGoal, TransactionType } from '../types
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { ChickDoodle, HeartDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const SPENDING_CATEGORIES = [
   'Groceries',
@@ -224,11 +223,7 @@ export const BudgetTrackerPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <PageIllustration
-            page="budget"
-            alt={t('budget.title')}
-            fallback={<ChickDoodle size={38} className="shrink-0" />}
-          />
+          {showDoodles && <ChickDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('budget.title')}

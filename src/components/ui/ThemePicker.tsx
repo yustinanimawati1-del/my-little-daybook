@@ -10,7 +10,7 @@ interface ThemePickerProps {
 }
 
 const THEME_SUB_ID: Record<ThemeId, string> = {
-  'cozy-bakery-bear': 'Krim roti hangat, karamel lembut, merah muda stroberi & cokelat hangat',
+  'pastel-kawaii': 'Krim, merah muda lembut, kuning mentega & mint',
   'sakura-garden': 'Merah muda sakura, gading, mawar lembut & hijau muda',
   'matcha-days': 'Hijau matcha, sage, krem & zaitun hangat',
   'creamy-cafe': 'Krem teh susu, karamel, cokelat & persik lembut',

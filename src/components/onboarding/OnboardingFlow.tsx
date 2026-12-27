@@ -39,9 +39,7 @@ export const OnboardingFlow: React.FC = () => {
   const [dateFormat, setDateFormat] = useState<DateFormat>(user?.dateFormat || 'DD/MM/YYYY');
   const [currency, setCurrency] = useState(user?.currency || 'IDR');
   const [language, setLanguage] = useState<AppLanguage>(user?.language || 'id');
-  const [selectedTheme, setSelectedTheme] = useState<ThemeId>(
-    (user?.theme as string) === 'pastel-kawaii' ? 'cozy-bakery-bear' : user?.theme || 'cozy-bakery-bear',
-  );
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>(user?.theme || 'pastel-kawaii');
   const [selectedFont, setSelectedFont] = useState<FontPairingId>(
     user?.fontPairing || 'caveat-nunito',
   );

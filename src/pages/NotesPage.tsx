@@ -6,7 +6,6 @@ import type { NoteCategory, NoteItem } from '../types';
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { FlowerDoodle, NotebookDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
-import { PageIllustration } from '../components/ui/PageIllustration';
 
 const NOTE_CATEGORIES: NoteCategory[] = [
   'Quick Notes',
@@ -34,6 +33,7 @@ export const NotesPage: React.FC = () => {
 
   if (!user) return null;
 
+  const showDoodles = user.showDoodles;
   const notes = planner.notesList ?? [];
 
   const filteredNotes = useMemo(() => {
@@ -120,11 +120,7 @@ export const NotesPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <PageIllustration
-            page="notes"
-            alt={t('notes.title')}
-            fallback={<NotebookDoodle size={38} className="shrink-0" />}
-          />
+          {showDoodles && <NotebookDoodle size={38} className="shrink-0" />}
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('notes.title')}
