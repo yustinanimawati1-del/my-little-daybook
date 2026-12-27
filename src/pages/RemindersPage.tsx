@@ -25,6 +25,7 @@ import type { ReminderItem, ReminderRepeat, ReminderSourceSection } from '../typ
 import { formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { CloudDoodle, StarDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { PageIllustration } from '../components/ui/PageIllustration';
 
 const SOURCE_SECTIONS: ReminderSourceSection[] = [
   'Daily Planner',
@@ -59,7 +60,6 @@ export const RemindersPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles;
   const reminders = planner.reminderItems ?? [];
 
   const syncDashboardReminders = (items: ReminderItem[]) =>
@@ -253,7 +253,11 @@ export const RemindersPage: React.FC = () => {
       {/* Header */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          {showDoodles && <CloudDoodle size={36} className="shrink-0" />}
+          <PageIllustration
+            page="reminders"
+            alt={t('reminders.title')}
+            fallback={<CloudDoodle size={36} className="shrink-0" />}
+          />
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('reminders.title')}

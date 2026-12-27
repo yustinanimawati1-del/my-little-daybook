@@ -92,9 +92,22 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function normalizeThemeId(theme?: string | null): ThemeId {
+  if (!theme || theme === 'pastel-kawaii') return 'cozy-bakery-bear';
+  if (
+    theme === 'cozy-bakery-bear' ||
+    theme === 'sakura-garden' ||
+    theme === 'matcha-days' ||
+    theme === 'creamy-cafe'
+  ) {
+    return theme;
+  }
+  return 'cozy-bakery-bear';
+}
+
 function applyDocumentAppearance(profile: UserProfile | null) {
   const root = document.documentElement;
-  const theme = profile?.theme ?? (getSyncThemeCache() as ThemeId | null) ?? 'pastel-kawaii';
+  const theme = normalizeThemeId(profile?.theme ?? getSyncThemeCache());
   const fontPairing = profile?.fontPairing ?? 'caveat-nunito';
   const fontSize = profile?.fontSize ?? 'medium';
 
@@ -126,7 +139,7 @@ function createDemoUserProfile(): UserProfile {
     dateFormat: 'DD/MM/YYYY',
     currency: 'IDR',
     language: 'id',
-    theme: 'pastel-kawaii',
+    theme: 'cozy-bakery-bear',
     fontPairing: 'caveat-nunito',
     fontSize: 'medium',
     cardDensity: 'cozy',

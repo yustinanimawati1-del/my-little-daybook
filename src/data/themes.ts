@@ -9,10 +9,10 @@ export interface ThemeMeta {
 
 export const THEMES: ThemeMeta[] = [
   {
-    id: 'pastel-kawaii',
-    name: 'Pastel Kawaii',
-    subtitle: 'Cream, blush pink, butter yellow & mint',
-    swatches: ['#FDF8F2', '#F7B7C8', '#FBE6A2', '#BFE3D8'],
+    id: 'cozy-bakery-bear',
+    name: 'Cozy Bakery & Bear',
+    subtitle: 'Warm bread cream, soft caramel, strawberry pink & warm cocoa',
+    swatches: ['#FCF6EC', '#FFFDF8', '#C89B6E', '#F4B6C2'],
   },
   {
     id: 'sakura-garden',

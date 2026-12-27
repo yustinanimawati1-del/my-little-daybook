@@ -23,6 +23,7 @@ import {
 } from '../utils/dateUtils';
 import { CloudDoodle, FlowerDoodle, StarDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { PageIllustration } from '../components/ui/PageIllustration';
 
 type CalendarView = 'month' | 'week' | 'day' | 'year';
 
@@ -194,7 +195,11 @@ export const CalendarPage: React.FC = () => {
       {/* Header Controls */}
       <div className="paper-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-2.5">
-          {showDoodles && <CloudDoodle size={34} className="shrink-0" />}
+          <PageIllustration
+            page="calendar"
+            alt={t('calendar.title')}
+            fallback={<CloudDoodle size={34} className="shrink-0" />}
+          />
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
               {t('calendar.title')}

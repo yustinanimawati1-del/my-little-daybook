@@ -59,7 +59,7 @@ export function createDefaultProfile(userId: string, email: string, displayName 
     dateFormat: 'DD/MM/YYYY',
     currency: 'IDR',
     language: 'id',
-    theme: 'pastel-kawaii',
+    theme: 'cozy-bakery-bear',
     fontPairing: 'caveat-nunito',
     fontSize: 'medium',
     cardDensity: 'cozy',
@@ -326,7 +326,7 @@ export async function loginDemoUser(): Promise<{ user: UserProfile }> {
       firstDayOfWeek: 'sunday',
       dateFormat: 'YYYY-MM-DD',
       currency: 'JPY',
-      theme: 'pastel-kawaii',
+      theme: 'cozy-bakery-bear',
       onboardingCompleted: true,
     };
     await dbSet(`user:${userId}:profile`, profile);
