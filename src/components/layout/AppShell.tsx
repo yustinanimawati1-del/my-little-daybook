@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CloudOff,
   Coins,
-  Download,
   Droplets,
   FileText,
   Home,
@@ -30,7 +29,6 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { THEMES } from '../../data/themes';
-import { exportElementAsJpg } from '../../services/exportService';
 import type { NavSection } from '../../types';
 import { AvatarDoodle, FlowerDoodle, HeartDoodle, StarDoodle } from '../doodles/DoodleIcons';
 
@@ -83,14 +81,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
-
-  const handleQuickJpgExport = async () => {
-    const el = document.getElementById('daybook-export-root');
-    if (!el) return;
-    await exportElementAsJpg(el, `daybook-${activeSection}-${new Date().toISOString().slice(0, 10)}.jpg`);
-    setExportMenuOpen(false);
-  };
 
   const isMinimalMono = user?.theme === 'minimal-mono';
   const isBurgundyRose = user?.theme === 'burgundy-rose';
@@ -349,48 +339,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               )}
             </button>
 
-            {/* Quick Export / Print */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setExportMenuOpen((o) => !o)}
-                aria-label="Export or print page"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
-              >
-                <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span className="hidden sm:inline">{t('topbar.export')}</span>
-              </button>
-
-              {exportMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setExportMenuOpen(false)}
-                  />
-                  <div className="paper-card absolute right-0 z-40 mt-2 w-48 p-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleQuickJpgExport()}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
-                    >
-                      <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      <span>{t('topbar.saveJpg')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExportMenuOpen(false);
-                        window.print();
-                      }}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
-                    >
-                      <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      <span>{t('topbar.printPage')}</span>
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
+            {/* Quick Print */}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label={t('topbar.printPage')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+            >
+              <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span className="hidden sm:inline">{t('topbar.printPage')}</span>
+            </button>
 
             {/* Instant Theme Switcher */}
             <div className="relative">

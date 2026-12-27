@@ -27,7 +27,6 @@ export type TranslationKey =
   | 'topbar.theme'
   | 'topbar.stationeryTheme'
   | 'topbar.export'
-  | 'topbar.saveJpg'
   | 'topbar.printPage'
   | 'topbar.stickers'
   | 'topbar.saved'
@@ -114,11 +113,8 @@ export type TranslationKey =
   | 'settings.syncNow'
   | 'settings.exportBackup'
   | 'settings.exportBackupSub'
-  | 'settings.exportJpg'
   | 'settings.printPlanner'
   | 'settings.exportJson'
-  | 'settings.selectPdf'
-  | 'settings.exportPdf'
   | 'settings.restoreJson'
   | 'settings.chooseFile'
   | 'settings.account'
@@ -211,7 +207,6 @@ const EN: Record<TranslationKey, string> = {
   'topbar.theme': 'Theme',
   'topbar.stationeryTheme': 'Stationery Theme',
   'topbar.export': 'Export',
-  'topbar.saveJpg': 'Save Page as JPG',
   'topbar.printPage': 'Print Page',
   'topbar.stickers': 'Stickers',
   'topbar.saved': 'Saved',
@@ -296,13 +291,10 @@ const EN: Record<TranslationKey, string> = {
   'settings.defaultSnooze': 'Default Snooze Duration',
   'settings.dataSync': 'Data & Cloud Sync',
   'settings.syncNow': 'Sync Now',
-  'settings.exportBackup': 'Export & Backup',
-  'settings.exportBackupSub': 'Save planner pages as JPG, PDF, or print, and back up journals, photos & stickers as JSON.',
-  'settings.exportJpg': 'Export Page as JPG',
+  'settings.exportBackup': 'Print & JSON Backup',
+  'settings.exportBackupSub': 'Print planner pages or back up and restore your journal data as JSON.',
   'settings.printPlanner': 'Print Planner',
   'settings.exportJson': 'Export JSON Backup',
-  'settings.selectPdf': 'Select Content for PDF Export',
-  'settings.exportPdf': 'Export PDF',
   'settings.restoreJson': 'Restore from JSON Backup',
   'settings.chooseFile': 'Choose Backup File',
   'settings.account': 'Account',
@@ -396,7 +388,6 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'topbar.theme': 'Tema',
   'topbar.stationeryTheme': 'Tema Alat Tulis',
   'topbar.export': 'Ekspor',
-  'topbar.saveJpg': 'Simpan Halaman (JPG)',
   'topbar.printPage': 'Cetak Halaman',
   'topbar.stickers': 'Stiker',
   'topbar.saved': 'Tersimpan',
@@ -481,13 +472,10 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'settings.defaultSnooze': 'Durasi Tunda Default',
   'settings.dataSync': 'Data & Sinkronisasi Cloud',
   'settings.syncNow': 'Sinkronkan Sekarang',
-  'settings.exportBackup': 'Ekspor & Cadangan',
-  'settings.exportBackupSub': 'Simpan halaman sebagai JPG, PDF, cetak, atau cadangkan jurnal, foto & stiker sebagai JSON.',
-  'settings.exportJpg': 'Ekspor Halaman (JPG)',
+  'settings.exportBackup': 'Cetak & Cadangan JSON',
+  'settings.exportBackupSub': 'Cetak halaman planner atau cadangkan dan pulihkan data jurnal sebagai JSON.',
   'settings.printPlanner': 'Cetak Planner',
   'settings.exportJson': 'Ekspor Cadangan JSON',
-  'settings.selectPdf': 'Pilih Konten untuk Ekspor PDF',
-  'settings.exportPdf': 'Ekspor PDF',
   'settings.restoreJson': 'Pulihkan dari Cadangan JSON',
   'settings.chooseFile': 'Pilih File Cadangan',
   'settings.account': 'Akun',
