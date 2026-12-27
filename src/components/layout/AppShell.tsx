@@ -94,7 +94,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   const isMinimalMono = user?.theme === 'minimal-mono';
   const isBurgundyRose = user?.theme === 'burgundy-rose';
-  const useCleanLucideBrand = isMinimalMono || isBurgundyRose;
+  const isCloudBlue = user?.theme === 'cloud-blue';
+  const useCleanLucideBrand = isMinimalMono || isBurgundyRose || isCloudBlue;
   const showDoodles = (user?.showDoodles ?? true) && !useCleanLucideBrand;
 
   const handleNavClick = (section: NavSection) => {
@@ -116,7 +117,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="flex items-center gap-2.5 min-w-0">
               {useCleanLucideBrand ? (
                 <BookOpen
-                  className={`h-6 w-6 shrink-0 ${isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[#37352F]'}`}
+                  className={`h-6 w-6 shrink-0 ${
+                    isBurgundyRose
+                      ? 'text-[#7B1E3A]'
+                      : isCloudBlue
+                        ? 'text-[#4A80A8]'
+                        : 'text-[#37352F]'
+                  }`}
                   strokeWidth={1.6}
                 />
               ) : (
@@ -142,7 +149,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="mx-auto">
               {useCleanLucideBrand ? (
                 <BookOpen
-                  className={`h-6 w-6 ${isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[#37352F]'}`}
+                  className={`h-6 w-6 ${
+                    isBurgundyRose
+                      ? 'text-[#7B1E3A]'
+                      : isCloudBlue
+                        ? 'text-[#4A80A8]'
+                        : 'text-[#37352F]'
+                  }`}
                   strokeWidth={1.6}
                 />
               ) : (
@@ -261,7 +274,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               {useCleanLucideBrand ? (
                 <div
                   className={`flex h-[34px] w-[34px] items-center justify-center rounded-md border border-[var(--border-paper)] bg-[var(--bg-card)] ${
-                    isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[var(--ink-primary)]'
+                    isBurgundyRose
+                      ? 'text-[#7B1E3A]'
+                      : isCloudBlue
+                        ? 'text-[#4A80A8]'
+                        : 'text-[var(--ink-primary)]'
                   }`}
                 >
                   <BookOpen size={18} strokeWidth={1.6} />

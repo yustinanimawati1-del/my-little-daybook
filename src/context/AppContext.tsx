@@ -100,7 +100,8 @@ function normalizeThemeId(theme?: string | null): ThemeId {
     theme === 'matcha-days' ||
     theme === 'creamy-cafe' ||
     theme === 'minimal-mono' ||
-    theme === 'burgundy-rose'
+    theme === 'burgundy-rose' ||
+    theme === 'cloud-blue'
   ) {
     return theme;
   }

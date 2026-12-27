@@ -4,7 +4,8 @@ export type ThemeId =
   | 'matcha-days'
   | 'creamy-cafe'
   | 'minimal-mono'
-  | 'burgundy-rose';
+  | 'burgundy-rose'
+  | 'cloud-blue';
 
 export type FontPairingId = 'caveat-nunito' | 'patrick-quicksand' | 'kalam-dmsans';
 

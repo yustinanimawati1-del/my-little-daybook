@@ -42,7 +42,7 @@ export const HabitTrackerPage: React.FC = () => {
   const habits = planner.habitItems ?? [];
   const filteredHabits =
     freqFilter === 'all' ? habits : habits.filter((h) => h.frequency === freqFilter);
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && user.theme !== 'cloud-blue';
 
   const syncHabitPreviews = (items: HabitItem[]) =>
     items.slice(0, 4).map((h) => ({

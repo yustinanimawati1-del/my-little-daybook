@@ -27,6 +27,7 @@ const THEME_FOLDER_MAP: Record<ThemeId, string> = {
   'creamy-cafe': 'creamy-cafe',
   'minimal-mono': 'minimal-mono',
   'burgundy-rose': 'burgundy-rose',
+  'cloud-blue': 'cloud-blue',
 };
 
 const FLOW_OPTIONS: {
@@ -347,7 +348,10 @@ export const CycleTrackerPage: React.FC = () => {
       <StationeryCard washi washiColor="var(--accent-primary-soft)">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
-            {(user.showDoodles || user.theme === 'minimal-mono' || user.theme === 'burgundy-rose') &&
+            {(user.showDoodles ||
+              user.theme === 'minimal-mono' ||
+              user.theme === 'burgundy-rose' ||
+              user.theme === 'cloud-blue') &&
               (!imgFailed ? (
                 <img
                   src={illustrationSrc}
@@ -364,7 +368,9 @@ export const CycleTrackerPage: React.FC = () => {
                       ? 'border-[#E9E9E7] bg-[#F1F1EF] text-[#37352F]'
                       : user.theme === 'burgundy-rose'
                         ? 'border-[#E8CBD2] bg-[#F9ECEF] text-[#7B1E3A]'
-                        : 'border-[var(--border-paper)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                        : user.theme === 'cloud-blue'
+                          ? 'border-[#C9DFEE] bg-[#E6F1FA] text-[#4A80A8]'
+                          : 'border-[var(--border-paper)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                   }`}
                 >
                   <Droplets

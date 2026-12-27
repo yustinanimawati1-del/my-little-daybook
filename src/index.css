@@ -122,6 +122,17 @@
   display: none;
 }
 
+[data-theme='cloud-blue'] .paper-card {
+  background-color: #ffffff;
+  border: 1px solid #c9dfee;
+  box-shadow: 0 2px 12px -4px rgba(74, 128, 168, 0.08);
+  border-radius: 0.875rem;
+}
+
+[data-theme='cloud-blue'] .washi-tape::before {
+  display: none;
+}
+
 /* Custom scrollbar for cozy feel */
 ::-webkit-scrollbar {
   width: 7px;

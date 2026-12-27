@@ -16,6 +16,7 @@ const THEME_SUB_ID: Record<ThemeId, string> = {
   'creamy-cafe': 'Krem teh susu, karamel, cokelat & persik lembut',
   'minimal-mono': 'Hitam Putih ala Notion',
   'burgundy-rose': 'Red Burgundy & Blush Pink',
+  'cloud-blue': 'Biru Pastel & Langit Lembut',
 };
 
 export const ThemePicker: React.FC<ThemePickerProps> = ({ value, onChange }) => {

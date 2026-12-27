@@ -59,7 +59,7 @@ export const DailyPlannerPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && user.theme !== 'cloud-blue';
   const timeBlocks = useMemo(
     () =>
       (planner.dailyTimeBlocks ?? [])

@@ -59,7 +59,10 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          {user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && <FlowerDoodle size={24} />}
+          {user.showDoodles &&
+            user.theme !== 'minimal-mono' &&
+            user.theme !== 'burgundy-rose' &&
+            user.theme !== 'cloud-blue' && <FlowerDoodle size={24} />}
           <div>
             <h1 className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
               {t('settings.title')}

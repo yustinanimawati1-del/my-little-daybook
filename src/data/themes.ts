@@ -44,6 +44,12 @@ export const THEMES: ThemeMeta[] = [
     subtitle: 'Red Burgundy & Blush Pink',
     swatches: ['#FFF8F9', '#F9ECEF', '#F4C2CE', '#7B1E3A'],
   },
+  {
+    id: 'cloud-blue',
+    name: 'Cloud Blue',
+    subtitle: 'Biru Pastel & Langit Lembut',
+    swatches: ['#F4F9FD', '#E6F1FA', '#D9ECF9', '#4A80A8'],
+  },
 ];
 
 export interface FontPairingMeta {

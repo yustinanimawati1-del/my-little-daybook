@@ -64,7 +64,7 @@ export const GoalsPage: React.FC = () => {
   const goals = planner.goalItems ?? [];
   const filteredGoals =
     termFilter === 'all' ? goals : goals.filter((g) => g.term === termFilter);
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && user.theme !== 'cloud-blue';
 
   const syncGoalPreviews = (nextItems: GoalItem[]) =>
     nextItems.slice(0, 4).map((g) => ({

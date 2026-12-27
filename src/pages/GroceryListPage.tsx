@@ -23,7 +23,7 @@ export const GroceryListPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && user.theme !== 'cloud-blue';
   const items = planner.groceryItems ?? [];
   const needItems = items.filter((i) => i.category === 'need');
   const wantItems = items.filter((i) => i.category === 'want');
