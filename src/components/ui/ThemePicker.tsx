@@ -14,6 +14,7 @@ const THEME_SUB_ID: Record<ThemeId, string> = {
   'sakura-garden': 'Merah muda sakura, gading, mawar lembut & hijau muda',
   'matcha-days': 'Hijau matcha, sage, krem & zaitun hangat',
   'creamy-cafe': 'Krem teh susu, karamel, cokelat & persik lembut',
+  'minimal-mono': 'Hitam Putih ala Notion',
 };
 
 export const ThemePicker: React.FC<ThemePickerProps> = ({ value, onChange }) => {

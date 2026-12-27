@@ -33,7 +33,7 @@ export const NotesPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles;
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
   const notes = planner.notesList ?? [];
 
   const filteredNotes = useMemo(() => {

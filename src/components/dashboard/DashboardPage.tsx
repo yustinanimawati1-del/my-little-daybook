@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Plus,
   SlidersHorizontal,
@@ -65,7 +66,7 @@ export const DashboardPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles;
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
   const visibleWidgets = user.dashboardPreferences.widgetOrder.filter(
     (id) => !user.dashboardPreferences.hiddenWidgets.includes(id),
   );
@@ -696,7 +697,13 @@ export const DashboardPage: React.FC = () => {
       <div className="paper-card flex flex-col justify-between gap-4 bg-gradient-to-r from-[var(--bg-paper)] via-[var(--bg-soft)]/60 to-[var(--bg-soft-alt)]/70 p-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">
           <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-2 shadow-2xs shrink-0">
-            <AvatarDoodle avatar={user.avatar} size={48} />
+            {user.theme === 'minimal-mono' ? (
+              <div className="flex h-12 w-12 items-center justify-center text-[var(--ink-primary)]">
+                <BookOpen size={24} strokeWidth={1.6} />
+              </div>
+            ) : (
+              <AvatarDoodle avatar={user.avatar} size={48} />
+            )}
           </div>
           <div>
             <h1 className="font-hand text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">

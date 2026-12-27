@@ -32,6 +32,12 @@ export const THEMES: ThemeMeta[] = [
     subtitle: 'Milk tea beige, caramel, cocoa & dusty peach',
     swatches: ['#FBF6F0', '#D4A373', '#8B5E3C', '#E8B4A0'],
   },
+  {
+    id: 'minimal-mono',
+    name: 'Minimal Mono',
+    subtitle: 'Hitam Putih ala Notion',
+    swatches: ['#FFFFFF', '#F7F7F5', '#E9E9E7', '#191919'],
+  },
 ];
 
 export interface FontPairingMeta {

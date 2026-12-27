@@ -92,9 +92,23 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function normalizeThemeId(theme?: string | null): ThemeId {
+  if (!theme) return 'pastel-kawaii';
+  if (
+    theme === 'pastel-kawaii' ||
+    theme === 'sakura-garden' ||
+    theme === 'matcha-days' ||
+    theme === 'creamy-cafe' ||
+    theme === 'minimal-mono'
+  ) {
+    return theme;
+  }
+  return 'pastel-kawaii';
+}
+
 function applyDocumentAppearance(profile: UserProfile | null) {
   const root = document.documentElement;
-  const theme = profile?.theme ?? (getSyncThemeCache() as ThemeId | null) ?? 'pastel-kawaii';
+  const theme = normalizeThemeId(profile?.theme ?? getSyncThemeCache());
   const fontPairing = profile?.fontPairing ?? 'caveat-nunito';
   const fontSize = profile?.fontSize ?? 'medium';
 

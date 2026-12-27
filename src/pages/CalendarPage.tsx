@@ -77,7 +77,7 @@ export const CalendarPage: React.FC = () => {
   const userEvents = planner.calendarEvents ?? [];
   const events = showCountryHolidays ? [...userEvents, ...countryHolidays] : userEvents;
   const todayKey = toLocalDateKey(new Date());
-  const showDoodles = user.showDoodles;
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
 
   const getEventsForDate = (dateKey: string) =>
     events.filter((ev) => occursOnDate(ev.date, dateKey, ev.recurrence));
