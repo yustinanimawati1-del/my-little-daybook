@@ -14,7 +14,6 @@ import {
   LogOut,
   Menu,
   Palette,
-  Printer,
   RefreshCw,
   Save,
   Settings,
@@ -337,17 +336,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <span>{t('topbar.synced')}</span>
                 </>
               )}
-            </button>
-
-            {/* Quick Print */}
-            <button
-              type="button"
-              onClick={() => window.print()}
-              aria-label={t('topbar.printPage')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
-            >
-              <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span className="hidden sm:inline">{t('topbar.printPage')}</span>
             </button>
 
             {/* Instant Theme Switcher */}

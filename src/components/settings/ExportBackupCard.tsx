@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, FileJson, Printer, Upload } from 'lucide-react';
+import { Check, FileJson, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { formatBytes } from '../../services/creativeStorage';
@@ -91,16 +91,8 @@ export const ExportBackupCard: React.FC = () => {
         )}
       </div>
 
-      {/* Print & JSON Backup */}
+      {/* JSON Backup */}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
-        >
-          <Printer className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          {t('settings.printPlanner')}
-        </button>
         <button
           type="button"
           onClick={handleJsonExport}

@@ -27,7 +27,6 @@ export type TranslationKey =
   | 'topbar.theme'
   | 'topbar.stationeryTheme'
   | 'topbar.export'
-  | 'topbar.printPage'
   | 'topbar.stickers'
   | 'topbar.saved'
   | 'topbar.saving'
@@ -113,7 +112,6 @@ export type TranslationKey =
   | 'settings.syncNow'
   | 'settings.exportBackup'
   | 'settings.exportBackupSub'
-  | 'settings.printPlanner'
   | 'settings.exportJson'
   | 'settings.restoreJson'
   | 'settings.chooseFile'
@@ -207,7 +205,6 @@ const EN: Record<TranslationKey, string> = {
   'topbar.theme': 'Theme',
   'topbar.stationeryTheme': 'Stationery Theme',
   'topbar.export': 'Export',
-  'topbar.printPage': 'Print Page',
   'topbar.stickers': 'Stickers',
   'topbar.saved': 'Saved',
   'topbar.saving': 'Saving...',
@@ -291,9 +288,8 @@ const EN: Record<TranslationKey, string> = {
   'settings.defaultSnooze': 'Default Snooze Duration',
   'settings.dataSync': 'Data & Cloud Sync',
   'settings.syncNow': 'Sync Now',
-  'settings.exportBackup': 'Print & JSON Backup',
-  'settings.exportBackupSub': 'Print planner pages or back up and restore your journal data as JSON.',
-  'settings.printPlanner': 'Print Planner',
+  'settings.exportBackup': 'JSON Backup & Restore',
+  'settings.exportBackupSub': 'Back up and restore your journal data as JSON.',
   'settings.exportJson': 'Export JSON Backup',
   'settings.restoreJson': 'Restore from JSON Backup',
   'settings.chooseFile': 'Choose Backup File',
@@ -388,7 +384,6 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'topbar.theme': 'Tema',
   'topbar.stationeryTheme': 'Tema Alat Tulis',
   'topbar.export': 'Ekspor',
-  'topbar.printPage': 'Cetak Halaman',
   'topbar.stickers': 'Stiker',
   'topbar.saved': 'Tersimpan',
   'topbar.saving': 'Menyimpan...',
@@ -472,9 +467,8 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'settings.defaultSnooze': 'Durasi Tunda Default',
   'settings.dataSync': 'Data & Sinkronisasi Cloud',
   'settings.syncNow': 'Sinkronkan Sekarang',
-  'settings.exportBackup': 'Cetak & Cadangan JSON',
-  'settings.exportBackupSub': 'Cetak halaman planner atau cadangkan dan pulihkan data jurnal sebagai JSON.',
-  'settings.printPlanner': 'Cetak Planner',
+  'settings.exportBackup': 'Cadangan & Pulihkan JSON',
+  'settings.exportBackupSub': 'Cadangkan dan pulihkan data jurnal Anda sebagai JSON.',
   'settings.exportJson': 'Ekspor Cadangan JSON',
   'settings.restoreJson': 'Pulihkan dari Cadangan JSON',
   'settings.chooseFile': 'Pilih File Cadangan',
