@@ -46,7 +46,7 @@ export const MealPlannerPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
   const todayKey = toLocalDateKey(new Date());
   const meals = planner.mealPlanItems ?? [];
 

@@ -93,7 +93,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   };
 
   const isMinimalMono = user?.theme === 'minimal-mono';
-  const showDoodles = (user?.showDoodles ?? true) && !isMinimalMono;
+  const isBurgundyRose = user?.theme === 'burgundy-rose';
+  const useCleanLucideBrand = isMinimalMono || isBurgundyRose;
+  const showDoodles = (user?.showDoodles ?? true) && !useCleanLucideBrand;
 
   const handleNavClick = (section: NavSection) => {
     setActiveSection(section);
@@ -112,8 +114,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--border-dashed)] px-4 py-4">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              {isMinimalMono ? (
-                <BookOpen className="h-6 w-6 shrink-0 text-[#37352F]" strokeWidth={1.6} />
+              {useCleanLucideBrand ? (
+                <BookOpen
+                  className={`h-6 w-6 shrink-0 ${isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[#37352F]'}`}
+                  strokeWidth={1.6}
+                />
               ) : (
                 <AvatarDoodle avatar={user?.avatar ?? 'bear'} size={36} className="shrink-0" />
               )}
@@ -135,8 +140,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           )}
           {sidebarCollapsed && (
             <div className="mx-auto">
-              {isMinimalMono ? (
-                <BookOpen className="h-6 w-6 text-[#37352F]" strokeWidth={1.6} />
+              {useCleanLucideBrand ? (
+                <BookOpen
+                  className={`h-6 w-6 ${isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[#37352F]'}`}
+                  strokeWidth={1.6}
+                />
               ) : (
                 <AvatarDoodle avatar={user?.avatar ?? 'bear'} size={36} />
               )}
@@ -250,8 +258,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--border-paper)] bg-[var(--bg-page)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="md:hidden shrink-0">
-              {isMinimalMono ? (
-                <div className="flex h-[34px] w-[34px] items-center justify-center rounded-md border border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-primary)]">
+              {useCleanLucideBrand ? (
+                <div
+                  className={`flex h-[34px] w-[34px] items-center justify-center rounded-md border border-[var(--border-paper)] bg-[var(--bg-card)] ${
+                    isBurgundyRose ? 'text-[#7B1E3A]' : 'text-[var(--ink-primary)]'
+                  }`}
+                >
                   <BookOpen size={18} strokeWidth={1.6} />
                 </div>
               ) : (

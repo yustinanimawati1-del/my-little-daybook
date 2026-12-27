@@ -38,6 +38,12 @@ export const THEMES: ThemeMeta[] = [
     subtitle: 'Hitam Putih ala Notion',
     swatches: ['#FFFFFF', '#F7F7F5', '#E9E9E7', '#191919'],
   },
+  {
+    id: 'burgundy-rose',
+    name: 'Burgundy Rose',
+    subtitle: 'Red Burgundy & Blush Pink',
+    swatches: ['#FFF8F9', '#F9ECEF', '#F4C2CE', '#7B1E3A'],
+  },
 ];
 
 export interface FontPairingMeta {

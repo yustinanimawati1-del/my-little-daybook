@@ -66,7 +66,7 @@ export const DashboardPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
   const visibleWidgets = user.dashboardPreferences.widgetOrder.filter(
     (id) => !user.dashboardPreferences.hiddenWidgets.includes(id),
   );
@@ -697,8 +697,12 @@ export const DashboardPage: React.FC = () => {
       <div className="paper-card flex flex-col justify-between gap-4 bg-gradient-to-r from-[var(--bg-paper)] via-[var(--bg-soft)]/60 to-[var(--bg-soft-alt)]/70 p-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">
           <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-2 shadow-2xs shrink-0">
-            {user.theme === 'minimal-mono' ? (
-              <div className="flex h-12 w-12 items-center justify-center text-[var(--ink-primary)]">
+            {user.theme === 'minimal-mono' || user.theme === 'burgundy-rose' ? (
+              <div
+                className={`flex h-12 w-12 items-center justify-center ${
+                  user.theme === 'burgundy-rose' ? 'text-[#7B1E3A]' : 'text-[var(--ink-primary)]'
+                }`}
+              >
                 <BookOpen size={24} strokeWidth={1.6} />
               </div>
             ) : (

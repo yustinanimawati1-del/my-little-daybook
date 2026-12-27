@@ -63,7 +63,7 @@ export const BudgetTrackerPage: React.FC = () => {
 
   if (!user) return null;
 
-  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono';
+  const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose';
   const transactions = planner.budgetTransactions ?? [];
   const financialGoals = planner.financialGoals ?? [];
   const monthlyBudget = planner.budget.monthlyBudget;

@@ -26,6 +26,7 @@ const THEME_FOLDER_MAP: Record<ThemeId, string> = {
   'matcha-days': 'matcha-days',
   'creamy-cafe': 'creamy-cafe',
   'minimal-mono': 'minimal-mono',
+  'burgundy-rose': 'burgundy-rose',
 };
 
 const FLOW_OPTIONS: {
@@ -346,7 +347,7 @@ export const CycleTrackerPage: React.FC = () => {
       <StationeryCard washi washiColor="var(--accent-primary-soft)">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
-            {(user.showDoodles || user.theme === 'minimal-mono') &&
+            {(user.showDoodles || user.theme === 'minimal-mono' || user.theme === 'burgundy-rose') &&
               (!imgFailed ? (
                 <img
                   src={illustrationSrc}
@@ -361,12 +362,14 @@ export const CycleTrackerPage: React.FC = () => {
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border sm:h-14 sm:w-14 ${
                     user.theme === 'minimal-mono'
                       ? 'border-[#E9E9E7] bg-[#F1F1EF] text-[#37352F]'
-                      : 'border-[var(--border-paper)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : user.theme === 'burgundy-rose'
+                        ? 'border-[#E8CBD2] bg-[#F9ECEF] text-[#7B1E3A]'
+                        : 'border-[var(--border-paper)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                   }`}
                 >
                   <Droplets
                     className="h-6 w-6"
-                    strokeWidth={user.theme === 'minimal-mono' ? 1.6 : 2}
+                    strokeWidth={user.theme === 'minimal-mono' ? 1.6 : 1.8}
                   />
                 </div>
               ))}

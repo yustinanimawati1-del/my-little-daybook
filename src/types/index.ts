@@ -3,7 +3,8 @@ export type ThemeId =
   | 'sakura-garden'
   | 'matcha-days'
   | 'creamy-cafe'
-  | 'minimal-mono';
+  | 'minimal-mono'
+  | 'burgundy-rose';
 
 export type FontPairingId = 'caveat-nunito' | 'patrick-quicksand' | 'kalam-dmsans';
 
