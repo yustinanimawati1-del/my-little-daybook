@@ -8,6 +8,7 @@ import {
   progressToStage,
 } from '../data/growthCatalog';
 import { dbGet, dbSet } from '../services/storage';
+import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 import type {
   DecorationId,
   GardenAchievement,
@@ -119,7 +120,26 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return;
       }
 
-      const saved = await dbGet<GrowthGardenState>(`user:${user.id}:growthGarden`);
+      let saved = await dbGet<GrowthGardenState>(`user:${user.id}:growthGarden`);
+      if (
+        !saved &&
+        isSupabaseConfigured() &&
+        supabase &&
+        (typeof navigator === 'undefined' || navigator.onLine)
+      ) {
+        try {
+          const { data } = await supabase
+            .from('growth_gardens')
+            .select('garden_data')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          if (data?.garden_data) {
+            saved = data.garden_data as GrowthGardenState;
+          }
+        } catch {
+          // Ignore transient network errors
+        }
+      }
       if (cancelled) return;
       const next: GrowthGardenState = saved ? { ...base, ...saved } : base;
 
@@ -177,6 +197,17 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             }
           } else {
             void dbSet(`user:${user.id}:growthGarden`, next);
+            if (
+              isSupabaseConfigured() &&
+              supabase &&
+              (typeof navigator === 'undefined' || navigator.onLine)
+            ) {
+              void supabase.from('growth_gardens').upsert({
+                user_id: user.id,
+                garden_data: next,
+                updated_at: new Date().toISOString(),
+              });
+            }
           }
         }
         return next;

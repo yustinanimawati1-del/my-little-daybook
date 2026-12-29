@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Save,
   Settings,
+  Shield,
   ShoppingBasket,
   Sparkles,
   Sprout,
@@ -36,6 +37,7 @@ interface NavItem {
   label: string;
   shortLabel: string;
   icon: React.FC<{ className?: string }>;
+  adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -53,6 +55,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'growth', label: 'Growth Garden', shortLabel: 'Garden', icon: Sprout },
   { id: 'trash', label: 'Trash', shortLabel: 'Trash', icon: Trash2 },
   { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
+  { id: 'admin', label: 'Admin', shortLabel: 'Admin', icon: Shield, adminOnly: true },
 ];
 
 const MOBILE_PRIMARY: NavSection[] = ['dashboard', 'daily', 'calendar', 'habits'];
@@ -61,6 +64,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const {
     user,
     isDemoMode,
+    isAdmin,
     resetDemoMode,
     exitDemoMode,
     language,
@@ -168,7 +172,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
             const label = t(`nav.${item.id}`);
@@ -465,7 +469,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {NAV_ITEMS.filter((i) => !MOBILE_PRIMARY.includes(i.id)).map((item) => {
+              {NAV_ITEMS.filter(
+                (i) => !MOBILE_PRIMARY.includes(i.id) && (!i.adminOnly || isAdmin),
+              ).map((item) => {
                 const Icon = item.icon;
                 const active = activeSection === item.id;
                 return (

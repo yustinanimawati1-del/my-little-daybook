@@ -242,13 +242,39 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   displayName?: string,
-): Promise<{ user: UserProfile }> {
+): Promise<{ user: UserProfile; requiresEmailConfirmation?: boolean }> {
   const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || !normalizedEmail.includes('@')) {
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     throw new Error('Please enter a valid email address.');
   }
   if (password.length < 6) {
     throw new Error('Password must be at least 6 characters.');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: {
+        data: {
+          full_name: displayName?.trim() || normalizedEmail.split('@')[0],
+        },
+        emailRedirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+      },
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (!data.user) {
+      throw new Error('Could not create account. Please try again.');
+    }
+    if (!data.session) {
+      throw new Error(
+        'Account created! Please check your email to confirm your address before signing in.',
+      );
+    }
+    const profile = await hydrateSupabaseUser(data.user);
+    return { user: profile };
   }
 
   const accounts = (await dbGet<StoredAccount[]>(ACCOUNTS_KEY)) ?? [];
@@ -280,6 +306,25 @@ export async function signUpWithEmail(
 
 export async function loginWithEmail(email: string, password: string): Promise<{ user: UserProfile }> {
   const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (!data.user) {
+      throw new Error('Sign in failed. Please try again.');
+    }
+    const profile = await hydrateSupabaseUser(data.user);
+    return { user: profile };
+  }
+
   const accounts = (await dbGet<StoredAccount[]>(ACCOUNTS_KEY)) ?? [];
   const account = accounts.find((a) => a.email === normalizedEmail);
 
@@ -345,6 +390,20 @@ export async function loginDemoUser(): Promise<{ user: UserProfile }> {
 
 export async function requestPasswordReset(email: string): Promise<void> {
   const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return;
+  }
+
   const accounts = (await dbGet<StoredAccount[]>(ACCOUNTS_KEY)) ?? [];
   const account = accounts.find((a) => a.email === normalizedEmail);
   if (!account) {

@@ -26,6 +26,12 @@ import {
   runSyncCycle,
   type SyncState,
 } from '../services/syncManager';
+import {
+  clearEntitlementCache,
+  fetchMyEntitlement,
+  FREE_ENTITLEMENT,
+  redeemActivationCode,
+} from '../services/premiumService';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 import { getCountryByName, getLocaleForLanguage } from '../data/countries';
 import { translate, type TranslationKey } from '../i18n/translations';
@@ -37,6 +43,7 @@ import type {
   FontSize,
   NavSection,
   PlannerSnapshot,
+  PremiumEntitlement,
   PriorityLevel,
   SyncStatus,
   ThemeId,
@@ -88,6 +95,14 @@ interface AppContextValue {
   toggleWidgetVisibility: (id: DashboardWidgetId) => Promise<void>;
   resetDashboardLayout: () => Promise<void>;
   updatePlanner: (updater: (prev: PlannerSnapshot) => PlannerSnapshot) => void;
+  entitlement: PremiumEntitlement;
+  entitlementLoading: boolean;
+  isPremiumActive: boolean;
+  isAdmin: boolean;
+  refreshEntitlement: () => Promise<void>;
+  redeemCode: (
+    code: string,
+  ) => Promise<{ ok: true } | { ok: false; errorCode: string; message: string }>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -210,6 +225,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     cloudEnabled: isSupabaseConfigured(),
     conflict: null,
   });
+  const [entitlement, setEntitlement] = useState<PremiumEntitlement>(FREE_ENTITLEMENT);
+  const [entitlementLoading, setEntitlementLoading] = useState(false);
+
+  const refreshEntitlement = useCallback(async () => {
+    if (!user) {
+      setEntitlement(FREE_ENTITLEMENT);
+      return;
+    }
+    if (isDemoMode) {
+      setEntitlement({
+        role: 'user',
+        premiumStatus: 'active',
+        premiumPlan: 'lifetime',
+        premiumExpiresAt: null,
+        activatedAt: new Date().toISOString(),
+        source: 'demo',
+      });
+      return;
+    }
+    setEntitlementLoading(true);
+    try {
+      const next = await fetchMyEntitlement(user.id);
+      setEntitlement(next);
+    } finally {
+      setEntitlementLoading(false);
+    }
+  }, [user, isDemoMode]);
+
+  useEffect(() => {
+    void refreshEntitlement();
+  }, [refreshEntitlement]);
+
+  const redeemCode = useCallback(
+    async (code: string) => {
+      if (!user) {
+        return {
+          ok: false as const,
+          errorCode: 'UNAUTHENTICATED',
+          message: 'Please sign in first.',
+        };
+      }
+      const res = await redeemActivationCode(user.id, code);
+      if (res.ok) {
+        setEntitlement(res.entitlement);
+        return { ok: true as const };
+      }
+      return {
+        ok: false as const,
+        errorCode: res.errorCode,
+        message: res.message,
+      };
+    },
+    [user],
+  );
 
   const syncNow = useCallback(async () => {
     if (!user || isDemoMode) return;
@@ -529,10 +598,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       exitDemoMode();
       return;
     }
+    const uid = user?.id;
     await logoutSession();
+    if (uid) {
+      await clearEntitlementCache(uid);
+    }
+    setEntitlement(FREE_ENTITLEMENT);
     setUser(null);
     setActiveSection('dashboard');
-  }, [isDemoMode, exitDemoMode]);
+  }, [isDemoMode, exitDemoMode, user]);
 
   const updateProfile = useCallback(
     async (partial: Partial<UserProfile>) => {
@@ -738,6 +812,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const activeLocale = getLocaleForLanguage(activeLanguage);
   const t = useCallback((key: TranslationKey) => translate(activeLanguage, key), [activeLanguage]);
 
+  const isPremiumActive =
+    isDemoMode || entitlement.premiumStatus === 'active' || entitlement.role === 'admin';
+  const isAdmin = !isDemoMode && entitlement.role === 'admin';
+
   return (
     <AppContext.Provider
       value={{
@@ -783,6 +861,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleWidgetVisibility,
         resetDashboardLayout,
         updatePlanner,
+        entitlement,
+        entitlementLoading,
+        isPremiumActive,
+        isAdmin,
+        refreshEntitlement,
+        redeemCode,
       }}
     >
       {children}

@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, HelpCircle, Mail, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, HelpCircle, Lock, Mail, ShieldCheck, Sparkles, UserPlus, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { requestPasswordReset } from '../../services/authService';
 import { BearDoodle } from '../doodles/DoodleIcons';
 
-type AuthView = 'main' | 'otp-email' | 'otp-verify';
+type AuthView = 'main' | 'otp-email' | 'otp-verify' | 'password-auth';
+type PasswordMode = 'login' | 'signup' | 'forgot';
 type FooterDoc = 'terms' | 'privacy' | 'cookies' | 'support' | null;
 
 export const AuthScreen: React.FC = () => {
   const {
+    login,
+    signup,
     requestOtp,
     verifyOtp,
     loginGuest,
@@ -17,7 +21,10 @@ export const AuthScreen: React.FC = () => {
   } = useApp();
 
   const [view, setView] = useState<AuthView>('main');
+  const [passwordMode, setPasswordMode] = useState<PasswordMode>('login');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(8).fill(''));
   const [resendSeconds, setResendSeconds] = useState(0);
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -65,6 +72,27 @@ export const AuthScreen: React.FC = () => {
       await verifyOtp(email, otpDigits.join(''));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verifikasi kode gagal.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      if (passwordMode === 'login') {
+        await login(email, password);
+      } else if (passwordMode === 'signup') {
+        await signup(email, password, displayName);
+      } else {
+        await requestPasswordReset(email);
+        setNotice('Tautan reset kata sandi telah dikirim ke email Anda (jika terdaftar).');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Autentikasi gagal.');
     } finally {
       setSubmitting(false);
     }
@@ -182,6 +210,38 @@ export const AuthScreen: React.FC = () => {
               <span>Sign in with one-time code</span>
             </button>
 
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => {
+                setError(null);
+                clearAuthError();
+                setNotice(null);
+                setPasswordMode('login');
+                setView('password-auth');
+              }}
+              className="font-round flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-5 py-3 text-sm font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)] active:scale-[0.99] disabled:opacity-60"
+            >
+              <Lock className="h-4 w-4 text-[var(--accent-primary)]" />
+              <span>Sign in with Email &amp; Password</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => {
+                setError(null);
+                clearAuthError();
+                setNotice(null);
+                setPasswordMode('signup');
+                setView('password-auth');
+              }}
+              className="font-round flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-paper)] bg-[var(--bg-paper)] px-5 py-2.5 text-xs font-bold text-[var(--ink-secondary)] transition hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
+            >
+              <UserPlus className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span>Create Account / Daftar Akun Baru</span>
+            </button>
+
             <div className="flex flex-col items-center gap-2 pt-3">
               <button
                 type="button"
@@ -203,6 +263,121 @@ export const AuthScreen: React.FC = () => {
               </button>
             </div>
           </div>
+        )}
+
+        {/* VIEW 1B: Email & Password Sign In / Register / Forgot */}
+        {view === 'password-auth' && (
+          <form onSubmit={(e) => void handlePasswordSubmit(e)} className="paper-card mt-6 w-full space-y-4 p-5 text-left sm:p-6">
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                setView('main');
+              }}
+              className="font-round inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Kembali</span>
+            </button>
+
+            <div className="flex gap-1.5 rounded-xl bg-[var(--bg-paper)] p-1 border border-[var(--border-paper)]">
+              <button
+                type="button"
+                onClick={() => { setPasswordMode('login'); setError(null); setNotice(null); }}
+                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
+                  passwordMode === 'login'
+                    ? 'bg-[var(--accent-primary)] text-white'
+                    : 'text-[var(--ink-secondary)]'
+                }`}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => { setPasswordMode('signup'); setError(null); setNotice(null); }}
+                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
+                  passwordMode === 'signup'
+                    ? 'bg-[var(--accent-primary)] text-white'
+                    : 'text-[var(--ink-secondary)]'
+                }`}
+              >
+                Daftar
+              </button>
+            </div>
+
+            {passwordMode === 'signup' && (
+              <div>
+                <label className="font-round mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+                  Nama Panggilan
+                </label>
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="Mis. Hana"
+                  className="font-round w-full rounded-full border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="font-round mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+                Alamat Email
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@contoh.com"
+                className="font-round w-full rounded-full border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+              />
+            </div>
+
+            {passwordMode !== 'forgot' && (
+              <div>
+                <label className="font-round mb-1 block text-xs font-bold text-[var(--ink-secondary)]">
+                  Kata Sandi
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={passwordMode === 'signup' ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                  className="font-round w-full rounded-full border border-[var(--border-paper)] bg-[var(--bg-paper)] px-4 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="font-round w-full rounded-full bg-[var(--accent-primary)] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60"
+            >
+              {submitting
+                ? 'Memproses...'
+                : passwordMode === 'login'
+                  ? 'Masuk'
+                  : passwordMode === 'signup'
+                    ? 'Buat Akun'
+                    : 'Kirim Link Reset'}
+            </button>
+
+            {passwordMode === 'login' && (
+              <button
+                type="button"
+                onClick={() => { setPasswordMode('forgot'); setError(null); setNotice(null); }}
+                className="block w-full text-center text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+              >
+                Lupa kata sandi?
+              </button>
+            )}
+          </form>
         )}
 
         {/* VIEW 2: Email Input for 8-digit One-Time Code */}

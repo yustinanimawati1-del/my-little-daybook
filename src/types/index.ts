@@ -46,7 +46,48 @@ export type NavSection =
   | 'cycle'
   | 'growth'
   | 'trash'
-  | 'settings';
+  | 'settings'
+  | 'admin';
+
+export type UserRole = 'user' | 'admin';
+export type PremiumStatus = 'free' | 'active' | 'expired' | 'revoked';
+export type PremiumPlan = 'free' | 'lifetime' | 'timed';
+
+export interface PremiumEntitlement {
+  role: UserRole;
+  premiumStatus: PremiumStatus;
+  premiumPlan: PremiumPlan;
+  premiumExpiresAt: string | null;
+  activatedAt: string | null;
+  source: 'supabase' | 'offline_cache' | 'demo' | 'unconfigured';
+}
+
+export interface ActivationCodeRecord {
+  id: string;
+  code: string;
+  duration_type: 'lifetime' | 'timed';
+  duration_days: number | null;
+  status: 'available' | 'redeemed' | 'revoked';
+  batch_label: string | null;
+  notes: string | null;
+  redeemed_by: string | null;
+  redeemed_by_email: string | null;
+  redeemed_at: string | null;
+  expires_at: string | null;
+  created_at: string;
+}
+
+export interface AdminUserRecord {
+  id: string;
+  email: string;
+  display_name: string;
+  role: UserRole;
+  premium_status: PremiumStatus;
+  premium_plan: PremiumPlan;
+  premium_expires_at: string | null;
+  activated_at: string | null;
+  created_at: string;
+}
 
 export type DashboardWidgetId =
   | 'calendar'

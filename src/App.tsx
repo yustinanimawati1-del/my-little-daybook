@@ -1,5 +1,6 @@
 import React from 'react';
 import { AuthScreen } from './components/auth/AuthScreen';
+import { PremiumActivationPage } from './components/auth/PremiumActivationPage';
 import { DashboardPage } from './components/dashboard/DashboardPage';
 import { BearDoodle } from './components/doodles/DoodleIcons';
 import { AppShell } from './components/layout/AppShell';
@@ -8,6 +9,7 @@ import { ReminderSchedulerBanner } from './components/reminders/ReminderSchedule
 import { AppProvider, useApp } from './context/AppContext';
 import { CreativeProvider } from './context/CreativeContext';
 import { GrowthProvider } from './context/GrowthContext';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { CycleTrackerPage } from './pages/CycleTrackerPage';
@@ -23,9 +25,9 @@ import { SettingsPage } from './pages/SettingsPage';
 import { TrashPage } from './pages/TrashPage';
 
 const AppContent: React.FC = () => {
-  const { user, isLoading, activeSection } = useApp();
+  const { user, isLoading, entitlementLoading, isPremiumActive, isAdmin, activeSection } = useApp();
 
-  if (isLoading) {
+  if (isLoading || (user && entitlementLoading)) {
     return (
       <div className="stationery-grid-bg flex min-h-screen flex-col items-center justify-center gap-3">
         <BearDoodle size={56} className="animate-pulse" />
@@ -38,6 +40,10 @@ const AppContent: React.FC = () => {
 
   if (!user) {
     return <AuthScreen />;
+  }
+
+  if (!isPremiumActive) {
+    return <PremiumActivationPage />;
   }
 
   if (!user.onboardingCompleted) {
@@ -60,6 +66,7 @@ const AppContent: React.FC = () => {
       {activeSection === 'growth' && <GrowthGardenPage />}
       {activeSection === 'trash' && <TrashPage />}
       {activeSection === 'settings' && <SettingsPage />}
+      {activeSection === 'admin' && isAdmin && <AdminDashboardPage />}
       <ReminderSchedulerBanner />
     </AppShell>
   );

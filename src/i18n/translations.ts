@@ -20,6 +20,7 @@ export type TranslationKey =
   | 'nav.collection'
   | 'nav.trash'
   | 'nav.settings'
+  | 'nav.admin'
   | 'nav.more'
   | 'nav.morePages'
   | 'nav.signOut'
@@ -198,6 +199,7 @@ const EN: Record<TranslationKey, string> = {
   'nav.collection': 'My Collection',
   'nav.trash': 'Trash',
   'nav.settings': 'Settings',
+  'nav.admin': 'Admin',
   'nav.more': 'More',
   'nav.morePages': 'More Journal Pages',
   'nav.signOut': 'Sign out',
@@ -377,6 +379,7 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.collection': 'Koleksi Saya',
   'nav.trash': 'Sampah',
   'nav.settings': 'Pengaturan',
+  'nav.admin': 'Admin',
   'nav.more': 'Lainnya',
   'nav.morePages': 'Halaman Lainnya',
   'nav.signOut': 'Keluar',
