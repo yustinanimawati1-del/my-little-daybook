@@ -142,21 +142,29 @@ const DEMO_SESSION_KEYS = {
   growth: 'daybook:demo:growth',
 };
 
-function createDemoUserProfile(): UserProfile {
+function getUrlDemoLanguage(): AppLanguage | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const lang = new URLSearchParams(window.location.search).get('lang');
+  if (lang === 'en' || lang === 'id') return lang;
+  return undefined;
+}
+
+function createDemoUserProfile(langOverride?: AppLanguage): UserProfile {
   const now = new Date().toISOString();
+  const isEnglish = (langOverride ?? getUrlDemoLanguage()) === 'en';
   return {
     id: 'demo-interactive-user',
     email: 'demo@mylittledaybook.app',
     displayName: 'Hana',
     avatar: 'rabbit',
-    country: 'Indonesia',
-    region: 'DKI Jakarta',
-    city: 'Jakarta',
-    timezone: 'Asia/Jakarta',
-    firstDayOfWeek: 'monday',
-    dateFormat: 'DD/MM/YYYY',
-    currency: 'IDR',
-    language: 'id',
+    country: isEnglish ? 'United States' : 'Indonesia',
+    region: isEnglish ? 'California' : 'DKI Jakarta',
+    city: isEnglish ? 'San Francisco' : 'Jakarta',
+    timezone: isEnglish ? 'America/Los_Angeles' : 'Asia/Jakarta',
+    firstDayOfWeek: isEnglish ? 'sunday' : 'monday',
+    dateFormat: isEnglish ? 'MM/DD/YYYY' : 'DD/MM/YYYY',
+    currency: isEnglish ? 'USD' : 'IDR',
+    language: isEnglish ? 'en' : 'id',
     theme: 'pastel-kawaii',
     fontPairing: 'caveat-nunito',
     fontSize: 'medium',
@@ -173,16 +181,22 @@ function createDemoUserProfile(): UserProfile {
 }
 
 function readDemoSession(): { profile: UserProfile; planner: PlannerSnapshot } {
+  const urlLang = getUrlDemoLanguage();
   try {
     const rawProfile = sessionStorage.getItem(DEMO_SESSION_KEYS.profile);
     const rawPlanner = sessionStorage.getItem(DEMO_SESSION_KEYS.planner);
-    const profile = rawProfile ? (JSON.parse(rawProfile) as UserProfile) : createDemoUserProfile();
+    const profile = rawProfile
+      ? ({
+          ...(JSON.parse(rawProfile) as UserProfile),
+          ...(urlLang ? { language: urlLang } : {}),
+        } as UserProfile)
+      : createDemoUserProfile(urlLang);
     const planner = rawPlanner
       ? (JSON.parse(rawPlanner) as PlannerSnapshot)
       : createInitialPlannerSnapshot();
     return { profile, planner };
   } catch {
-    return { profile: createDemoUserProfile(), planner: createInitialPlannerSnapshot() };
+    return { profile: createDemoUserProfile(urlLang), planner: createInitialPlannerSnapshot() };
   }
 }
 

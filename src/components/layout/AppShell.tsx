@@ -235,7 +235,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink-primary)]">
                 <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
                 <span>
-                  Mode Demo — Perubahan hanya sementara dan tidak tersimpan ke akun.
+                  {language === 'id'
+                    ? 'Mode Demo — Perubahan hanya sementara dan tidak tersimpan ke akun.'
+                    : 'Demo Mode — Changes are temporary and not saved to an account.'}
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -253,7 +255,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition hover:opacity-95"
                 >
                   <LogOut className="h-3 w-3" />
-                  <span>Keluar Demo</span>
+                  <span>{language === 'id' ? 'Keluar Demo' : 'Exit Demo'}</span>
                 </button>
               </div>
             </div>
