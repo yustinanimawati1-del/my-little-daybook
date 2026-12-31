@@ -10,13 +10,13 @@ interface ThemePickerProps {
 }
 
 const THEME_SUB_ID: Record<ThemeId, string> = {
-  'pastel-kawaii': 'Krim, merah muda lembut, kuning mentega & mint',
-  'sakura-garden': 'Merah muda sakura, gading, mawar lembut & hijau muda',
-  'matcha-days': 'Hijau matcha, sage, krem & zaitun hangat',
-  'creamy-cafe': 'Krem teh susu, karamel, cokelat & persik lembut',
-  'minimal-mono': 'Hitam Putih ala Notion',
+  'pastel-kawaii': 'Pink stroberi & mint teal',
+  'sakura-garden': 'Merah muda sakura & hijau daun matcha',
+  'matcha-days': 'Hijau matcha & karamel madu hangat',
+  'creamy-cafe': 'Cokelat espresso & dusty berry',
+  'minimal-mono': 'Hitam & Putih Bersih ala Notion',
   'burgundy-rose': 'Red Burgundy & Blush Pink',
-  'cloud-blue': 'Biru Pastel & Langit Lembut',
+  'cloud-blue': 'Biru Langit & Persik Hangat',
 };
 
 export const ThemePicker: React.FC<ThemePickerProps> = ({ value, onChange }) => {

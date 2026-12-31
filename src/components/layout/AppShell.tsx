@@ -274,8 +274,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </div>
 
               <div className="border-t border-dashed border-[var(--border-dashed)] pt-2.5">
-                <div className="mb-1.5 px-1 font-hand text-base font-bold text-[var(--ink-secondary)]">
-                  {language === 'id' ? 'Kehidupanku' : 'My Life'}
+                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-secondary-soft)] px-2.5 py-0.5 font-hand text-base font-bold text-[var(--ink-primary)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent-secondary)]" />
+                  <span>{language === 'id' ? 'Kehidupanku' : 'My Life'}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {NAV_ITEMS.filter(
@@ -292,13 +293,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         title={label}
                         className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-all ${
                           active
-                            ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
+                            ? 'bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-secondary)]/50'
                             : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
+                            active ? 'text-[var(--accent-secondary)]' : 'text-[var(--ink-muted)]'
                           }`}
                         />
                         <span className="truncate">{label}</span>
@@ -372,7 +373,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         )}
 
         {/* Top Utility Bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--border-paper)] bg-[var(--bg-page)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-t-[3px] border-b border-t-[var(--accent-secondary)] border-b-[var(--border-paper)] bg-[var(--bg-page)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="md:hidden shrink-0">
               {useCleanLucideBrand ? (
@@ -508,8 +509,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             }`}
                           >
                             <span
-                              className="h-4 w-4 rounded-full border border-black/10 shrink-0"
-                              style={{ backgroundColor: t.swatches[1] }}
+                              className="h-4 w-4 rounded-full border border-black/15 shrink-0"
+                              style={{
+                                background: `linear-gradient(135deg, ${t.swatches[1]} 50%, ${t.swatches[2]} 50%)`,
+                              }}
                             />
                             <span className="truncate">{t.name}</span>
                           </button>
