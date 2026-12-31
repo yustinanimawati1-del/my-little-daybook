@@ -66,6 +66,11 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
       cards: [],
       affirmations: [],
     },
+    focusSessionsCompleted: 0,
+    travelTrips: [],
+    readingList: [],
+    occasionsList: [],
+    recipesList: [],
   };
 }
 
@@ -753,6 +758,94 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
         { id: 'af-3', text: 'My peace and energy matter.' },
       ],
     },
+    focusSessionsCompleted: 2,
+    travelTrips: [
+      {
+        id: 'trip-1',
+        destination: 'Kyoto, Japan',
+        startDate: addDays(today, 45),
+        endDate: addDays(today, 50),
+        status: 'planned',
+        estimatedBudget: 1200,
+        dayPlans: [
+          { id: 'dp-1', dayLabel: 'Day 1', activity: 'Arashiyama Bamboo Grove & matcha cafe' },
+          { id: 'dp-2', dayLabel: 'Day 2', activity: 'Kiyomizu-dera & stationery shopping in Teramachi' },
+        ],
+        packingList: [
+          { id: 'pk-1', name: 'Passport & IC Card', packed: true },
+          { id: 'pk-2', name: 'Travel journal & fountain pen', packed: false },
+          { id: 'pk-3', name: 'Comfortable walking shoes', packed: false },
+        ],
+        expenses: [
+          { id: 'te-1', title: 'Boutique Ryokan Deposit', amount: 320 },
+          { id: 'te-2', title: 'JR Rail Pass', amount: 210 },
+        ],
+      },
+    ],
+    readingList: [
+      {
+        id: 'bk-1',
+        title: 'Days at the Morisaki Bookshop',
+        author: 'Satoshi Yagisawa',
+        status: 'reading',
+        rating: 5,
+        notes: 'Cozy Tokyo secondhand bookstore vibes.',
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 'bk-2',
+        title: 'Before the Coffee Gets Cold',
+        author: 'Toshikazu Kawaguchi',
+        status: 'finished',
+        rating: 4,
+        notes: 'Heartwarming and reflective.',
+        updatedAt: new Date().toISOString(),
+      },
+    ],
+    occasionsList: [
+      {
+        id: 'occ-1',
+        name: "Mom's Birthday",
+        date: addDays(today, 12),
+        category: 'birthday',
+        notes: 'Order strawberry shortcake & handwritten card.',
+      },
+      {
+        id: 'occ-2',
+        name: 'Cozy Autumn Picnic',
+        date: addDays(today, 24),
+        category: 'family',
+        notes: 'Pack homemade matcha cookies & thermos tea.',
+      },
+    ],
+    recipesList: [
+      {
+        id: 'rec-1',
+        name: 'Warm Matcha Oat Latte',
+        category: 'Drinks',
+        cookTime: '5 mins',
+        ingredients: [
+          { id: 'ri-1', name: 'Matcha powder', quantity: '2', unit: 'tsp', checked: false },
+          { id: 'ri-2', name: 'Oat milk', quantity: '200', unit: 'ml', checked: false },
+          { id: 'ri-3', name: 'Honey or maple syrup', quantity: '1', unit: 'tbsp', checked: false },
+        ],
+        steps: 'Whisk matcha with warm water until frothy, then pour over steamed oat milk and sweeten.',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'rec-2',
+        name: 'Fluffy Tamago Sando',
+        category: 'Breakfast',
+        cookTime: '12 mins',
+        ingredients: [
+          { id: 'ri-4', name: 'Shokupan / milk bread', quantity: '2', unit: 'slices', checked: false },
+          { id: 'ri-5', name: 'Eggs', quantity: '2', unit: 'pcs', checked: false },
+          { id: 'ri-6', name: 'Japanese mayo', quantity: '2', unit: 'tbsp', checked: false },
+        ],
+        steps: 'Boil eggs 9 mins, mash with mayo and pinch of salt, spread between soft milk bread slices.',
+        createdAt: new Date().toISOString(),
+      },
+    ],
   };
 }
 

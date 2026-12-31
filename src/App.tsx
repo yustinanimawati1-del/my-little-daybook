@@ -15,15 +15,20 @@ import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { CycleTrackerPage } from './pages/CycleTrackerPage';
 import { DailyPlannerPage } from './pages/DailyPlannerPage';
+import { FocusTimerPage } from './pages/FocusTimerPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { GroceryListPage } from './pages/GroceryListPage';
 import { GrowthGardenPage } from './pages/GrowthGardenPage';
 import { HabitTrackerPage } from './pages/HabitTrackerPage';
 import { MealPlannerPage } from './pages/MealPlannerPage';
 import { NotesPage } from './pages/NotesPage';
+import { OccasionsPage } from './pages/OccasionsPage';
+import { ReadingListPage } from './pages/ReadingListPage';
+import { RecipesPage } from './pages/RecipesPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TrashPage } from './pages/TrashPage';
+import { TravelPlannerPage } from './pages/TravelPlannerPage';
 import { VisionBoardPage } from './pages/VisionBoardPage';
 
 const AppContent: React.FC = () => {
@@ -65,6 +70,11 @@ const AppContent: React.FC = () => {
       {activeSection === 'notes' && <NotesPage />}
       {activeSection === 'braindump' && <BrainDumpPage />}
       {activeSection === 'vision' && <VisionBoardPage />}
+      {activeSection === 'focus' && <FocusTimerPage />}
+      {activeSection === 'travel' && <TravelPlannerPage />}
+      {activeSection === 'reading' && <ReadingListPage />}
+      {activeSection === 'occasions' && <OccasionsPage />}
+      {activeSection === 'recipes' && <RecipesPage />}
       {activeSection === 'reminders' && <RemindersPage />}
       {activeSection === 'cycle' && <CycleTrackerPage />}
       {activeSection === 'growth' && <GrowthGardenPage />}

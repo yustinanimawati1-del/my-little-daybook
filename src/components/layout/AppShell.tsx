@@ -5,17 +5,21 @@ import {
   Brain,
   CalendarDays,
   CheckSquare,
+  ChefHat,
   ChevronLeft,
   ChevronRight,
   CloudOff,
   Coins,
   Droplets,
   FileText,
+  Gift,
   Home,
   LayoutGrid,
   LogOut,
   Menu,
+  Moon,
   Palette,
+  Plane,
   RefreshCw,
   Save,
   Settings,
@@ -23,7 +27,9 @@ import {
   ShoppingBasket,
   Sparkles,
   Sprout,
+  Sun,
   Target,
+  Timer,
   Trash2,
   Utensils,
   X,
@@ -49,11 +55,16 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'goals', label: 'Goals', shortLabel: 'Goals', icon: Target },
   { id: 'habits', label: 'Habit Tracker', shortLabel: 'Habits', icon: Sparkles },
   { id: 'meals', label: 'Meal Planner', shortLabel: 'Meals', icon: Utensils },
+  { id: 'recipes', label: 'Recipes', shortLabel: 'Recipes', icon: ChefHat },
   { id: 'groceries', label: 'Grocery List', shortLabel: 'Groceries', icon: ShoppingBasket },
   { id: 'budget', label: 'Budget Tracker', shortLabel: 'Budget', icon: Coins },
   { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: FileText },
   { id: 'braindump', label: 'Brain Dump', shortLabel: 'Brain Dump', icon: Brain },
   { id: 'vision', label: 'Vision Board', shortLabel: 'Vision', icon: LayoutGrid },
+  { id: 'focus', label: 'Focus Timer', shortLabel: 'Focus', icon: Timer },
+  { id: 'travel', label: 'Travel', shortLabel: 'Travel', icon: Plane },
+  { id: 'reading', label: 'Reading List', shortLabel: 'Reading', icon: BookOpen },
+  { id: 'occasions', label: 'Occasions', shortLabel: 'Occasions', icon: Gift },
   { id: 'reminders', label: 'Reminders', shortLabel: 'Reminders', icon: Bell },
   { id: 'cycle', label: 'Cycle Tracker', shortLabel: 'Cycle', icon: Droplets },
   { id: 'growth', label: 'Growth Garden', shortLabel: 'Garden', icon: Sprout },
@@ -79,6 +90,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     syncState,
     syncNow,
     setTheme,
+    setDarkMode,
     logout,
   } = useApp();
   const {
@@ -345,6 +357,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <RefreshCw className="h-3 w-3 text-emerald-600" />
                   <span>{t('topbar.synced')}</span>
                 </>
+              )}
+            </button>
+
+            {/* Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={() => void setDarkMode(!user?.darkMode)}
+              aria-label={language === 'id' ? 'Mode Gelap / Mode Malam' : 'Toggle Dark Mode'}
+              title={language === 'id' ? 'Mode Gelap / Mode Malam' : 'Toggle Dark Mode'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+            >
+              {user?.darkMode ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               )}
             </button>
 

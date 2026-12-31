@@ -185,6 +185,47 @@
   --dot-grid: rgba(74, 128, 168, 0.07);
 }
 
+/* Cozy Night Mode (Dark Mode) — warm, soft dark surface preserving active theme accents */
+[data-dark='true'] {
+  color-scheme: dark;
+  --bg-page: #1e1b1a;
+  --bg-paper: #231f1e;
+  --bg-card: #282422;
+  --bg-soft: #322c29;
+  --bg-soft-alt: #3a332f;
+  --bg-sidebar: #211d1c;
+
+  --ink-primary: #f3ece6;
+  --ink-secondary: #b9ada4;
+  --ink-muted: #92867e;
+
+  --accent-primary-soft: #3b2f31;
+  --accent-secondary-soft: #332a2c;
+  --accent-butter: #3d3528;
+  --accent-lavender: #342d3b;
+  --accent-sky: #27333b;
+
+  --border-paper: #3a3431;
+  --border-dashed: #4a423e;
+  --shadow-paper: 0 4px 16px -4px rgba(0, 0, 0, 0.38);
+  --dot-grid: rgba(243, 236, 230, 0.05);
+}
+
+[data-dark='true'][data-theme='minimal-mono'] {
+  --accent-primary: #e5e5e0;
+  --accent-primary-soft: #333330;
+}
+
+[data-dark='true'][data-theme='burgundy-rose'] {
+  --accent-primary: #d96b88;
+  --accent-primary-soft: #3f242c;
+}
+
+[data-dark='true'][data-theme='cloud-blue'] {
+  --accent-primary: #7ab0d8;
+  --accent-primary-soft: #243440;
+}
+
 /* Font pairings */
 :root,
 [data-font-pairing='caveat-nunito'] {

@@ -133,6 +133,39 @@
   display: none;
 }
 
+/* Cozy Dark Mode surface & contrast overrides */
+[data-dark='true'] body,
+[data-dark='true'] .stationery-grid-bg {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+}
+
+[data-dark='true'] .paper-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-paper) !important;
+  box-shadow: var(--shadow-paper);
+}
+
+[data-dark='true'] .bg-white {
+  background-color: var(--bg-card) !important;
+}
+
+[data-dark='true'] input,
+[data-dark='true'] select,
+[data-dark='true'] textarea {
+  color: var(--ink-primary);
+  border-color: var(--border-paper);
+}
+
+[data-dark='true'] input::placeholder,
+[data-dark='true'] textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+[data-dark='true'][data-theme='minimal-mono'] button.bg-\[var\(--accent-primary\)\] {
+  color: #191919;
+}
+
 /* Custom scrollbar for cozy feel */
 ::-webkit-scrollbar {
   width: 7px;

@@ -474,6 +474,11 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       cycleTracker: existing.cycleTracker ?? initial.cycleTracker,
       brainDumpItems: existing.brainDumpItems ?? initial.brainDumpItems,
       visionBoard: existing.visionBoard ?? initial.visionBoard,
+      focusSessionsCompleted: existing.focusSessionsCompleted ?? initial.focusSessionsCompleted,
+      travelTrips: existing.travelTrips ?? initial.travelTrips,
+      readingList: existing.readingList ?? initial.readingList,
+      occasionsList: existing.occasionsList ?? initial.occasionsList,
+      recipesList: existing.recipesList ?? initial.recipesList,
     };
   }
   await dbSet(`user:${userId}:planner`, initial);

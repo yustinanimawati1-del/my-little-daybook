@@ -18,7 +18,12 @@ import {
   signUpWithEmail,
   verifyEmailOtp,
 } from '../services/authService';
-import { getSyncThemeCache, setSyncThemeCache } from '../services/storage';
+import {
+  getSyncDarkModeCache,
+  getSyncThemeCache,
+  setSyncDarkModeCache,
+  setSyncThemeCache,
+} from '../services/storage';
 import {
   enqueueChange,
   getSyncQueue,
@@ -81,6 +86,7 @@ interface AppContextValue {
   logout: () => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => Promise<void>;
   setTheme: (theme: ThemeId) => Promise<void>;
+  setDarkMode: (enabled: boolean) => Promise<void>;
   setFontPairing: (pairing: FontPairingId) => Promise<void>;
   setFontSize: (size: FontSize) => Promise<void>;
   setCardDensity: (density: CardDensity) => Promise<void>;
@@ -126,13 +132,20 @@ function normalizeThemeId(theme?: string | null): ThemeId {
 function applyDocumentAppearance(profile: UserProfile | null) {
   const root = document.documentElement;
   const theme = normalizeThemeId(profile?.theme ?? getSyncThemeCache());
+  const darkMode = profile?.darkMode ?? getSyncDarkModeCache();
   const fontPairing = profile?.fontPairing ?? 'caveat-nunito';
   const fontSize = profile?.fontSize ?? 'medium';
 
   root.setAttribute('data-theme', theme);
+  if (darkMode) {
+    root.setAttribute('data-dark', 'true');
+  } else {
+    root.removeAttribute('data-dark');
+  }
   root.setAttribute('data-font-pairing', fontPairing);
   root.setAttribute('data-font-size', fontSize);
   setSyncThemeCache(theme);
+  setSyncDarkModeCache(darkMode);
 }
 
 const DEMO_SESSION_KEYS = {
@@ -666,6 +679,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [updateProfile],
   );
 
+  const setDarkMode = useCallback(
+    async (darkMode: boolean) => {
+      setSyncDarkModeCache(darkMode);
+      await updateProfile({ darkMode });
+    },
+    [updateProfile],
+  );
+
   const setFontPairing = useCallback(
     async (fontPairing: FontPairingId) => {
       await updateProfile({ fontPairing });
@@ -861,6 +882,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         logout,
         updateProfile,
         setTheme,
+        setDarkMode,
         setFontPairing,
         setFontSize,
         setCardDensity,

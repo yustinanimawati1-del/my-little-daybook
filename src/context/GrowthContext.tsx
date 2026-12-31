@@ -239,6 +239,16 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       }
 
+      // 1b. Completed Focus Timer sessions (+5 GP each)
+      const focusCount = planner.focusSessionsCompleted ?? 0;
+      for (let i = 1; i <= focusCount; i++) {
+        const actId = `focus:${i}`;
+        if (!awardedSet.has(actId)) {
+          awardedSet.add(actId);
+          addedPoints += 5;
+        }
+      }
+
       // 2. Completed habits today (+10 GP per habit per day)
       let maxStreak = 0;
       for (const habit of planner.habitItems ?? []) {

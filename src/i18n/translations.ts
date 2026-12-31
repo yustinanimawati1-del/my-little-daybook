@@ -13,6 +13,11 @@ export type TranslationKey =
   | 'nav.notes'
   | 'nav.braindump'
   | 'nav.vision'
+  | 'nav.focus'
+  | 'nav.travel'
+  | 'nav.reading'
+  | 'nav.occasions'
+  | 'nav.recipes'
   | 'nav.reminders'
   | 'nav.cycle'
   | 'nav.growth'
@@ -194,6 +199,11 @@ const EN: Record<TranslationKey, string> = {
   'nav.notes': 'Notes',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
+  'nav.focus': 'Focus Timer',
+  'nav.travel': 'Travel',
+  'nav.reading': 'Reading List',
+  'nav.occasions': 'Occasions',
+  'nav.recipes': 'Recipes',
   'nav.reminders': 'Reminders',
   'nav.cycle': 'Cycle Tracker',
   'nav.growth': 'Growth Garden',
@@ -376,6 +386,11 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.notes': 'Catatan',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
+  'nav.focus': 'Fokus',
+  'nav.travel': 'Travel',
+  'nav.reading': 'Bacaan',
+  'nav.occasions': 'Momen Spesial',
+  'nav.recipes': 'Resep',
   'nav.reminders': 'Pengingat',
   'nav.cycle': 'Pelacak Siklus',
   'nav.growth': 'Taman Tumbuh',

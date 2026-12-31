@@ -98,3 +98,19 @@ export function setSyncThemeCache(theme: string): void {
     // Ignore
   }
 }
+
+export function getSyncDarkModeCache(): boolean {
+  try {
+    return localStorage.getItem(`${LS_PREFIX}dark_mode`) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setSyncDarkModeCache(enabled: boolean): void {
+  try {
+    localStorage.setItem(`${LS_PREFIX}dark_mode`, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}

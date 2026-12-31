@@ -44,6 +44,11 @@ export type NavSection =
   | 'notes'
   | 'braindump'
   | 'vision'
+  | 'focus'
+  | 'travel'
+  | 'reading'
+  | 'occasions'
+  | 'recipes'
   | 'reminders'
   | 'cycle'
   | 'growth'
@@ -122,6 +127,7 @@ export interface UserProfile {
   currency: string;
   language?: AppLanguage;
   theme: ThemeId;
+  darkMode?: boolean;
   fontPairing: FontPairingId;
   fontSize: FontSize;
   cardDensity: CardDensity;
@@ -451,6 +457,80 @@ export interface VisionBoardData {
   affirmations: VisionAffirmation[];
 }
 
+export type TravelStatus = 'dream' | 'planned' | 'completed';
+
+export interface TravelDayPlan {
+  id: string;
+  dayLabel: string;
+  activity: string;
+}
+
+export interface TravelPackingItem {
+  id: string;
+  name: string;
+  packed: boolean;
+}
+
+export interface TravelExpense {
+  id: string;
+  title: string;
+  amount: number;
+}
+
+export interface TravelTrip {
+  id: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  status: TravelStatus;
+  estimatedBudget: number;
+  dayPlans: TravelDayPlan[];
+  packingList: TravelPackingItem[];
+  expenses: TravelExpense[];
+}
+
+export type ReadingStatus = 'want' | 'reading' | 'finished';
+
+export interface ReadingBook {
+  id: string;
+  title: string;
+  author: string;
+  status: ReadingStatus;
+  rating: number; // 0-5
+  notes: string;
+  updatedAt: string;
+}
+
+export type OccasionCategory = 'birthday' | 'anniversary' | 'holiday' | 'family' | 'other';
+
+export interface OccasionItem {
+  id: string;
+  name: string;
+  date: string; // YYYY-MM-DD
+  category: OccasionCategory;
+  notes: string;
+}
+
+export type RecipeCategory = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks' | 'Drinks';
+
+export interface RecipeIngredient {
+  id: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  checked?: boolean;
+}
+
+export interface RecipeItem {
+  id: string;
+  name: string;
+  category: RecipeCategory;
+  cookTime: string;
+  ingredients: RecipeIngredient[];
+  steps: string;
+  createdAt: string;
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -482,6 +562,12 @@ export interface PlannerSnapshot {
   // Brain Dump & Vision Board
   brainDumpItems?: BrainDumpItem[];
   visionBoard?: VisionBoardData;
+  // Focus, Travel, Reading, Occasions, Recipes
+  focusSessionsCompleted?: number;
+  travelTrips?: TravelTrip[];
+  readingList?: ReadingBook[];
+  occasionsList?: OccasionItem[];
+  recipesList?: RecipeItem[];
 }
 
 

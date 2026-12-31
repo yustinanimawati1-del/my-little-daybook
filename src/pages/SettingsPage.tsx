@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { COUNTRIES, LANGUAGE_OPTIONS, getCountryByName } from '../data/countries';
 import { FONT_PAIRINGS } from '../data/themes';
@@ -21,6 +21,7 @@ export const SettingsPage: React.FC = () => {
     resolveConflict,
     updateProfile,
     setTheme,
+    setDarkMode,
     setFontPairing,
     setFontSize,
     setCardDensity,
@@ -178,6 +179,35 @@ export const SettingsPage: React.FC = () => {
               }`}
             >
               {user.showDoodles ? t('settings.visible') : t('settings.hidden')}
+            </button>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-[var(--ink-secondary)]">
+              {language === 'id' ? 'Mode Gelap / Mode Malam' : 'Dark Mode / Cozy Night'}
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                void setDarkMode(!user.darkMode);
+                handleSaveToast();
+              }}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-bold transition ${
+                user.darkMode
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
+                  : 'border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              {user.darkMode ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+              <span>
+                {user.darkMode
+                  ? language === 'id'
+                    ? 'Mode Malam Aktif'
+                    : 'Night Mode On'
+                  : language === 'id'
+                    ? 'Mode Terang'
+                    : 'Light Mode'}
+              </span>
             </button>
           </div>
         </div>

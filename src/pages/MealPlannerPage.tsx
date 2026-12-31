@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  ChefHat,
   ChevronLeft,
   ChevronRight,
   Edit3,
@@ -12,7 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { formatCurrency } from '../data/countries';
 import { pickText } from '../i18n/translations';
-import type { GroceryItem, MealCategory, MealIngredient, MealPlanItem } from '../types';
+import type { GroceryItem, MealCategory, MealIngredient, MealPlanItem, RecipeItem } from '../types';
 import {
   addDays,
   formatDateByPreference,
@@ -31,6 +32,9 @@ export const MealPlannerPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [transferNotice, setTransferNotice] = useState<string | null>(null);
+  const [recipePickerOpen, setRecipePickerOpen] = useState(false);
+  const [recipePickDate, setRecipePickDate] = useState<string>(() => toLocalDateKey(new Date()));
+  const [recipePickSlot, setRecipePickSlot] = useState<MealCategory>('Lunch');
 
   // Form state
   const [mealDate, setMealDate] = useState(cursorDate);
@@ -258,6 +262,17 @@ export const MealPlannerPage: React.FC = () => {
           >
             <ShoppingBasket className="h-3.5 w-3.5 text-emerald-700" />
             {t('meals.sendWeek')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRecipePickDate(todayKey);
+              setRecipePickerOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+          >
+            <ChefHat className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            <span>{tx('Pick from Recipes', 'Pilih dari Resep')}</span>
           </button>
           <button
             type="button"
@@ -600,6 +615,114 @@ export const MealPlannerPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {recipePickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="paper-card max-h-[85vh] w-full max-w-md overflow-y-auto p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-hand text-2xl font-bold text-[var(--ink-primary)]">
+                {tx('Pick from Recipes', 'Pilih dari Resep')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setRecipePickerOpen(false)}
+                className="text-[var(--ink-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                  {tx('Date', 'Tanggal')}
+                </label>
+                <input
+                  type="date"
+                  value={recipePickDate}
+                  onChange={(e) => setRecipePickDate(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs text-[var(--ink-primary)]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[var(--ink-secondary)]">
+                  {tx('Meal Slot', 'Waktu Makan')}
+                </label>
+                <select
+                  value={recipePickSlot}
+                  onChange={(e) => setRecipePickSlot(e.target.value as MealCategory)}
+                  className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)]"
+                >
+                  {MEAL_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {(planner.recipesList ?? []).length === 0 ? (
+              <p className="py-6 text-center text-xs text-[var(--ink-muted)]">
+                {tx(
+                  'No recipes saved yet. Add recipes in the Recipes menu first!',
+                  'Belum ada resep tersimpan. Tambahkan resep di menu Resep terlebih dahulu!',
+                )}
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {(planner.recipesList ?? []).map((rec: RecipeItem) => (
+                  <button
+                    key={rec.id}
+                    type="button"
+                    onClick={() => {
+                      const newMeal: MealPlanItem = {
+                        id: `meal-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                        date: recipePickDate,
+                        category: recipePickSlot,
+                        name: rec.name,
+                        portions: 1,
+                        estimatedCost: 0,
+                        prepNotes: rec.steps,
+                        ingredients: rec.ingredients.map((i) => ({
+                          id: i.id,
+                          name: i.name,
+                          quantity: i.quantity || '1',
+                          unit: i.unit || '',
+                        })),
+                      };
+                      updatePlanner((prev) => {
+                        const nextMeals = [newMeal, ...(prev.mealPlanItems ?? [])];
+                        return {
+                          ...prev,
+                          mealPlanItems: nextMeals,
+                          meals: syncDashboardMeals(nextMeals),
+                        };
+                      });
+                      setRecipePickerOpen(false);
+                      setTransferNotice(
+                        tx(
+                          `Added "${rec.name}" to ${recipePickSlot}!`,
+                          `"${rec.name}" dimasukkan ke ${recipePickSlot}!`,
+                        ),
+                      );
+                      setTimeout(() => setTransferNotice(null), 3000);
+                    }}
+                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3 text-left transition hover:bg-[var(--bg-soft)]"
+                  >
+                    <div>
+                      <div className="text-sm font-bold text-[var(--ink-primary)]">{rec.name}</div>
+                      <div className="text-[11px] text-[var(--ink-secondary)]">
+                        {rec.category} · {rec.cookTime}
+                      </div>
+                    </div>
+                    <Plus className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
