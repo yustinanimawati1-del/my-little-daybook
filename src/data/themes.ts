@@ -82,4 +82,18 @@ export const FONT_PAIRINGS: FontPairingMeta[] = [
     bodyFont: 'DM Sans',
     description: 'Warm ink marker headings with crisp modern text',
   },
+  {
+    id: 'cormorant-plusjakarta',
+    name: 'Cormorant Garamond & Plus Jakarta',
+    handwrittenFont: 'Cormorant Garamond',
+    bodyFont: 'Plus Jakarta Sans',
+    description: 'Editorial elegant serif headings with clean aesthetic sans',
+  },
+  {
+    id: 'playfair-poppins',
+    name: 'Playfair Display & Poppins',
+    handwrittenFont: 'Playfair Display',
+    bodyFont: 'Poppins',
+    description: 'Classic luxury stationery serif with soft geometric body',
+  },
 ];

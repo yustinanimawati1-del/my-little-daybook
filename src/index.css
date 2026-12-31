@@ -22,6 +22,22 @@
   font-family: var(--font-hand);
 }
 
+/* 2-color top & bottom font effect following active theme */
+h1.font-hand,
+.font-hand-duotone {
+  background-image: linear-gradient(
+    180deg,
+    var(--accent-primary) 0%,
+    var(--accent-primary) 46%,
+    var(--accent-secondary) 54%,
+    var(--accent-secondary) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
 .font-round {
   font-family: var(--font-round);
 }

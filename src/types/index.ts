@@ -7,7 +7,12 @@ export type ThemeId =
   | 'burgundy-rose'
   | 'cloud-blue';
 
-export type FontPairingId = 'caveat-nunito' | 'patrick-quicksand' | 'kalam-dmsans';
+export type FontPairingId =
+  | 'caveat-nunito'
+  | 'patrick-quicksand'
+  | 'kalam-dmsans'
+  | 'cormorant-plusjakarta'
+  | 'playfair-poppins';
 
 export type FontSize = 'small' | 'medium' | 'large';
 

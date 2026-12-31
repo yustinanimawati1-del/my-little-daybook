@@ -163,7 +163,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <AvatarDoodle avatar={user?.avatar ?? 'bear'} size={36} className="shrink-0" />
               )}
               <div className="min-w-0">
-                <div className="font-hand whitespace-nowrap text-[22px] font-bold leading-none text-[var(--ink-primary)]">
+                <div className="font-hand font-hand-duotone whitespace-nowrap text-[22px] font-bold leading-none">
                   My Little Daybook
                 </div>
                 <div className="mt-0.5 truncate text-[11px] text-[var(--ink-secondary)]">

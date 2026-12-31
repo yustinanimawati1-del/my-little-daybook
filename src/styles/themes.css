@@ -214,6 +214,7 @@
 [data-dark='true'][data-theme='minimal-mono'] {
   --accent-primary: #e5e5e0;
   --accent-primary-soft: #333330;
+  --accent-secondary: #9ca3af;
 }
 
 [data-dark='true'][data-theme='burgundy-rose'] {
@@ -244,6 +245,18 @@
   --font-hand: 'Kalam', cursive;
   --font-round: 'DM Sans', sans-serif;
   --font-body: 'DM Sans', sans-serif;
+}
+
+[data-font-pairing='cormorant-plusjakarta'] {
+  --font-hand: 'Cormorant Garamond', Georgia, serif;
+  --font-round: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+[data-font-pairing='playfair-poppins'] {
+  --font-hand: 'Playfair Display', Georgia, serif;
+  --font-round: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
 }
 
 /* Font size scale */
