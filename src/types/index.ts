@@ -879,6 +879,7 @@ export interface MenuVisibilityPrefs {
 export type ContentPlatform =
   | 'Threads'
   | 'Instagram'
+  | 'Facebook'
   | 'TikTok'
   | 'YouTube'
   | 'Pinterest'

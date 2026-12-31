@@ -28,6 +28,7 @@ import { toLocalDateKey } from '../utils/dateUtils';
 const PLATFORMS: ContentPlatform[] = [
   'Threads',
   'Instagram',
+  'Facebook',
   'TikTok',
   'YouTube',
   'Pinterest',
@@ -52,6 +53,7 @@ const VIBES: ContentVibe[] = [
 const PLATFORM_COLORS: Record<ContentPlatform, string> = {
   Threads: '#E9E9E7',
   Instagram: '#FDE8EE',
+  Facebook: '#DCEBFF',
   TikTok: '#E6F1FA',
   YouTube: '#FFE8E6',
   Pinterest: '#FCE4EC',
@@ -60,6 +62,7 @@ const PLATFORM_COLORS: Record<ContentPlatform, string> = {
 
 const QUICK_LINKS: { name: string; url: string }[] = [
   { name: 'Instagram', url: 'https://www.instagram.com/' },
+  { name: 'Facebook', url: 'https://www.facebook.com/' },
   { name: 'Threads', url: 'https://www.threads.net/' },
   { name: 'TikTok', url: 'https://www.tiktok.com/' },
   { name: 'Pinterest', url: 'https://www.pinterest.com/' },
