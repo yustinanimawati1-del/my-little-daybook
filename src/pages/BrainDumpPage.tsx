@@ -121,7 +121,7 @@ export const BrainDumpPage: React.FC = () => {
   }, [items, filter]);
 
   return (
-    <div className="space-y-5">
+    <div className="collage-grid-paper space-y-5 rounded-3xl border border-[var(--border-paper)]/70 p-3 sm:p-5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">

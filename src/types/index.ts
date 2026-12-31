@@ -438,12 +438,21 @@ export interface BrainDumpItem {
 
 export type VisionCategory = 'career' | 'health' | 'finance' | 'travel' | 'self';
 
+export type VisionCardType = 'photo' | 'word' | 'affirmation' | 'target';
+
 export interface VisionCard {
   id: string;
+  type?: VisionCardType;
   title: string;
+  subtitle?: string;
   category: VisionCategory;
   color: string;
   imageDataUrl?: string;
+  targetMode?: 'savings' | 'countdown';
+  targetCurrent?: number;
+  targetGoal?: number;
+  targetCurrency?: string;
+  targetDate?: string;
   createdAt: string;
 }
 

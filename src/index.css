@@ -37,6 +37,49 @@
   background-size: 20px 20px;
 }
 
+/* Subtle 24px x 24px grid paper for Vision Board & Brain Dump */
+.collage-grid-paper {
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ink-primary) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ink-primary) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+[data-dark='true'] .collage-grid-paper {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ink-primary) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ink-primary) 6%, transparent) 1px,
+      transparent 1px
+    );
+}
+
+.vision-collage-card {
+  background-color: var(--card-pastel, var(--bg-card));
+}
+
+[data-dark='true'] .vision-collage-card {
+  background-color: color-mix(
+    in srgb,
+    var(--card-pastel, var(--bg-card)) 18%,
+    var(--bg-card)
+  );
+}
+
 /* Cozy paper card surface */
 .paper-card {
   background-color: var(--bg-card);
