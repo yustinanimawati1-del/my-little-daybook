@@ -438,7 +438,17 @@ export interface BrainDumpItem {
 
 export type VisionCategory = 'career' | 'health' | 'finance' | 'travel' | 'self';
 
-export type VisionCardType = 'photo' | 'word' | 'affirmation' | 'target';
+export type VisionCardType =
+  | 'photo'
+  | 'note'
+  | 'words'
+  | 'today-list'
+  | 'calendar'
+  | 'savings'
+  | 'countdown'
+  | 'affirmation'
+  | 'word'
+  | 'target';
 
 export interface VisionCard {
   id: string;

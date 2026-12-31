@@ -1,15 +1,19 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   CalendarClock,
+  CalendarDays,
   Check,
   ImagePlus,
   LayoutGrid,
   Link2,
+  ListChecks,
   Pencil,
+  PiggyBank,
   Plus,
   Quote,
   Sparkles,
-  Target,
+  StickyNote,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -21,8 +25,15 @@ import type {
   VisionCategory,
 } from '../types';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { toLocalDateKey } from '../utils/dateUtils';
 
-type VisionTypeFilter = 'all' | VisionCardType;
+type VisionFilterGroup =
+  | 'all'
+  | 'photo'
+  | 'notes-words'
+  | 'planner'
+  | 'word-aff'
+  | 'target';
 
 const VISION_CATEGORIES: { id: VisionCategory; en: string; idLabel: string }[] = [
   { id: 'self', en: 'Self', idLabel: 'Diri Sendiri' },
@@ -32,15 +43,24 @@ const VISION_CATEGORIES: { id: VisionCategory; en: string; idLabel: string }[] =
   { id: 'travel', en: 'Travel', idLabel: 'Liburan' },
 ];
 
-const CARD_TYPES: {
+interface ToolbarItem {
   id: VisionCardType;
-  en: string;
+  label: string;
   idLabel: string;
-}[] = [
-  { id: 'photo', en: 'Photo / Dream', idLabel: 'Foto Impian' },
-  { id: 'word', en: 'Word of the Year', idLabel: 'Word of the Year' },
-  { id: 'affirmation', en: 'Affirmation', idLabel: 'Afirmasi' },
-  { id: 'target', en: 'Target / Countdown', idLabel: 'Target' },
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  instant?: boolean;
+}
+
+const TOOLBAR_ITEMS: ToolbarItem[] = [
+  { id: 'photo', label: 'Photo', idLabel: 'Photo', icon: ImagePlus },
+  { id: 'note', label: 'Note', idLabel: 'Note', icon: StickyNote },
+  { id: 'words', label: 'Words', idLabel: 'Words', icon: Tag },
+  { id: 'today-list', label: "Today's List", idLabel: "Today's List", icon: ListChecks, instant: true },
+  { id: 'calendar', label: 'Calendar', idLabel: 'Calendar', icon: CalendarDays, instant: true },
+  { id: 'savings', label: 'Savings Goal', idLabel: 'Savings Goal', icon: PiggyBank },
+  { id: 'countdown', label: 'Countdown', idLabel: 'Countdown', icon: CalendarClock },
+  { id: 'affirmation', label: 'Affirmation', idLabel: 'Affirmation', icon: Quote },
+  { id: 'word', label: 'Word of the Year', idLabel: 'Word of the Year', icon: Sparkles },
 ];
 
 const VISION_COLORS = [
@@ -103,6 +123,27 @@ function formatNumber(n: number) {
   return new Intl.NumberFormat('id-ID').format(Math.max(0, Math.round(n)));
 }
 
+function isSavingsCard(card: VisionCard) {
+  const t = card.type ?? 'photo';
+  return t === 'savings' || (t === 'target' && card.targetMode !== 'countdown');
+}
+
+function isCountdownCard(card: VisionCard) {
+  const t = card.type ?? 'photo';
+  return t === 'countdown' || (t === 'target' && card.targetMode === 'countdown');
+}
+
+function matchesFilter(card: VisionCard, filter: VisionFilterGroup): boolean {
+  if (filter === 'all') return true;
+  const t = card.type ?? 'photo';
+  if (filter === 'photo') return t === 'photo';
+  if (filter === 'notes-words') return t === 'note' || t === 'words';
+  if (filter === 'planner') return t === 'today-list' || t === 'calendar';
+  if (filter === 'word-aff') return t === 'word' || t === 'affirmation';
+  if (filter === 'target') return isSavingsCard(card) || isCountdownCard(card);
+  return true;
+}
+
 export const VisionBoardPage: React.FC = () => {
   const { user, language, planner, updatePlanner } = useApp();
   const isId = language === 'id';
@@ -115,7 +156,7 @@ export const VisionBoardPage: React.FC = () => {
     affirmations: [],
   };
 
-  const [typeFilter, setTypeFilter] = useState<VisionTypeFilter>('all');
+  const [filterGroup, setFilterGroup] = useState<VisionFilterGroup>('all');
   const [editingId, setEditingId] = useState<string | null>(null);
 
   // Card form states
@@ -128,7 +169,6 @@ export const VisionBoardPage: React.FC = () => {
   const [imageUrlInput, setImageUrlInput] = useState('');
 
   // Target fields
-  const [targetMode, setTargetMode] = useState<'savings' | 'countdown'>('savings');
   const [targetCurrent, setTargetCurrent] = useState('');
   const [targetGoal, setTargetGoal] = useState('');
   const [targetCurrency, setTargetCurrency] = useState('Rp');
@@ -139,11 +179,64 @@ export const VisionBoardPage: React.FC = () => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const fileRef = useRef<HTMLInputElement | null>(null);
   const formRef = useRef<HTMLDivElement | null>(null);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   const filteredCards = useMemo(() => {
-    if (typeFilter === 'all') return vision.cards;
-    return vision.cards.filter((c) => (c.type ?? 'photo') === typeFilter);
-  }, [vision.cards, typeFilter]);
+    return vision.cards.filter((c) => matchesFilter(c, filterGroup));
+  }, [vision.cards, filterGroup]);
+
+  // Live data for Today's List & Mini Calendar widgets (no duplicate DB)
+  const todayKey = toLocalDateKey(new Date());
+  const todaysTasks = useMemo(() => {
+    const priorityRank = { high: 0, medium: 1, low: 2 };
+    return (planner.dailyTasks ?? [])
+      .filter((t) => t.date === todayKey)
+      .sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return priorityRank[a.priority] - priorityRank[b.priority];
+      })
+      .slice(0, 5);
+  }, [planner.dailyTasks, todayKey]);
+
+  const miniCal = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startsMonday = user?.firstDayOfWeek !== 'sunday';
+    const rawOffset = firstDay.getDay(); // 0=Sun..6=Sat
+    const leadingBlanks = startsMonday ? (rawOffset === 0 ? 6 : rawOffset - 1) : rawOffset;
+    const monthLabel = now.toLocaleDateString(isId ? 'id-ID' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+    const weekdays = startsMonday
+      ? isId
+        ? ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg']
+        : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+      : isId
+        ? ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb']
+        : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+    const eventDays = new Set<number>();
+    const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+    (planner.calendarEvents ?? []).forEach((ev) => {
+      if (ev.date.startsWith(prefix)) {
+        const d = Number(ev.date.slice(8, 10));
+        if (!Number.isNaN(d)) eventDays.add(d);
+      }
+    });
+
+    return {
+      monthLabel,
+      weekdays,
+      leadingBlanks,
+      daysInMonth,
+      todayDate: now.getDate(),
+      eventDays,
+    };
+  }, [planner.calendarEvents, user?.firstDayOfWeek, isId]);
 
   if (!user) return null;
 
@@ -178,8 +271,56 @@ export const VisionBoardPage: React.FC = () => {
     setTargetDate('');
   };
 
+  const handleToolbarClick = (item: ToolbarItem) => {
+    if (item.instant) {
+      const defaultTitle =
+        item.id === 'today-list'
+          ? isId
+            ? 'Prioritas Hari Ini'
+            : "Today's List"
+          : isId
+            ? 'Kalender Bulan Ini'
+            : 'Monthly Calendar';
+      const defaultColor =
+        item.id === 'today-list' ? VISION_COLORS[2].hex : VISION_COLORS[3].hex;
+      const newCard: VisionCard = {
+        id: `vc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: item.id,
+        title: defaultTitle,
+        category: 'self',
+        color: defaultColor,
+        createdAt: new Date().toISOString(),
+      };
+      updateVision((v) => ({
+        ...v,
+        cards: [newCard, ...v.cards],
+      }));
+      setFilterGroup('all');
+      notify(
+        isId
+          ? `Kartu ${item.idLabel} ditambahkan!`
+          : `${item.label} card added!`,
+      );
+      return;
+    }
+
+    setEditingId(null);
+    setCardType(item.id);
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.setTimeout(() => {
+      titleInputRef.current?.focus();
+    }, 180);
+  };
+
   const startEditCard = (card: VisionCard) => {
-    const resolvedType: VisionCardType = card.type ?? 'photo';
+    const rawType: VisionCardType = card.type ?? 'photo';
+    const resolvedType: VisionCardType =
+      rawType === 'target'
+        ? card.targetMode === 'countdown'
+          ? 'countdown'
+          : 'savings'
+        : rawType;
+
     setEditingId(card.id);
     setCardType(resolvedType);
     setCardTitle(card.title);
@@ -193,7 +334,6 @@ export const VisionBoardPage: React.FC = () => {
       setCardImage(undefined);
       setImageUrlInput(card.imageDataUrl ?? '');
     }
-    setTargetMode(card.targetMode ?? 'savings');
     setTargetCurrent(card.targetCurrent != null ? String(card.targetCurrent) : '');
     setTargetGoal(card.targetGoal != null ? String(card.targetGoal) : '');
     setTargetCurrency(card.targetCurrency ?? 'Rp');
@@ -224,6 +364,9 @@ export const VisionBoardPage: React.FC = () => {
     const resolvedImage =
       cardType === 'photo' ? cardImage || imageUrlInput.trim() || undefined : undefined;
 
+    const isSav = cardType === 'savings';
+    const isCnt = cardType === 'countdown';
+
     const payload: Omit<VisionCard, 'id' | 'createdAt'> = {
       type: cardType,
       title: trimmed,
@@ -231,23 +374,11 @@ export const VisionBoardPage: React.FC = () => {
       category: cardCategory,
       color: cardColor,
       imageDataUrl: resolvedImage,
-      targetMode: cardType === 'target' ? targetMode : undefined,
-      targetCurrent:
-        cardType === 'target' && targetMode === 'savings'
-          ? Math.max(0, Number(targetCurrent) || 0)
-          : undefined,
-      targetGoal:
-        cardType === 'target' && targetMode === 'savings'
-          ? Math.max(1, Number(targetGoal) || 1)
-          : undefined,
-      targetCurrency:
-        cardType === 'target' && targetMode === 'savings'
-          ? targetCurrency.trim() || 'Rp'
-          : undefined,
-      targetDate:
-        cardType === 'target' && targetMode === 'countdown'
-          ? targetDate || undefined
-          : undefined,
+      targetMode: isSav ? 'savings' : isCnt ? 'countdown' : undefined,
+      targetCurrent: isSav ? Math.max(0, Number(targetCurrent) || 0) : undefined,
+      targetGoal: isSav ? Math.max(1, Number(targetGoal) || 1) : undefined,
+      targetCurrency: isSav ? targetCurrency.trim() || 'Rp' : undefined,
+      targetDate: isCnt ? targetDate || undefined : undefined,
     };
 
     if (editingId) {
@@ -293,6 +424,15 @@ export const VisionBoardPage: React.FC = () => {
     }));
   };
 
+  const toggleDailyTaskFromBoard = (taskId: string) => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: (prev.dailyTasks ?? []).map((t) =>
+        t.id === taskId ? { ...t, completed: !t.completed } : t,
+      ),
+    }));
+  };
+
   const handleAddAffirmation = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = affirmationInput.trim();
@@ -320,10 +460,14 @@ export const VisionBoardPage: React.FC = () => {
     return isId ? found.idLabel : found.en;
   };
 
-  const getTypeLabel = (t: VisionCardType) => {
-    const found = CARD_TYPES.find((c) => c.id === t);
+  const getTypeLabel = (card: VisionCard) => {
+    const t = card.type ?? 'photo';
+    if (t === 'target') {
+      return card.targetMode === 'countdown' ? 'Countdown' : 'Savings Goal';
+    }
+    const found = TOOLBAR_ITEMS.find((i) => i.id === t);
     if (!found) return t;
-    return isId ? found.idLabel : found.en;
+    return isId ? found.idLabel : found.label;
   };
 
   const getCardBackground = (hex?: string) => {
@@ -337,10 +481,11 @@ export const VisionBoardPage: React.FC = () => {
     return VISION_COLORS[index % VISION_COLORS.length].tape;
   };
 
-  const countByType = (t: VisionTypeFilter) => {
-    if (t === 'all') return vision.cards.length;
-    return vision.cards.filter((c) => (c.type ?? 'photo') === t).length;
+  const countByGroup = (group: VisionFilterGroup) => {
+    return vision.cards.filter((c) => matchesFilter(c, group)).length;
   };
+
+  const showComposerFields = cardType !== 'today-list' && cardType !== 'calendar';
 
   return (
     <div className="collage-grid-paper space-y-5 rounded-3xl border border-[var(--border-paper)]/70 p-3 sm:p-5">
@@ -356,18 +501,55 @@ export const VisionBoardPage: React.FC = () => {
             </h1>
             <p className="mt-1 text-xs text-[var(--ink-secondary)]">
               {isId
-                ? 'Papan kolase impian, Word of the Year, afirmasi, dan targetmu.'
-                : 'Your cozy collage of dreams, Word of the Year, affirmations, and targets.'}
+                ? 'Papan kolase impian, catatan tempel, target, dan afirmasi harian.'
+                : 'Your cozy collage of dreams, sticky notes, targets, and affirmations.'}
             </p>
           </div>
         </div>
 
         {toast && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-800 shadow-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 texpy-1 text-xs font-bold text-emerald-800 shadow-xs">
             <Check className="h-3.5 w-3.5" />
             {toast}
           </span>
         )}
+      </div>
+
+      {/* Horizontal Scrollable Quick-Add Collage Toolbar */}
+      <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/90 p-2.5 shadow-xs">
+        <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          {isId ? 'Tambah Kartu Kolase (1 Klik)' : 'Quick Add Collage Card'}
+        </p>
+        <div
+          className="flex items-center gap-2 overflow-x-auto pb-1"
+          role="toolbar"
+          aria-label={isId ? 'Toolbar tambah kartu kolase' : 'Add collage card toolbar'}
+        >
+          {TOOLBAR_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isSelected = !item.instant && cardType === item.id && !editingId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleToolbarClick(item)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+                  isSelected
+                    ? 'bg-[var(--accent-primary)] text-white shadow-xs'
+                    : 'border border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
+                }`}
+              >
+                <Icon
+                  className={`h-3.5 w-3.5 ${
+                    isSelected ? 'text-white' : 'text-[var(--accent-primary)]'
+                  }`}
+                  strokeWidth={1.8}
+                />
+                <span>{isId ? item.idLabel : item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 1. Word of the Year Highlight Banner */}
@@ -423,9 +605,11 @@ export const VisionBoardPage: React.FC = () => {
                 ? isId
                   ? 'Edit Kartu Kolase'
                   : 'Edit Collage Card'
-                : isId
-                  ? 'Tambah ke Papan Kolase'
-                  : 'Add to Collage Board'}
+                : `${isId ? 'Buat Kartu' : 'Create Card'}: ${
+                    TOOLBAR_ITEMS.find((i) => i.id === cardType)?.[
+                      isId ? 'idLabel' : 'label'
+                    ] ?? 'Photo'
+                  }`}
             </h2>
             {editingId && (
               <button
@@ -439,50 +623,46 @@ export const VisionBoardPage: React.FC = () => {
             )}
           </div>
 
-          {/* 4 Card Type Selector */}
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {CARD_TYPES.map((ct) => {
-              const active = cardType === ct.id;
-              return (
-                <button
-                  key={ct.id}
-                  type="button"
-                  onClick={() => setCardType(ct.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-[var(--accent-primary)] text-white shadow-xs'
-                      : 'border border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]'
-                  }`}
-                >
-                  {isId ? ct.idLabel : ct.en}
-                </button>
-              );
-            })}
-          </div>
-
           <form onSubmit={handleSubmitCard} className="space-y-3">
             {/* Title + Category */}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <input
+                ref={titleInputRef}
                 type="text"
                 value={cardTitle}
                 onChange={(e) => setCardTitle(e.target.value)}
                 placeholder={
-                  cardType === 'word'
+                  cardType === 'note'
                     ? isId
-                      ? 'Kata utama (mis. Calm · Bloom)...'
-                      : 'Main word (e.g. Calm · Bloom)...'
-                    : cardType === 'affirmation'
+                      ? 'Judul atau isi catatan tempel...'
+                      : 'Sticky note title or text...'
+                    : cardType === 'words'
                       ? isId
-                        ? 'Tulis kalimat afirmasi atau quote...'
-                        : 'Write your affirmation or quote...'
-                      : cardType === 'target'
+                        ? '2–4 kata kunci (mis. Calm · Brave · Home)...'
+                        : '2–4 keywords (e.g. Calm · Brave · Home)...'
+                      : cardType === 'word'
                         ? isId
-                          ? 'Nama target (mis. Tabungan Liburan)...'
-                          : 'Target name (e.g. Vacation Fund)...'
-                        : isId
-                          ? 'Judul impian (foto tidak wajib)...'
-                          : 'Dream title (photo optional)...'
+                          ? '1 kata utama (mis. Bloom)...'
+                          : 'Main word (e.g. Bloom)...'
+                        : cardType === 'affirmation'
+                          ? isId
+                            ? 'Tulis kalimat afirmasi positif...'
+                            : 'Write a positive affirmation...'
+                          : cardType === 'savings'
+                            ? isId
+                              ? 'Nama target tabungan...'
+                              : 'Savings goal name...'
+                            : cardType === 'countdown'
+                              ? isId
+                                ? 'Nama momen / impian (mis. Menuju Kyoto)...'
+                                : 'Dream milestone (e.g. Trip to Kyoto)...'
+                              : cardType === 'today-list' || cardType === 'calendar'
+                                ? isId
+                                  ? 'Judul kartu...'
+                                  : 'Card title...'
+                                : isId
+                                  ? 'Judul impian (foto tidak wajib)...'
+                                  : 'Dream title (photo optional)...'
                 }
                 className="sm:col-span-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
@@ -499,100 +679,82 @@ export const VisionBoardPage: React.FC = () => {
               </select>
             </div>
 
-            {/* Optional Subtitle / Intention / Note for photo, word, affirmation */}
-            {cardType !== 'target' && (
+            {/* Optional Subtitle / Body */}
+            {showComposerFields && cardType !== 'savings' && cardType !== 'countdown' && (
               <input
                 type="text"
                 value={cardSubtitle}
                 onChange={(e) => setCardSubtitle(e.target.value)}
                 placeholder={
-                  cardType === 'word'
+                  cardType === 'note'
                     ? isId
-                      ? 'Kalimat niat tahun ini (opsional)...'
-                      : 'Yearly intention sentence (optional)...'
-                    : cardType === 'affirmation'
+                      ? 'Detail catatan tempel (opsional)...'
+                      : 'Extra sticky note details (optional)...'
+                    : cardType === 'words'
                       ? isId
-                        ? 'Catatan kecil / sumber quote (opsional)...'
-                        : 'Small note / author (optional)...'
-                      : isId
-                        ? 'Caption singkat di bawah kartu (opsional)...'
-                        : 'Short caption (optional)...'
+                        ? 'Catatan mood tahun ini (opsional)...'
+                        : 'Mood note for this year (optional)...'
+                      : cardType === 'word'
+                        ? isId
+                          ? 'Kalimat niat singkat tahun ini (opsional)...'
+                          : 'Short yearly intention (optional)...'
+                        : cardType === 'affirmation'
+                          ? isId
+                            ? 'Catatan kecil / sumber (opsional)...'
+                            : 'Small note / source (optional)...'
+                          : isId
+                            ? 'Caption singkat di bawah kartu (opsional)...'
+                            : 'Short caption (optional)...'
                 }
                 className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             )}
 
-            {/* Target-specific fields */}
-            {cardType === 'target' && (
-              <div className="space-y-2.5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)]/70 p-3">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setTargetMode('savings')}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
-                      targetMode === 'savings'
-                        ? 'bg-[var(--accent-secondary)] text-white'
-                        : 'border border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {isId ? 'Target Tabungan (Angka)' : 'Savings Progress'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTargetMode('countdown')}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
-                      targetMode === 'countdown'
-                        ? 'bg-[var(--accent-secondary)] text-white'
-                        : 'border border-[var(--border-paper)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {isId ? 'Countdown Tanggal Impian' : 'Dream Date Countdown'}
-                  </button>
-                </div>
-
-                {targetMode === 'savings' ? (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <input
-                      type="text"
-                      value={targetCurrency}
-                      onChange={(e) => setTargetCurrency(e.target.value)}
-                      placeholder="Rp / $"
-                      className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] outline-none"
-                    />
-                    <input
-                      type="number"
-                      min="0"
-                      value={targetCurrent}
-                      onChange={(e) => setTargetCurrent(e.target.value)}
-                      placeholder={isId ? 'Terkumpul (mis. 1500000)' : 'Current (e.g. 1500)'}
-                      className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
-                    />
-                    <input
-                      type="number"
-                      min="1"
-                      value={targetGoal}
-                      onChange={(e) => setTargetGoal(e.target.value)}
-                      placeholder={isId ? 'Target (mis. 4000000)' : 'Goal (e.g. 4000)'}
-                      className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="text-xs font-semibold text-[var(--ink-secondary)]">
-                      {isId ? 'Tanggal Impian:' : 'Dream Date:'}
-                    </label>
-                    <input
-                      type="date"
-                      value={targetDate}
-                      onChange={(e) => setTargetDate(e.target.value)}
-                      className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
-                    />
-                  </div>
-                )}
+            {/* Savings Goal Fields */}
+            {cardType === 'savings' && (
+              <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)]/70 p-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  value={targetCurrency}
+                  onChange={(e) => setTargetCurrency(e.target.value)}
+                  placeholder="Rp / $"
+                  className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] outline-none"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={targetCurrent}
+                  onChange={(e) => setTargetCurrent(e.target.value)}
+                  placeholder={isId ? 'Terkumpul (mis. 1500000)' : 'Saved (e.g. 1500)'}
+                  className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  value={targetGoal}
+                  onChange={(e) => setTargetGoal(e.target.value)}
+                  placeholder={isId ? 'Target (mis. 4000000)' : 'Goal (e.g. 4000)'}
+                  className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
+                />
               </div>
             )}
 
-            {/* Photo upload or URL (only for 'photo' type, completely optional) */}
+            {/* Countdown Fields */}
+            {cardType === 'countdown' && (
+              <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)]/70 p-3">
+                <label className="text-xs font-semibold text-[var(--ink-secondary)]">
+                  {isId ? 'Tanggal Impian:' : 'Dream Date:'}
+                </label>
+                <input
+                  type="date"
+                  value={targetDate}
+                  onChange={(e) => setTargetDate(e.target.value)}
+                  className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none"
+                />
+              </div>
+            )}
+
+            {/* Photo upload or URL (for 'photo' type, completely optional) */}
             {cardType === 'photo' && (
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
@@ -694,17 +856,18 @@ export const VisionBoardPage: React.FC = () => {
           [
             { id: 'all', en: 'All', idLabel: 'Semua' },
             { id: 'photo', en: 'Photo', idLabel: 'Foto' },
-            { id: 'word', en: 'Word of the Year', idLabel: 'Word of the Year' },
-            { id: 'affirmation', en: 'Affirmation', idLabel: 'Afirmasi' },
-            { id: 'target', en: 'Target', idLabel: 'Target' },
-          ] as { id: VisionTypeFilter; en: string; idLabel: string }[]
+            { id: 'notes-words', en: 'Note & Words', idLabel: 'Note & Words' },
+            { id: 'planner', en: 'Planner Widgets', idLabel: 'List & Kalender' },
+            { id: 'word-aff', en: 'Word & Affirmation', idLabel: 'Word & Afirmasi' },
+            { id: 'target', en: 'Targets', idLabel: 'Target' },
+          ] as { id: VisionFilterGroup; en: string; idLabel: string }[]
         ).map((f) => {
-          const active = typeFilter === f.id;
+          const active = filterGroup === f.id;
           return (
             <button
               key={f.id}
               type="button"
-              onClick={() => setTypeFilter(f.id)}
+              onClick={() => setFilterGroup(f.id)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 active
                   ? 'bg-[var(--accent-primary)] text-white shadow-xs'
@@ -719,7 +882,7 @@ export const VisionBoardPage: React.FC = () => {
                     : 'bg-[var(--bg-paper)] text-[var(--ink-muted)]'
                 }`}
               >
-                {countByType(f.id)}
+                {countByGroup(f.id)}
               </span>
             </button>
           );
@@ -742,8 +905,8 @@ export const VisionBoardPage: React.FC = () => {
             </p>
             <p className="mt-1 text-xs text-[var(--ink-secondary)]">
               {isId
-                ? 'Tambahkan kartu foto impian, Word of the Year, afirmasi, atau targetmu.'
-                : 'Add a photo dream card, Word of the Year, affirmation, or target above.'}
+                ? 'Klik salah satu tombol di toolbar atas untuk menambahkan kartu.'
+                : 'Click any button in the toolbar above to add a collage card.'}
             </p>
           </div>
         </StationeryCard>
@@ -756,18 +919,27 @@ export const VisionBoardPage: React.FC = () => {
             const tapeBg = getTapeColor(card.color, index);
             const showImage =
               cType === 'photo' && card.imageDataUrl && !failedImages[card.id];
+            const savCard = isSavingsCard(card);
+            const cntCard = isCountdownCard(card);
 
             const pct =
-              cType === 'target' && card.targetMode !== 'countdown' && card.targetGoal
+              savCard && card.targetGoal
                 ? Math.min(
                     100,
                     Math.round(((card.targetCurrent ?? 0) / Math.max(1, card.targetGoal)) * 100),
                   )
                 : 0;
-            const countdownLabel =
-              cType === 'target' && card.targetMode === 'countdown'
-                ? getTargetCountdown(card.targetDate, isId)
-                : null;
+            const countdownLabel = cntCard
+              ? getTargetCountdown(card.targetDate, isId)
+              : null;
+
+            const wordTokens =
+              cType === 'words'
+                ? card.title
+                    .split(/[·,•|]+/)
+                    .map((w) => w.trim())
+                    .filter(Boolean)
+                : [];
 
             return (
               <div
@@ -813,9 +985,14 @@ export const VisionBoardPage: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)]/90 px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-secondary)]">
                         {cType === 'word' && <Sparkles className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        {cType === 'words' && <Tag className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        {cType === 'note' && <StickyNote className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        {cType === 'today-list' && <ListChecks className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        {cType === 'calendar' && <CalendarDays className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
                         {cType === 'affirmation' && <Quote className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
-                        {cType === 'target' && <Target className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
-                        <span>{getTypeLabel(cType)}</span>
+                        {savCard && <PiggyBank className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        {cntCard && <CalendarClock className="h-2.5 w-2.5 text-[var(--accent-primary)]" />}
+                        <span>{getTypeLabel(card)}</span>
                       </span>
                       <span className="rounded-full bg-[var(--bg-card)]/75 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)]">
                         {getCategoryLabel(card.category)}
@@ -834,6 +1011,124 @@ export const VisionBoardPage: React.FC = () => {
                           </p>
                         )}
                       </div>
+                    ) : cType === 'words' ? (
+                      <div className="space-y-2 py-1">
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {(wordTokens.length > 0 ? wordTokens : [card.title]).map(
+                            (tok, i) => (
+                              <span
+                                key={`${tok}-${i}`}
+                                className="font-hand rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)]/90 px-3 py-0.5 text-lg font-bold text-[var(--ink-primary)]"
+                              >
+                                {tok}
+                              </span>
+                            ),
+                          )}
+                        </div>
+                        {card.subtitle && (
+                          <p className="text-center text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {card.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    ) : cType === 'note' ? (
+                      <div className="space-y-1.5 py-0.5">
+                        <p className="font-hand text-xl font-bold leading-snug text-[var(--ink-primary)]">
+                          {card.title}
+                        </p>
+                        {card.subtitle && (
+                          <p className="whitespace-pre-line text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {card.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    ) : cType === 'today-list' ? (
+                      <div className="space-y-2">
+                        <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+                          {card.title}
+                        </h3>
+                        {todaysTasks.length === 0 ? (
+                          <p className="rounded-xl border border-dashed border-[var(--border-paper)] bg-[var(--bg-card)]/70 px-3 py-2.5 text-xs text-[var(--ink-muted)]">
+                            {isId
+                              ? 'Belum ada tugas hari ini di Rencana Harian.'
+                              : 'No tasks for today in Daily Planner yet.'}
+                          </p>
+                        ) : (
+                          <ul className="space-y-1.5">
+                            {todaysTasks.map((task) => (
+                              <li key={task.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleDailyTaskFromBoard(task.id)}
+                                  className="flex w-full items-start gap-2 rounded-xl border border-[var(--border-paper)]/70 bg-[var(--bg-card)]/85 px-2.5 py-1.5 text-left text-xs transition hover:bg-[var(--bg-card)]"
+                                >
+                                  <span
+                                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
+                                      task.completed
+                                        ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary)] text-white'
+                                        : 'border-[var(--border-paper)] bg-[var(--bg-paper)]'
+                                    }`}
+                                  >
+                                    {task.completed && <Check className="h-2.5 w-2.5" />}
+                                  </span>
+                                  <span
+                                    className={`flex-1 leading-snug ${
+                                      task.completed
+                                        ? 'text-[var(--ink-muted)] line-through'
+                                        : 'text-[var(--ink-primary)]'
+                                    }`}
+                                  >
+                                    {task.title}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ) : cType === 'calendar' ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+                            {card.title}
+                          </h3>
+                          <span className="text-[11px] font-bold text-[var(--accent-primary)]">
+                            {miniCal.monthLabel}
+                          </span>
+                        </div>
+                        <div className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/85 p-2.5">
+                          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[var(--ink-muted)]">
+                            {miniCal.weekdays.map((wd) => (
+                              <span key={wd}>{wd}</span>
+                            ))}
+                          </div>
+                          <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+                            {Array.from({ length: miniCal.leadingBlanks }).map((_, i) => (
+                              <span key={`blank-${i}`} />
+                            ))}
+                            {Array.from({ length: miniCal.daysInMonth }).map((_, i) => {
+                              const day = i + 1;
+                              const isToday = day === miniCal.todayDate;
+                              const hasEvent = miniCal.eventDays.has(day);
+                              return (
+                                <span
+                                  key={day}
+                                  className={`relative flex h-6 items-center justify-center rounded-lg font-semibold ${
+                                    isToday
+                                      ? 'bg-[var(--accent-primary)] font-bold text-white'
+                                      : 'text-[var(--ink-primary)]'
+                                  }`}
+                                >
+                                  {day}
+                                  {hasEvent && !isToday && (
+                                    <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[var(--accent-primary)]" />
+                                  )}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
                     ) : cType === 'affirmation' ? (
                       <div className="py-1">
                         <p className="font-hand text-xl font-bold leading-snug text-[var(--ink-primary)]">
@@ -845,44 +1140,47 @@ export const VisionBoardPage: React.FC = () => {
                           </p>
                         )}
                       </div>
-                    ) : cType === 'target' ? (
+                    ) : savCard ? (
                       <div className="space-y-2.5">
                         <h3 className="text-sm font-bold leading-snug text-[var(--ink-primary)]">
                           {card.title}
                         </h3>
-                        {card.targetMode === 'countdown' ? (
-                          <div className="flex items-center justify-between rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/85 px-3 py-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
-                              <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                              <span>{card.targetDate || (isId ? 'Belum diatur' : 'No date')}</span>
+                        <div className="space-y-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/85 p-2.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-bold text-[var(--ink-primary)]">
+                              {card.targetCurrency ?? 'Rp'} {formatNumber(card.targetCurrent ?? 0)}
                             </span>
-                            {countdownLabel && (
-                              <span className="rounded-full bg-[var(--accent-primary-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
-                                {countdownLabel}
-                              </span>
-                            )}
+                            <span className="text-[11px] text-[var(--ink-secondary)]">
+                              / {card.targetCurrency ?? 'Rp'} {formatNumber(card.targetGoal ?? 0)}
+                            </span>
                           </div>
-                        ) : (
-                          <div className="space-y-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/85 p-2.5">
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-bold text-[var(--ink-primary)]">
-                                {card.targetCurrency ?? 'Rp'} {formatNumber(card.targetCurrent ?? 0)}
-                              </span>
-                              <span className="text-[11px] text-[var(--ink-secondary)]">
-                                / {card.targetCurrency ?? 'Rp'} {formatNumber(card.targetGoal ?? 0)}
-                              </span>
-                            </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-paper)]">
-                              <div
-                                className="h-full rounded-full bg-[var(--accent-primary)] transition-all"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <p className="text-right text-[10px] font-bold text-[var(--accent-primary)]">
-                              {pct}%
-                            </p>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-paper)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--accent-primary)] transition-all"
+                              style={{ width: `${pct}%` }}
+                            />
                           </div>
-                        )}
+                          <p className="text-right text-[10px] font-bold text-[var(--accent-primary)]">
+                            {pct}%
+                          </p>
+                        </div>
+                      </div>
+                    ) : cntCard ? (
+                      <div className="space-y-2.5">
+                        <h3 className="text-sm font-bold leading-snug text-[var(--ink-primary)]">
+                          {card.title}
+                        </h3>
+                        <div className="flex items-center justify-between rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/85 px-3 py-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                            <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                            <span>{card.targetDate || (isId ? 'Belum diatur' : 'No date')}</span>
+                          </span>
+                          {countdownLabel && (
+                            <span className="rounded-full bg-[var(--accent-primary-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
+                              {countdownLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <div>
