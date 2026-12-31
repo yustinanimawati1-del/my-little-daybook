@@ -260,6 +260,11 @@ export interface CalendarEvent {
   notes?: string;
 }
 
+export interface CalendarDayExtra {
+  icon?: string;
+  photoDataUrl?: string;
+}
+
 export type GoalTerm = 'short' | 'medium' | 'long';
 export type GoalStatus = 'not_started' | 'in_progress' | 'completed' | 'paused';
 
@@ -626,6 +631,7 @@ export interface PlannerSnapshot {
   dailyTasks?: DailyTask[];
   dailyJournals?: Record<string, DailyJournalEntry>;
   calendarEvents?: CalendarEvent[];
+  calendarDayExtras?: Record<string, CalendarDayExtra>;
   goalItems?: GoalItem[];
   habitItems?: HabitItem[];
   // Phase 3 full stores

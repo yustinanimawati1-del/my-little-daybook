@@ -463,6 +463,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       dailyTasks: existing.dailyTasks ?? initial.dailyTasks,
       dailyJournals: existing.dailyJournals ?? initial.dailyJournals,
       calendarEvents: existing.calendarEvents ?? initial.calendarEvents,
+      calendarDayExtras: existing.calendarDayExtras ?? initial.calendarDayExtras,
       goalItems: existing.goalItems ?? initial.goalItems,
       habitItems: existing.habitItems ?? initial.habitItems,
       mealPlanItems: existing.mealPlanItems ?? initial.mealPlanItems,

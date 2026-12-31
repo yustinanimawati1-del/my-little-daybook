@@ -1,19 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   ChevronLeft,
   ChevronRight,
   Edit3,
   Globe,
+  ImagePlus,
   Plus,
   Repeat,
+  SmilePlus,
   Trash2,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { pickText } from '../i18n/translations';
 import { fetchCountryHolidays } from '../services/holidayService';
-import type { CalendarEvent, CalendarEventCategory, RecurrenceRule } from '../types';
+import type {
+  CalendarDayExtra,
+  CalendarEvent,
+  CalendarEventCategory,
+  RecurrenceRule,
+} from '../types';
 import {
   addDays,
   formatDateByPreference,
@@ -25,6 +32,53 @@ import { CloudDoodle, FlowerDoodle, StarDoodle } from '../components/doodles/Doo
 import { StationeryCard } from '../components/ui/StationeryCard';
 
 type CalendarView = 'month' | 'week' | 'day' | 'year';
+
+const DAY_ICONS = [
+  '⭐',
+  '💖',
+  '🎂',
+  '☕',
+  '🌸',
+  '✈️',
+  '☀️',
+  '🌙',
+  '✨',
+  '📚',
+  '🛍️',
+  '🎵',
+  '🍀',
+  '🎀',
+  '😊',
+  '🎉',
+];
+
+async function compressDayPhoto(file: File, maxWidth = 240): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas not supported'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
 
 const EVENT_CATEGORIES: { id: CalendarEventCategory; label: string; idLabel: string; color: string }[] = [
   { id: 'personal', label: 'Personal', idLabel: 'Pribadi', color: '#F7B7C8' },
@@ -43,6 +97,10 @@ export const CalendarPage: React.FC = () => {
   const [holidaysSupported, setHolidaysSupported] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [dayDetailOpen, setDayDetailOpen] = useState(false);
+  const [iconPickerDate, setIconPickerDate] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   // Event form state
   const [title, setTitle] = useState('');
@@ -75,6 +133,7 @@ export const CalendarPage: React.FC = () => {
   if (!user) return null;
 
   const userEvents = planner.calendarEvents ?? [];
+  const dayExtras = planner.calendarDayExtras ?? {};
   const events = showCountryHolidays ? [...userEvents, ...countryHolidays] : userEvents;
   const todayKey = toLocalDateKey(new Date());
   const showDoodles = user.showDoodles && user.theme !== 'minimal-mono' && user.theme !== 'burgundy-rose' && user.theme !== 'cloud-blue';
@@ -86,6 +145,43 @@ export const CalendarPage: React.FC = () => {
     () => getEventsForDate(cursorDate),
     [events, cursorDate],
   );
+
+  const updateDayExtra = (dateKey: string, patch: Partial<CalendarDayExtra>) => {
+    updatePlanner((prev) => {
+      const currentExtras = prev.calendarDayExtras ?? {};
+      const existing = currentExtras[dateKey] ?? {};
+      const merged: CalendarDayExtra = { ...existing, ...patch };
+      if (!merged.icon && !merged.photoDataUrl) {
+        const rest = { ...currentExtras };
+        delete rest[dateKey];
+        return { ...prev, calendarDayExtras: rest };
+      }
+      return {
+        ...prev,
+        calendarDayExtras: {
+          ...currentExtras,
+          [dateKey]: merged,
+        },
+      };
+    });
+  };
+
+  const handleDayPhotoSelect = async (
+    dateKey: string,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      const compressed = await compressDayPhoto(file, 240);
+      updateDayExtra(dateKey, { photoDataUrl: compressed });
+    } catch {
+      setPhotoError(tx('Could not process photo.', 'Gagal memproses foto.'));
+    } finally {
+      if (photoInputRef.current) photoInputRef.current.value = '';
+    }
+  };
 
   const openNewEvent = (targetDate = cursorDate) => {
     setEditingId(null);
@@ -287,63 +383,124 @@ export const CalendarPage: React.FC = () => {
 
       {/* MONTHLY VIEW */}
       {view === 'month' && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <StationeryCard className="lg:col-span-2">
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[var(--ink-muted)]">
+        <div className="space-y-5">
+          <StationeryCard className="p-2.5 sm:p-4 lg:p-5">
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-[var(--ink-muted)] sm:gap-2">
               {weekdayHeaders.map((h) => (
                 <div key={h} className="py-1.5">
                   {h}
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
               {Array.from({ length: startOffset }).map((_, i) => (
-                <div key={`pad-${i}`} className="min-h-[68px] rounded-xl bg-[var(--bg-page)]/50" />
+                <div
+                  key={`pad-${i}`}
+                  className="min-h-[76px] rounded-xl border border-transparent bg-[var(--bg-page)]/45 sm:min-h-[92px] sm:rounded-2xl lg:min-h-[112px]"
+                />
               ))}
               {Array.from({ length: daysInMonth }).map((_, idx) => {
                 const dayNum = idx + 1;
                 const dKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
                 const dayEvents = getEventsForDate(dKey);
+                const extra = dayExtras[dKey];
                 const isSelected = dKey === cursorDate;
                 const isToday = dKey === todayKey;
+                const maxPills = extra?.photoDataUrl ? 2 : 3;
 
                 return (
-                  <button
+                  <div
                     key={dKey}
-                    type="button"
-                    onClick={() => setCursorDate(dKey)}
-                    className={`flex min-h-[68px] flex-col items-start rounded-xl border p-1.5 text-left transition ${
-                      isSelected
-                        ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)]'
-                        : 'border-[var(--border-paper)] bg-[var(--bg-paper)] hover:bg-[var(--bg-soft)]/50'
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setCursorDate(dKey);
+                      setPhotoError(null);
+                      setDayDetailOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setCursorDate(dKey);
+                        setPhotoError(null);
+                        setDayDetailOpen(true);
+                      }
+                    }}
+                    className={`group relative flex min-h-[76px] cursor-pointer flex-col items-stretch overflow-hidden rounded-xl border p-1 text-left transition sm:min-h-[92px] sm:rounded-2xl sm:p-2 lg:min-h-[112px] ${
+                      isToday
+                        ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)]/70 ring-1 ring-[var(--accent-primary)]/35'
+                        : isSelected
+                          ? 'border-[var(--accent-primary)]/80 bg-[var(--bg-soft)]/45'
+                          : 'border-[var(--border-paper)] bg-[var(--bg-paper)] hover:bg-[var(--bg-soft)]/40'
                     }`}
                   >
-                    <span
-                      className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
-                        isToday
-                          ? 'bg-[var(--accent-primary)] text-white'
-                          : 'text-[var(--ink-primary)]'
+                    {/* Top row: Date number (left) + Quick Icon button (right) */}
+                    <div className="flex min-w-0 items-center justify-between gap-0.5 sm:gap-1">
+                      <span
+                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold sm:h-6 sm:w-6 sm:text-xs ${
+                          isToday
+                            ? 'bg-[var(--accent-primary)] text-white shadow-2xs'
+                            : 'text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {dayNum}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIconPickerDate(dKey);
+                        }}
+                        aria-label={tx(`Choose icon for ${dKey}`, `Pilih ikon tanggal ${dKey}`)}
+                        title={tx('Pick day icon', 'Pilih ikon tanggal')}
+                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition sm:h-6 sm:w-6 ${
+                          extra?.icon
+                            ? 'bg-[var(--bg-card)]/80 text-xs leading-none shadow-2xs hover:scale-110 sm:text-base'
+                            : 'text-[var(--ink-muted)] opacity-35 hover:bg-[var(--bg-card)] hover:opacity-100 group-hover:opacity-75'
+                        }`}
+                      >
+                        {extra?.icon ? (
+                          <span>{extra.icon}</span>
+                        ) : (
+                          <SmilePlus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Event Pills (max 2-3 compact lines + "+X lainnya") */}
+                    <div
+                      className={`mt-1 w-full space-y-0.5 ${
+                        extra?.photoDataUrl ? 'pr-7 sm:pr-9' : ''
                       }`}
                     >
-                      {dayNum}
-                    </span>
-                    <div className="mt-1 w-full space-y-0.5">
-                      {dayEvents.slice(0, 2).map((ev) => (
+                      {dayEvents.slice(0, maxPills).map((ev) => (
                         <div
                           key={ev.id}
-                          className="truncate rounded px-1 py-0.5 text-[10px] font-semibold text-[var(--ink-primary)]"
+                          className="truncate rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-[#3A2E32]"
                           style={{ backgroundColor: ev.color }}
+                          title={ev.title}
                         >
                           {ev.title}
                         </div>
                       ))}
-                      {dayEvents.length > 2 && (
-                        <div className="text-[10px] font-bold text-[var(--ink-muted)]">
-                          +{dayEvents.length - 2} {tx('more', 'lainnya')}
+                      {dayEvents.length > maxPills && (
+                        <div className="px-0.5 text-[10px] font-bold text-[var(--ink-muted)]">
+                          +{dayEvents.length - maxPills} {tx('more', 'lainnya')}
                         </div>
                       )}
                     </div>
-                  </button>
+
+                    {/* Optional Small Photo Thumbnail in Bottom-Right */}
+                    {extra?.photoDataUrl && (
+                      <img
+                        src={extra.photoDataUrl}
+                        alt=""
+                        loading="lazy"
+                        className="pointer-events-none absolute right-1.5 bottom-1.5 h-6 w-6 rounded-lg border border-white/80 object-cover shadow-xs sm:h-8 sm:w-8"
+                      />
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -803,6 +960,288 @@ export const CalendarPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Icon Picker Modal */}
+      {iconPickerDate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+          onClick={() => setIconPickerDate(null)}
+        >
+          <div
+            className="paper-card w-full max-w-xs p-4 sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h3 className="font-hand text-xl font-bold text-[var(--ink-primary)]">
+                  {tx('Pick a Day Icon', 'Pilih Ikon Tanggal')}
+                </h3>
+                <p className="text-[11px] text-[var(--ink-muted)]">
+                  {formatDateByPreference(iconPickerDate, user.dateFormat)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIconPickerDate(null)}
+                aria-label="Close icon picker"
+                className="rounded-full border border-[var(--border-paper)] p-1 text-[var(--ink-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {DAY_ICONS.map((emoji) => {
+                const isSelectedIcon = dayExtras[iconPickerDate]?.icon === emoji;
+                return (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => {
+                      updateDayExtra(iconPickerDate, { icon: emoji });
+                      setIconPickerDate(null);
+                    }}
+                    className={`flex h-11 items-center justify-center rounded-xl border text-xl transition hover:scale-105 ${
+                      isSelectedIcon
+                        ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)] ring-2 ring-[var(--accent-primary)]/30'
+                        : 'border-[var(--border-paper)] bg-[var(--bg-paper)] hover:bg-[var(--bg-soft)]/60'
+                    }`}
+                  >
+                    {emoji}
+                  </button>
+                );
+              })}
+            </div>
+
+            {dayExtras[iconPickerDate]?.icon && (
+              <button
+                type="button"
+                onClick={() => {
+                  updateDayExtra(iconPickerDate, { icon: undefined });
+                  setIconPickerDate(null);
+                }}
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{tx('Remove Icon', 'Hapus Ikon')}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Day Detail Modal */}
+      {dayDetailOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/35 p-4"
+          onClick={() => setDayDetailOpen(false)}
+        >
+          <div
+            className="paper-card max-h-[88vh] w-full max-w-lg overflow-y-auto p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                {dayExtras[cursorDate]?.icon && (
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)] text-xl">
+                    {dayExtras[cursorDate]?.icon}
+                  </span>
+                )}
+                <div>
+                  <h2 className="font-hand text-2xl font-bold leading-none text-[var(--ink-primary)]">
+                    {formatDateByPreference(cursorDate, user.dateFormat)}
+                  </h2>
+                  <p className="mt-1 text-xs font-semibold text-[var(--ink-muted)]">
+                    {cursorObj.toLocaleDateString(locale, { weekday: 'long' })}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDayDetailOpen(false)}
+                aria-label="Close day detail"
+                className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Day Icon Section */}
+            <div className="mb-4 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-bold text-[var(--ink-secondary)]">
+                  {tx('Day Icon', 'Ikon Tanggal')}
+                </span>
+                {dayExtras[cursorDate]?.icon && (
+                  <button
+                    type="button"
+                    onClick={() => updateDayExtra(cursorDate, { icon: undefined })}
+                    className="text-[11px] font-bold text-rose-600 hover:underline"
+                  >
+                    {tx('Remove Icon', 'Hapus Ikon')}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {DAY_ICONS.map((emoji) => {
+                  const active = dayExtras[cursorDate]?.icon === emoji;
+                  return (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => updateDayExtra(cursorDate, { icon: emoji })}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border text-base transition ${
+                        active
+                          ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)] ring-2 ring-[var(--accent-primary)]/30'
+                          : 'border-[var(--border-paper)] bg-[var(--bg-card)] hover:scale-105'
+                      }`}
+                    >
+                      {emoji}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Optional Small Photo Section */}
+            <div className="mb-4 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--ink-secondary)]">
+                  {tx('Small Photo (Optional)', 'Foto Kecil (Opsional)')}
+                </span>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
+                    <ImagePlus className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                    <span>
+                      {dayExtras[cursorDate]?.photoDataUrl
+                        ? tx('Replace Photo', 'Ganti Foto')
+                        : tx('Add Small Photo', 'Tambahkan Foto Kecil')}
+                    </span>
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleDayPhotoSelect(cursorDate, e)}
+                      className="sr-only"
+                    />
+                  </label>
+                  {dayExtras[cursorDate]?.photoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => updateDayExtra(cursorDate, { photoDataUrl: undefined })}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>{tx('Delete', 'Hapus Foto')}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              {photoError && (
+                <p className="mt-2 text-xs font-semibold text-rose-600">{photoError}</p>
+              )}
+              {dayExtras[cursorDate]?.photoDataUrl && (
+                <div className="mt-2.5 flex items-center gap-3">
+                  <img
+                    src={dayExtras[cursorDate]?.photoDataUrl}
+                    alt=""
+                    className="h-16 w-16 rounded-xl border border-[var(--border-paper)] object-cover shadow-xs"
+                  />
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    {tx(
+                      'Displayed as a small rounded thumbnail in the monthly cell.',
+                      'Ditampilkan sebagai thumbnail kecil di sudut bawah kotak tanggal.',
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Day Events Section */}
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-bold text-[var(--ink-secondary)]">
+                  {tx('Events on This Day', 'Agenda Hari Ini')} ({selectedDayEvents.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openNewEvent(cursorDate)}
+                  className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{tx('Add Event', 'Tambah Agenda')}</span>
+                </button>
+              </div>
+
+              {selectedDayEvents.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-4 text-center text-xs text-[var(--ink-muted)]">
+                  {tx('No events on this day.', 'Belum ada agenda di hari ini.')}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {selectedDayEvents.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-full"
+                            style={{ backgroundColor: ev.color }}
+                          />
+                          <span className="truncate text-xs font-bold text-[var(--ink-primary)]">
+                            {ev.title}
+                          </span>
+                        </div>
+                        {ev.id.startsWith('hol-') ? (
+                          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            {tx('Public', 'Libur Nasional')}
+                          </span>
+                        ) : (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openEditEvent(ev)}
+                              aria-label="Edit event"
+                              className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteEvent(ev.id)}
+                              aria-label="Delete event"
+                              className="rounded p-1 text-[var(--ink-muted)] hover:text-rose-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
+                        <span>
+                          {language === 'id'
+                            ? (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.idLabel ??
+                              ev.category)
+                            : (EVENT_CATEGORIES.find((c) => c.id === ev.category)?.label ??
+                              ev.category)}
+                        </span>
+                        <span>
+                          · {ev.allDay ? tx('All day', 'Seharian') : `${ev.startTime}–${ev.endTime}`}
+                        </span>
+                      </div>
+                      {ev.notes && (
+                        <p className="mt-1 text-[11px] text-[var(--ink-muted)]">{ev.notes}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

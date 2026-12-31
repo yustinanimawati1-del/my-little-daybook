@@ -48,6 +48,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     dailyTasks: [],
     dailyJournals: {},
     calendarEvents: [],
+    calendarDayExtras: {},
     goalItems: [],
     habitItems: [],
     mealPlanItems: [],
@@ -346,6 +347,14 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
         notes: 'Pick up a cute stationery gift card',
       },
     ],
+    calendarDayExtras: {
+      [today]: { icon: '☕' },
+      [tomorrow]: { icon: '🌸' },
+      [inThreeDays]: { icon: '🎂' },
+      [twoDaysAgo]: { icon: '📚' },
+      [addDays(today, 5)]: { icon: '✨' },
+      [addDays(today, -4)]: { icon: '💖' },
+    },
     goalItems: [
       {
         id: 'gol-1',
