@@ -26,8 +26,11 @@ export const SettingsPage: React.FC = () => {
     setFontSize,
     setCardDensity,
     setShowDoodles,
+    planner,
+    updatePlanner,
     logout,
   } = useApp();
+  const isId = language === 'id';
 
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
@@ -476,6 +479,77 @@ export const SettingsPage: React.FC = () => {
 
       {/* Export & Backup */}
       <ExportBackupCard />
+
+      {/* Menu Visibility ("Tampilkan Menu Sesuai Kebutuhan") */}
+      <StationeryCard>
+        <h2 className="font-round mb-1 text-base font-bold text-[var(--ink-primary)]">
+          {isId ? 'Tampilkan Menu Sesuai Kebutuhan' : 'Show Menus You Need'}
+        </h2>
+        <p className="mb-3 text-xs text-[var(--ink-secondary)]">
+          {isId
+            ? 'Sembunyikan menu opsional agar sidebar tetap rapi. Menu inti (Beranda, Rencana Harian, Kalender, Catatan, Pengaturan) selalu aktif.'
+            : 'Toggle optional menus on or off. Core menus (Home, Daily, Calendar, Notes, Settings) always stay visible.'}
+        </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(
+            [
+              { key: 'studentnotes', idLabel: 'Catatan Belajar (Student Notes)', enLabel: 'Student Notes' },
+              { key: 'kids', idLabel: 'Anak (Kids)', enLabel: 'Kids' },
+              { key: 'business', idLabel: 'Bisnis (Business)', enLabel: 'Business' },
+              { key: 'cycle', idLabel: 'Pelacak Siklus & Kehamilan', enLabel: 'Cycle & Pregnancy Tracker' },
+              { key: 'travel', idLabel: 'Travel Planner', enLabel: 'Travel Planner' },
+              { key: 'visionBrain', idLabel: 'Vision Board & Brain Dump', enLabel: 'Vision Board & Brain Dump' },
+            ] as const
+          ).map((item) => {
+            const vis = planner.menuVisibility ?? {
+              studentnotes: true,
+              kids: true,
+              business: true,
+              cycle: true,
+              travel: true,
+              visionBrain: true,
+            };
+            const enabled = vis[item.key] !== false;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() =>
+                  updatePlanner((prev) => {
+                    const cur = prev.menuVisibility ?? {
+                      studentnotes: true,
+                      kids: true,
+                      business: true,
+                      cycle: true,
+                      travel: true,
+                      visionBrain: true,
+                    };
+                    return {
+                      ...prev,
+                      menuVisibility: {
+                        ...cur,
+                        [item.key]: !enabled,
+                      },
+                    };
+                  })
+                }
+                className="flex min-h-[44px] items-center justify-between gap-2 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-left transition hover:bg-[var(--bg-soft)]/50"
+              >
+                <span className="text-xs font-bold text-[var(--ink-primary)]">
+                  {isId ? item.idLabel : item.enLabel}
+                </span>
+                <span
+                  className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${
+                    enabled ? 'bg-[var(--accent-primary)] justify-end' : 'bg-[var(--border-paper)] justify-start'
+                  }`}
+                >
+                  <span className="h-5 w-5 rounded-full bg-white shadow-xs" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </StationeryCard>
 
       {/* Account */}
       <StationeryCard>

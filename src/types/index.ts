@@ -45,6 +45,8 @@ export type NavSection =
   | 'chat'
   | 'bookjournal'
   | 'studentnotes'
+  | 'kids'
+  | 'business'
   | 'braindump'
   | 'vision'
   | 'focus'
@@ -695,6 +697,13 @@ export interface PlannerSnapshot {
   studentHomework?: StudentHomework[];
   studentGrades?: StudentGrade[];
   studentSeeded?: boolean;
+  // Kids, Business, Pregnancy & Menu Visibility
+  kidsProfiles?: KidProfile[];
+  kidsItems?: KidItem[];
+  businessProfile?: BusinessProfile;
+  businessTransactions?: BusinessTransaction[];
+  pregnancyData?: PregnancyData;
+  menuVisibility?: MenuVisibilityPrefs;
 }
 
 export type StudentPaperStyle = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell';
@@ -791,6 +800,72 @@ export interface StudentGrade {
   maxScore?: number;
   weight?: number;
   date: string;
+}
+
+export interface KidProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  birthDate: string; // YYYY-MM-DD
+  starCount: number;
+  rewardGoal: string;
+  createdAt: string;
+}
+
+export type KidItemType = 'appointment' | 'school' | 'quote' | 'routine';
+
+export interface KidItem {
+  id: string;
+  kidId: string;
+  type: KidItemType;
+  title: string;
+  date?: string;
+  time?: string;
+  completed?: boolean;
+  notes?: string;
+}
+
+export interface BusinessProfile {
+  shopName: string;
+  monthlyTarget: number;
+}
+
+export type BusinessTransactionType = 'sale' | 'expense';
+
+export interface BusinessTransaction {
+  id: string;
+  type: BusinessTransactionType;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  totalAmount: number;
+  date: string; // YYYY-MM-DD
+  platformOrNote?: string;
+}
+
+export interface HospitalBagItem {
+  id: string;
+  title: string;
+  packed: boolean;
+}
+
+export interface PregnancyData {
+  mode: 'cycle' | 'pregnancy';
+  lmpDate?: string;
+  dueDate?: string;
+  kickLogs: Record<string, number>;
+  hospitalBag: HospitalBagItem[];
+  doctorNotes: string;
+}
+
+export interface MenuVisibilityPrefs {
+  studentnotes: boolean;
+  kids: boolean;
+  business: boolean;
+  cycle: boolean;
+  travel: boolean;
+  visionBrain: boolean;
 }
 
 

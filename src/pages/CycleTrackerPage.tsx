@@ -19,6 +19,7 @@ import { pickText } from '../i18n/translations';
 import type { CycleDayLog, CycleFlowLevel, CycleTrackerData, ThemeId } from '../types';
 import { addDays, formatDateByPreference, toLocalDateKey } from '../utils/dateUtils';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { PregnancyModePanel } from '../components/cycle/PregnancyModePanel';
 
 const THEME_FOLDER_MAP: Record<ThemeId, string> = {
   'pastel-kawaii': 'cozy-bakery-bear',
@@ -341,9 +342,54 @@ export const CycleTrackerPage: React.FC = () => {
   };
 
   const recentPeriods = [...episodes].reverse().slice(0, 5);
+  const trackerMode = planner.pregnancyData?.mode ?? 'cycle';
+  const setTrackerMode = (mode: 'cycle' | 'pregnancy') => {
+    updatePlanner((prev) => ({
+      ...prev,
+      pregnancyData: {
+        ...(prev.pregnancyData ?? {
+          mode,
+          kickLogs: {},
+          hospitalBag: [],
+          doctorNotes: '',
+        }),
+        mode,
+      },
+    }));
+  };
 
   return (
     <div className="space-y-5">
+      {/* Mode Switcher: Siklus | Kehamilan */}
+      <div className="inline-flex rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] p-1 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setTrackerMode('cycle')}
+          className={`min-h-[40px] rounded-full px-4 text-xs font-bold transition ${
+            trackerMode === 'cycle'
+              ? 'bg-[var(--accent-primary)] text-white shadow-2xs'
+              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+          }`}
+        >
+          {tx('Cycle', 'Siklus')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTrackerMode('pregnancy')}
+          className={`min-h-[40px] rounded-full px-4 text-xs font-bold transition ${
+            trackerMode === 'pregnancy'
+              ? 'bg-[var(--accent-primary)] text-white shadow-2xs'
+              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+          }`}
+        >
+          {tx('Pregnancy / Baby', 'Kehamilan')}
+        </button>
+      </div>
+
+      {trackerMode === 'pregnancy' ? (
+        <PregnancyModePanel />
+      ) : (
+        <>
       {/* 1. Cycle Summary Card */}
       <StationeryCard washi washiColor="var(--accent-primary-soft)">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -910,6 +956,8 @@ export const CycleTrackerPage: React.FC = () => {
           </div>
         )}
       </StationeryCard>
+        </>
+      )}
     </div>
   );
 };

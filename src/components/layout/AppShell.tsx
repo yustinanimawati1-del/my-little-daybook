@@ -15,6 +15,7 @@ import {
   FileText,
   Gift,
   GraduationCap,
+  Heart,
   Home,
   LayoutGrid,
   LogOut,
@@ -30,6 +31,7 @@ import {
   ShoppingBasket,
   Sparkles,
   Sprout,
+  Store,
   Sun,
   Target,
   Timer,
@@ -73,6 +75,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'reading', label: 'Reading List', shortLabel: 'Reading', icon: BookOpen, group: 'life' },
   { id: 'occasions', label: 'Occasions', shortLabel: 'Occasions', icon: Gift, group: 'life' },
   { id: 'cycle', label: 'Cycle Tracker', shortLabel: 'Cycle', icon: Droplets, group: 'life' },
+  { id: 'kids', label: 'Kids', shortLabel: 'Kids', icon: Heart, group: 'life' },
+  { id: 'business', label: 'Business', shortLabel: 'Biz', icon: Store, group: 'life' },
   { id: 'growth', label: 'Growth Garden', shortLabel: 'Garden', icon: Sprout, group: 'life' },
   { id: 'reminders', label: 'Reminders', shortLabel: 'Reminders', icon: Bell, group: 'life' },
   { id: 'trash', label: 'Trash', shortLabel: 'Trash', icon: Trash2, group: 'life' },
@@ -91,6 +95,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     exitDemoMode,
     language,
     t,
+    planner,
     activeSection,
     setActiveSection,
     syncStatus,
@@ -107,6 +112,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [themePopoverOpen, setThemePopoverOpen] = useState(false);
+
+  const isNavVisible = (id: NavSection): boolean => {
+    const vis = planner.menuVisibility;
+    if (!vis) return true;
+    if (id === 'studentnotes') return vis.studentnotes !== false;
+    if (id === 'kids') return vis.kids !== false;
+    if (id === 'business') return vis.business !== false;
+    if (id === 'cycle') return vis.cycle !== false;
+    if (id === 'travel') return vis.travel !== false;
+    if (id === 'vision' || id === 'braindump') return vis.visionBrain !== false;
+    return true;
+  };
 
   const isMinimalMono = user?.theme === 'minimal-mono';
   const isBurgundyRose = user?.theme === 'burgundy-rose';
@@ -197,7 +214,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3" aria-label="Main navigation">
           {sidebarCollapsed ? (
             <div className="space-y-1">
-              {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
+              {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && isNavVisible(item.id)).map((item) => {
                 const Icon = item.icon;
                 const active = activeSection === item.id;
                 const label = t(`nav.${item.id}`);
@@ -225,7 +242,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           ) : (
             <>
               <div className="grid grid-cols-2 gap-1.5">
-                {NAV_ITEMS.filter((item) => item.group === 'main' && (!item.adminOnly || isAdmin)).map(
+                {NAV_ITEMS.filter(
+                  (item) => item.group === 'main' && (!item.adminOnly || isAdmin) && isNavVisible(item.id),
+                ).map(
                   (item) => {
                     const Icon = item.icon;
                     const active = activeSection === item.id;
@@ -260,7 +279,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {NAV_ITEMS.filter(
-                    (item) => item.group === 'life' && (!item.adminOnly || isAdmin),
+                    (item) => item.group === 'life' && (!item.adminOnly || isAdmin) && isNavVisible(item.id),
                   ).map((item) => {
                     const Icon = item.icon;
                     const active = activeSection === item.id;
@@ -577,7 +596,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
             <div className="grid grid-cols-2 gap-2.5">
               {NAV_ITEMS.filter(
-                (i) => !MOBILE_PRIMARY.includes(i.id) && (!i.adminOnly || isAdmin),
+                (i) => !MOBILE_PRIMARY.includes(i.id) && (!i.adminOnly || isAdmin) && isNavVisible(i.id),
               ).map((item) => {
                 const Icon = item.icon;
                 const active = activeSection === item.id;

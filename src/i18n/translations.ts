@@ -14,6 +14,8 @@ export type TranslationKey =
   | 'nav.chat'
   | 'nav.bookjournal'
   | 'nav.studentnotes'
+  | 'nav.kids'
+  | 'nav.business'
   | 'nav.braindump'
   | 'nav.vision'
   | 'nav.focus'
@@ -203,6 +205,8 @@ const EN: Record<TranslationKey, string> = {
   'nav.chat': 'Chat Planner',
   'nav.bookjournal': 'Book Journal',
   'nav.studentnotes': 'Student Notes',
+  'nav.kids': 'Kids',
+  'nav.business': 'Business',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
   'nav.focus': 'Focus Timer',
@@ -393,6 +397,8 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.chat': 'Chat Planner',
   'nav.bookjournal': 'Jurnal Buku',
   'nav.studentnotes': 'Catatan Belajar',
+  'nav.kids': 'Anak',
+  'nav.business': 'Bisnis',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
   'nav.focus': 'Fokus',
