@@ -441,6 +441,23 @@ export interface BrainDumpItem {
   createdAt: string;
 }
 
+export type BrainDumpPalette =
+  | 'cream'
+  | 'blush'
+  | 'sage'
+  | 'lavender'
+  | 'butter'
+  | 'sky'
+  | 'gingham';
+
+export interface BrainDumpMap {
+  id: string;
+  title: string;
+  palette: BrainDumpPalette;
+  cards: BrainDumpItem[];
+  createdAt: string;
+}
+
 export type VisionCategory = 'career' | 'health' | 'finance' | 'travel' | 'self';
 
 export type VisionCardType =
@@ -656,6 +673,7 @@ export interface PlannerSnapshot {
   cycleTracker?: CycleTrackerData;
   // Brain Dump & Vision Board
   brainDumpItems?: BrainDumpItem[];
+  brainDumpMaps?: BrainDumpMap[];
   visionBoard?: VisionBoardData;
   // Focus, Travel, Reading, Occasions, Recipes
   focusSessionsCompleted?: number;

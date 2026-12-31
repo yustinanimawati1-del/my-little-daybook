@@ -474,6 +474,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       reminderItems: existing.reminderItems ?? initial.reminderItems,
       cycleTracker: existing.cycleTracker ?? initial.cycleTracker,
       brainDumpItems: existing.brainDumpItems ?? initial.brainDumpItems,
+      brainDumpMaps: existing.brainDumpMaps ?? initial.brainDumpMaps,
       visionBoard: existing.visionBoard ?? initial.visionBoard,
       focusSessionsCompleted: existing.focusSessionsCompleted ?? initial.focusSessionsCompleted,
       travelTrips: existing.travelTrips ?? initial.travelTrips,
