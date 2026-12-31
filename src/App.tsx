@@ -29,6 +29,7 @@ import { ReadingListPage } from './pages/ReadingListPage';
 import { RecipesPage } from './pages/RecipesPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { StudentNotesPage } from './pages/StudentNotesPage';
 import { TrashPage } from './pages/TrashPage';
 import { TravelPlannerPage } from './pages/TravelPlannerPage';
 import { VisionBoardPage } from './pages/VisionBoardPage';
@@ -72,6 +73,7 @@ const AppContent: React.FC = () => {
       {activeSection === 'notes' && <NotesPage />}
       {activeSection === 'chat' && <ChatPlannerPage />}
       {activeSection === 'bookjournal' && <BookJournalPage />}
+      {activeSection === 'studentnotes' && <StudentNotesPage />}
       {activeSection === 'braindump' && <BrainDumpPage />}
       {activeSection === 'vision' && <VisionBoardPage />}
       {activeSection === 'focus' && <FocusTimerPage />}

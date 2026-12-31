@@ -2,6 +2,7 @@ import type { DashboardWidgetId, PlannerSnapshot } from '../types';
 import { addDays, toLocalDateKey } from '../utils/dateUtils';
 import parisCover from '../assets/travel/paris.jpg';
 import kyotoCover from '../assets/travel/kyoto.jpg';
+import { createSampleStudentData } from './studentSampleData';
 
 export const DEFAULT_WIDGET_ORDER: DashboardWidgetId[] = [
   'schedule',
@@ -78,6 +79,12 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     recipesList: [],
     bookJournalEntries: [],
     chatMessages: [],
+    studentFolders: [],
+    studentNotes: [],
+    studentExams: [],
+    studentTimetable: [],
+    studentHomework: [],
+    studentGrades: [],
   };
 }
 
@@ -1176,6 +1183,7 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
         },
       },
     ],
+    ...createSampleStudentData(),
   };
 }
 

@@ -44,6 +44,7 @@ export type NavSection =
   | 'notes'
   | 'chat'
   | 'bookjournal'
+  | 'studentnotes'
   | 'braindump'
   | 'vision'
   | 'focus'
@@ -686,6 +687,110 @@ export interface PlannerSnapshot {
   bookJournalEntries?: BookJournalEntry[];
   // Chat Planner
   chatMessages?: ChatPlannerMessage[];
+  // Student Notes (Catatan Belajar)
+  studentFolders?: StudentFolder[];
+  studentNotes?: StudentNote[];
+  studentExams?: StudentExam[];
+  studentTimetable?: StudentTimetableEntry[];
+  studentHomework?: StudentHomework[];
+  studentGrades?: StudentGrade[];
+  studentSeeded?: boolean;
+}
+
+export type StudentPaperStyle = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell';
+
+export interface StudentFolder {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  createdAt: string;
+}
+
+export interface StudentStrokePoint {
+  x: number;
+  y: number;
+  pressure: number;
+}
+
+export interface StudentStroke {
+  id: string;
+  tool: 'pen' | 'marker';
+  color: string;
+  width: number;
+  alpha: number;
+  points: StudentStrokePoint[];
+}
+
+export interface StudentWordBox {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  color: string;
+  fontSize: 'sm' | 'md' | 'lg';
+  width?: number;
+}
+
+export interface StudentNotePage {
+  id: string;
+  title?: string;
+  typedContent: string;
+  paperStyle: StudentPaperStyle;
+  paperColor: string;
+  strokes: StudentStroke[];
+  words: StudentWordBox[];
+}
+
+export interface StudentNote {
+  id: string;
+  folderId: string;
+  title: string;
+  pages: StudentNotePage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudentExam {
+  id: string;
+  title: string;
+  subject: string;
+  folderId?: string;
+  date: string; // YYYY-MM-DD
+  time?: string;
+}
+
+export interface StudentTimetableEntry {
+  id: string;
+  day: 1 | 2 | 3 | 4 | 5 | 6 | 7; // 1=Mon..7=Sun
+  subject: string;
+  startTime: string;
+  endTime: string;
+  roomOrLink?: string;
+  teacherNote?: string;
+  color: string;
+}
+
+export interface StudentHomework {
+  id: string;
+  title: string;
+  folderId?: string;
+  subject: string;
+  dueDate: string; // YYYY-MM-DD
+  priority: PriorityLevel;
+  completed: boolean;
+}
+
+export interface StudentGrade {
+  id: string;
+  title: string;
+  folderId?: string;
+  subject: string;
+  score: string;
+  numericScore?: number;
+  maxScore?: number;
+  weight?: number;
+  date: string;
 }
 
 
