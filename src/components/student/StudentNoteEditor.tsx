@@ -38,14 +38,12 @@ interface StudentNoteEditorProps {
 }
 
 const INK_COLORS = [
-  { id: 'ink-black', hex: '#1F2937', label: 'Hitam Tinta' },
-  { id: 'ink-brown', hex: '#6B4423', label: 'Coklat Hangat' },
-  { id: 'ink-blue', hex: '#2563EB', label: 'Biru Tinta' },
-  { id: 'ink-berry', hex: '#DC2626', label: 'Merah Berry' },
-  { id: 'ink-matcha', hex: '#2E7D5B', label: 'Hijau Matcha' },
-  { id: 'ink-lavender', hex: '#7C3AED', label: 'Ungu Pastel' },
-  { id: 'ink-yellow', hex: '#EAB308', label: 'Kuning Stabilo' },
-  { id: 'ink-pink', hex: '#EC4899', label: 'Pink Lembut' },
+  { id: 'ink-dark', hex: '#2B211E', label: 'Dark Brown / Black' },
+  { id: 'ink-burgundy', hex: '#7B1E3A', label: 'Burgundy / Maroon' },
+  { id: 'ink-navy', hex: '#1E3A6D', label: 'Navy Blue' },
+  { id: 'ink-orange', hex: '#EA580C', label: 'Orange' },
+  { id: 'ink-yellow', hex: '#EAB308', label: 'Yellow' },
+  { id: 'ink-sage', hex: '#6B8E6E', label: 'Sage Green' },
 ];
 
 const PAPER_COLORS = [
@@ -198,6 +196,7 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(true);
   const [exportToast, setExportToast] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<number>(1);
 
   // Per-page undo / redo stacks
   const [historyMap, setHistoryMap] = useState<
@@ -268,16 +267,17 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
     if (!ctx) return;
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const rect = canvas.getBoundingClientRect();
-    const targetW = Math.max(300, Math.round(rect.width * dpr));
-    const targetH = Math.max(460, Math.round(rect.height * dpr));
+    const layoutW = Math.max(300, canvas.clientWidth || 680);
+    const layoutH = Math.max(460, canvas.clientHeight || 480);
+    const targetW = Math.round(layoutW * dpr);
+    const targetH = Math.round(layoutH * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.clearRect(0, 0, layoutW, layoutH);
 
     activePage.strokes.forEach((s) => drawStrokeSmooth(ctx, s));
     if (liveStrokeRef.current) {
@@ -300,8 +300,8 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
   const getLocalCoords = (e: React.PointerEvent<HTMLCanvasElement>): StudentStrokePoint => {
     const rect = e.currentTarget.getBoundingClientRect();
     return {
-      x: Math.round((e.clientX - rect.left) * 10) / 10,
-      y: Math.round((e.clientY - rect.top) * 10) / 10,
+      x: Math.round(((e.clientX - rect.left) / zoom) * 10) / 10,
+      y: Math.round(((e.clientY - rect.top) / zoom) * 10) / 10,
       pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5,
     };
   };
@@ -496,8 +496,8 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
   const handleWordPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragWordRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
+    const dx = (e.clientX - drag.startX) / zoom;
+    const dy = (e.clientY - drag.startY) / zoom;
     updateActivePage((p) => ({
       ...p,
       words: p.words.map((w) =>
@@ -960,12 +960,19 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
             />
           </div>
 
-          {/* Interactive Canvas Paper */}
-          <div
-            ref={paperWrapRef}
-            className="relative min-h-[480px] w-full overflow-hidden rounded-2xl border border-[var(--border-paper)] shadow-[var(--shadow-paper)]"
-            style={getPaperCssStyle(activePage.paperStyle, activePage.paperColor)}
-          >
+          {/* Interactive Canvas Paper + Bottom-Right Zoom Controls */}
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border-paper)] shadow-[var(--shadow-paper)]">
+            <div className="max-h-[560px] w-full overflow-auto">
+              <div
+                ref={paperWrapRef}
+                className="relative min-h-[480px] w-full"
+                style={{
+                  ...getPaperCssStyle(activePage.paperStyle, activePage.paperColor),
+                  transform: `scale(${zoom})`,
+                  transformOrigin: 'top left',
+                  width: `${100 / zoom}%`,
+                }}
+              >
             {activePage.paperStyle === 'cornell' && (
               <div
                 aria-hidden="true"
@@ -1087,6 +1094,41 @@ export const StudentNoteEditor: React.FC<StudentNoteEditorProps> = ({
                 </div>
               );
             })}
+              </div>
+            </div>
+
+            {/* Bottom-Right Zoom Controls (- 100% +) */}
+            <div
+              className="absolute right-3 bottom-3 z-30 inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)]/95 px-2 py-1 shadow-sm backdrop-blur-xs"
+              aria-label={isId ? 'Kontrol zoom' : 'Zoom controls'}
+            >
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.75, Math.round((z - 0.25) * 100) / 100))}
+                disabled={zoom <= 0.75}
+                aria-label={isId ? 'Perkecil' : 'Zoom out'}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)] disabled:opacity-40"
+              >
+                -
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(1)}
+                title={isId ? 'Reset zoom 100%' : 'Reset zoom 100%'}
+                className="min-w-[44px] rounded-full px-1.5 py-0.5 text-center text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(2, Math.round((z + 0.25) * 100) / 100))}
+                disabled={zoom >= 2}
+                aria-label={isId ? 'Perbesar' : 'Zoom in'}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)] disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
 
