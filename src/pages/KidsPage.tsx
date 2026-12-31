@@ -255,10 +255,10 @@ export const KidsPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Age & Birthday Countdown */}
             <div
-              className="paper-card p-4 sm:p-5 vision-collage-card"
+              className="paper-card p-4 sm:p-5 vision-collage-card flex flex-col justify-between gap-3"
               style={{ '--card-pastel': activeKid.color } as React.CSSProperties}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/90 text-3xl shadow-xs">
                     {activeKid.avatar}
@@ -278,6 +278,24 @@ export const KidsPage: React.FC = () => {
                     <span>{ageInfo.bdayCountdown}</span>
                   </span>
                 )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/80 px-3 py-2">
+                <label
+                  htmlFor="kid-birthdate-edit"
+                  className="text-xs font-bold text-[var(--ink-secondary)]"
+                >
+                  {isId ? 'Tanggal Lahir:' : 'Birth Date:'}
+                </label>
+                <input
+                  id="kid-birthdate-edit"
+                  type="date"
+                  value={activeKid.birthDate || ''}
+                  onChange={(e) =>
+                    updateActiveKid((k) => ({ ...k, birthDate: e.target.value }))
+                  }
+                  className="min-h-[36px] rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+                />
               </div>
             </div>
 
