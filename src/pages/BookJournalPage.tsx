@@ -4,14 +4,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Eraser,
   Eye,
   Highlighter,
   ImagePlus,
+  PenTool,
   Plus,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -21,7 +24,9 @@ import type {
   BookHighlightColor,
   BookJournalEntry,
   BookPaperStyle,
+  StudentStroke,
 } from '../types';
+import { BookSketchCanvas, type BookDrawTool } from '../components/book/BookSketchCanvas';
 import { parseLocalDateKey, toLocalDateKey } from '../utils/dateUtils';
 
 const PROMPTS_EN = [
@@ -139,6 +144,14 @@ export const BookJournalPage: React.FC = () => {
   const [editMode, setEditMode] = useState(false);
   const [highlightOpen, setHighlightOpen] = useState(false);
   const [styleOpen, setStyleOpen] = useState(false);
+  const [drawOpen, setDrawOpen] = useState(false);
+  const [drawTool, setDrawTool] = useState<BookDrawTool>('pen');
+  const [drawColor, setDrawColor] = useState(user?.darkMode ? '#F3ECE6' : '#2B211E');
+  const [drawWidth, setDrawWidth] = useState(3.2);
+  const [stylusOnly, setStylusOnly] = useState(false);
+  const [strokeUndo, setStrokeUndo] = useState<
+    Record<string, { left: StudentStroke[][]; right: StudentStroke[][] }>
+  >({});
   const [hlText, setHlText] = useState('');
   const [hlColor, setHlColor] = useState<BookHighlightColor>('mint');
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -337,8 +350,26 @@ export const BookJournalPage: React.FC = () => {
 
               {/* LEFT PAGE */}
               <div
-                className={`${paperClass(activeEntry.paperStyle)} flex min-h-[380px] flex-col justify-between border-b border-[var(--border-paper)] p-5 sm:min-h-[460px] sm:p-8 md:border-r md:border-b-0`}
+                className={`${paperClass(activeEntry.paperStyle)} relative flex min-h-[380px] flex-col justify-between border-b border-[var(--border-paper)] p-5 sm:min-h-[460px] sm:p-8 md:border-r md:border-b-0`}
               >
+                <BookSketchCanvas
+                  strokes={activeEntry.leftStrokes ?? []}
+                  active={drawOpen}
+                  tool={drawTool}
+                  color={drawColor}
+                  width={drawWidth}
+                  stylusOnly={stylusOnly}
+                  onCommitStrokes={(next, prev) => {
+                    setStrokeUndo((u) => {
+                      const cur = u[activeEntry.id] ?? { left: [], right: [] };
+                      return {
+                        ...u,
+                        [activeEntry.id]: { ...cur, left: [...cur.left.slice(-20), prev] },
+                      };
+                    });
+                    updateActive({ leftStrokes: next });
+                  }}
+                />
                 <div>
                   {/* Date & Mood Row */}
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -442,8 +473,26 @@ export const BookJournalPage: React.FC = () => {
 
               {/* RIGHT PAGE */}
               <div
-                className={`${paperClass(activeEntry.paperStyle)} flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[460px] sm:p-8`}
+                className={`${paperClass(activeEntry.paperStyle)} relative flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[460px] sm:p-8`}
               >
+                <BookSketchCanvas
+                  strokes={activeEntry.rightStrokes ?? []}
+                  active={drawOpen}
+                  tool={drawTool}
+                  color={drawColor}
+                  width={drawWidth}
+                  stylusOnly={stylusOnly}
+                  onCommitStrokes={(next, prev) => {
+                    setStrokeUndo((u) => {
+                      const cur = u[activeEntry.id] ?? { left: [], right: [] };
+                      return {
+                        ...u,
+                        [activeEntry.id]: { ...cur, right: [...cur.right.slice(-20), prev] },
+                      };
+                    });
+                    updateActive({ rightStrokes: next });
+                  }}
+                />
                 <div className="space-y-4">
                   <div className={`text-sm text-[var(--ink-primary)] ${fontClass(activeEntry.fontStyle)}`}>
                     {editMode ? (
@@ -634,6 +683,153 @@ export const BookJournalPage: React.FC = () => {
             </div>
           )}
 
+          {/* Stylus / Coret Drawer */}
+          {drawOpen && (
+            <div className="paper-card mx-auto max-w-2xl space-y-3 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'pen' as BookDrawTool, label: isId ? 'Pena' : 'Pen' },
+                      { id: 'marker' as BookDrawTool, label: isId ? 'Stabilo' : 'Marker' },
+                      { id: 'eraser' as BookDrawTool, label: isId ? 'Penghapus' : 'Eraser' },
+                    ] as const
+                  ).map((tool) => (
+                    <button
+                      key={tool.id}
+                      type="button"
+                      onClick={() => setDrawTool(tool.id)}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                        drawTool === tool.id
+                          ? 'bg-[var(--accent-primary)] text-white shadow-sm'
+                          : 'bg-[var(--bg-soft)] text-[var(--ink-primary)] hover:opacity-90'
+                      }`}
+                    >
+                      {tool.id === 'eraser' ? <Eraser className="h-3.5 w-3.5" /> : <PenTool className="h-3.5 w-3.5" />}
+                      <span>{tool.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setStylusOnly((s) => !s)}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    stylusOnly
+                      ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-paper)] text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  <span>{isId ? 'Hanya Stylus' : 'Stylus Only'}</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {['#3D2E2E', '#8C2D4A', '#2B4C7E', '#D97736', '#E5B84B', '#5A7D65'].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-label={c}
+                      onClick={() => setDrawColor(c)}
+                      className={`h-7 w-7 rounded-full border-2 transition ${
+                        drawColor === c ? 'scale-110 border-[var(--accent-primary)] shadow-sm' : 'border-white/80'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                  <label
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-[var(--border-paper)]"
+                    title={isId ? 'Warna kustom' : 'Custom color'}
+                  >
+                    <input
+                      type="color"
+                      value={drawColor}
+                      onChange={(e) => setDrawColor(e.target.value)}
+                      className="h-9 w-9 cursor-pointer border-0 bg-transparent p-0"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { val: 2, label: isId ? 'Tipis' : 'Thin' },
+                    { val: 4, label: isId ? 'Sedang' : 'Med' },
+                    { val: 8, label: isId ? 'Tebal' : 'Thick' },
+                  ].map((w) => (
+                    <button
+                      key={w.val}
+                      type="button"
+                      onClick={() => setDrawWidth(w.val)}
+                      className={`min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                        drawWidth === w.val
+                          ? 'bg-[var(--accent-primary)] text-white'
+                          : 'bg-[var(--bg-soft)] text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-paper)] pt-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={(activeEntry.leftStrokes?.length ?? 0) === 0 && (strokeUndo[activeEntry.id]?.left.length ?? 0) === 0}
+                    onClick={() => {
+                      const stack = strokeUndo[activeEntry.id]?.left ?? [];
+                      if (stack.length > 0) {
+                        const prev = stack[stack.length - 1];
+                        setStrokeUndo((u) => {
+                          const cur = u[activeEntry.id] ?? { left: [], right: [] };
+                          return { ...u, [activeEntry.id]: { ...cur, left: cur.left.slice(0, -1) } };
+                        });
+                        updateActive({ leftStrokes: prev });
+                      } else {
+                        updateActive({ leftStrokes: (activeEntry.leftStrokes ?? []).slice(0, -1) });
+                      }
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)] disabled:opacity-40"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{isId ? 'Undo Kiri' : 'Undo Left'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={(activeEntry.rightStrokes?.length ?? 0) === 0 && (strokeUndo[activeEntry.id]?.right.length ?? 0) === 0}
+                    onClick={() => {
+                      const stack = strokeUndo[activeEntry.id]?.right ?? [];
+                      if (stack.length > 0) {
+                        const prev = stack[stack.length - 1];
+                        setStrokeUndo((u) => {
+                          const cur = u[activeEntry.id] ?? { left: [], right: [] };
+                          return { ...u, [activeEntry.id]: { ...cur, right: cur.right.slice(0, -1) } };
+                        });
+                        updateActive({ rightStrokes: prev });
+                      } else {
+                        updateActive({ rightStrokes: (activeEntry.rightStrokes ?? []).slice(0, -1) });
+                      }
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)] disabled:opacity-40"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{isId ? 'Undo Kanan' : 'Undo Right'}</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  disabled={(activeEntry.leftStrokes?.length ?? 0) === 0 && (activeEntry.rightStrokes?.length ?? 0) === 0}
+                  onClick={() => updateActive({ leftStrokes: [], rightStrokes: [] })}
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 disabled:opacity-40"
+                >
+                  <span>{isId ? 'Bersihkan Coretan' : 'Clear Strokes'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Bottom Book Toolbar */}
           <div className="paper-card mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-2 px-3 py-2.5">
             <button
@@ -663,6 +859,7 @@ export const BookJournalPage: React.FC = () => {
               onClick={() => {
                 setHighlightOpen((o) => !o);
                 setStyleOpen(false);
+                setDrawOpen(false);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                 highlightOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
@@ -675,8 +872,24 @@ export const BookJournalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setDrawOpen((o) => !o);
+                setHighlightOpen(false);
+                setStyleOpen(false);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
+                drawOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
+              }`}
+            >
+              <PenTool className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span>{isId ? 'Stylus / Coret' : 'Stylus / Draw'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 setStyleOpen((o) => !o);
                 setHighlightOpen(false);
+                setDrawOpen(false);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                 styleOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'

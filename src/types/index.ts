@@ -632,6 +632,8 @@ export interface BookJournalEntry {
   highlights: BookHighlight[];
   photoDataUrl?: string;
   photoCaption?: string;
+  leftStrokes?: StudentStroke[];
+  rightStrokes?: StudentStroke[];
   updatedAt: string;
 }
 
