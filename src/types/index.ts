@@ -453,6 +453,7 @@ export type VisionCardType =
   | 'countdown'
   | 'affirmation'
   | 'word'
+  | 'sticker'
   | 'target';
 
 export interface VisionCard {
@@ -463,11 +464,18 @@ export interface VisionCard {
   category: VisionCategory;
   color: string;
   imageDataUrl?: string;
+  stickerId?: string;
   targetMode?: 'savings' | 'countdown';
   targetCurrent?: number;
   targetGoal?: number;
   targetCurrency?: string;
   targetDate?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  rotation?: number;
+  zIndex?: number;
   createdAt: string;
 }
 
