@@ -72,6 +72,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     occasionsList: [],
     recipesList: [],
     bookJournalEntries: [],
+    chatMessages: [],
   };
 }
 
@@ -895,6 +896,44 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
           },
         ],
         updatedAt: new Date().toISOString(),
+      },
+    ],
+    chatMessages: [
+      {
+        id: 'cm-1',
+        sender: 'user',
+        text: 'Dentist tomorrow at 3pm',
+        timestamp: new Date(Date.now() - 3600_000).toISOString(),
+      },
+      {
+        id: 'cm-2',
+        sender: 'assistant',
+        text: 'Got it! Added to your Calendar & Reminders.',
+        timestamp: new Date(Date.now() - 3590_000).toISOString(),
+        card: {
+          kind: 'event',
+          title: 'Dentist',
+          subtitle: `${tomorrow} · 15:00`,
+          badge: 'Calendar',
+        },
+      },
+      {
+        id: 'cm-3',
+        sender: 'user',
+        text: 'spent 14 on lunch',
+        timestamp: new Date(Date.now() - 1800_000).toISOString(),
+      },
+      {
+        id: 'cm-4',
+        sender: 'assistant',
+        text: 'Noted! Recorded under Budget Tracker.',
+        timestamp: new Date(Date.now() - 1790_000).toISOString(),
+        card: {
+          kind: 'expense',
+          title: 'lunch',
+          subtitle: '14 added to expenses',
+          badge: 'Budget',
+        },
       },
     ],
   };

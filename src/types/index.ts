@@ -42,6 +42,7 @@ export type NavSection =
   | 'groceries'
   | 'budget'
   | 'notes'
+  | 'chat'
   | 'bookjournal'
   | 'braindump'
   | 'vision'
@@ -558,6 +559,22 @@ export interface BookJournalEntry {
   updatedAt: string;
 }
 
+export interface ChatPlannerCard {
+  kind: 'event' | 'expense' | 'income' | 'grocery' | 'task' | 'brain' | 'note' | 'recap';
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  details?: string[];
+}
+
+export interface ChatPlannerMessage {
+  id: string;
+  sender: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+  card?: ChatPlannerCard;
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -597,6 +614,8 @@ export interface PlannerSnapshot {
   recipesList?: RecipeItem[];
   // Open-Book Journal
   bookJournalEntries?: BookJournalEntry[];
+  // Chat Planner
+  chatMessages?: ChatPlannerMessage[];
 }
 
 

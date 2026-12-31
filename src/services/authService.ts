@@ -480,6 +480,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       occasionsList: existing.occasionsList ?? initial.occasionsList,
       recipesList: existing.recipesList ?? initial.recipesList,
       bookJournalEntries: existing.bookJournalEntries ?? initial.bookJournalEntries,
+      chatMessages: existing.chatMessages ?? initial.chatMessages,
     };
   }
   await dbSet(`user:${userId}:planner`, initial);
