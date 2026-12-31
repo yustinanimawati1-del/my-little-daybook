@@ -3,13 +3,24 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  Coins,
   Plus,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatCurrency } from '../../data/countries';
 import { getQuoteForToday } from '../../data/quotes';
-import type { DashboardWidgetId, DateFormat, PriorityLevel } from '../../types';
+import { toLocalDateKey } from '../../utils/dateUtils';
+import type {
+  BrainDumpItem,
+  BudgetTransaction,
+  DailyTask,
+  DashboardWidgetId,
+  DateFormat,
+  NoteItem,
+  PriorityLevel,
+} from '../../types';
 import {
   AvatarDoodle,
   BreadDoodle,
@@ -55,11 +66,147 @@ export const DashboardPage: React.FC = () => {
     toggleHabitToday,
     toggleReminder,
     toggleGrocery,
+    updatePlanner,
   } = useApp();
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
+  const [quickAddText, setQuickAddText] = useState('');
+  const [quickToast, setQuickToast] = useState<string | null>(null);
+  const [pendingExpense, setPendingExpense] = useState<{
+    title: string;
+    amount: number;
+    raw: string;
+  } | null>(null);
+
+  const showQuickToast = (msg: string) => {
+    setQuickToast(msg);
+    window.setTimeout(() => setQuickToast(null), 3000);
+  };
+
+  const parseQuickExpense = (raw: string): { title: string; amount: number } | null => {
+    const match = raw.match(/(?:rp\.?\s*|\$\s*)?(\d+(?:[.,]\d{3})*(?:[.,]\d{1,2})?)\s*(rb|ribu|k|jt|juta)?\b/i);
+    if (!match) return null;
+    const numStr = match[1].replace(/\.(?=\d{3}\b)/g, '').replace(',', '.');
+    let amount = parseFloat(numStr);
+    if (Number.isNaN(amount) || amount <= 0) return null;
+    const suffix = (match[2] ?? '').toLowerCase();
+    if (suffix === 'rb' || suffix === 'ribu' || suffix === 'k') amount *= 1000;
+    if (suffix === 'jt' || suffix === 'juta') amount *= 1000000;
+    const title = raw.replace(match[0], '').replace(/\s+/g, ' ').trim() || (language === 'id' ? 'Pengeluaran cepat' : 'Quick expense');
+    return { title, amount };
+  };
+
+  const addQuickTask = (title: string) => {
+    const todayKey = toLocalDateKey(new Date());
+    const newTask: DailyTask = {
+      id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      date: todayKey,
+      priority: 'medium',
+      category: 'Quick Add',
+      completed: false,
+      recurrence: 'none',
+    };
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: [newTask, ...(prev.dailyTasks ?? [])],
+      priorities: [
+        {
+          id: newTask.id,
+          title: newTask.title,
+          priority: 'medium' as PriorityLevel,
+          completed: false,
+          category: 'Quick Add',
+        },
+        ...(prev.priorities ?? []),
+      ].slice(0, 6),
+    }));
+    showQuickToast(language === 'id' ? 'Ditambahkan ke Rencana Harian!' : 'Added to Daily Planner!');
+  };
+
+  const handleQuickAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickAddText.trim();
+    if (!trimmed) return;
+    setPendingExpense(null);
+
+    const lower = trimmed.toLowerCase();
+    if (lower.startsWith('ide:') || lower.startsWith('idea:')) {
+      const content = trimmed.replace(/^(ide|idea):\s*/i, '').trim();
+      if (!content) return;
+      const newBrain: BrainDumpItem = {
+        id: `bd-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        text: content,
+        color: '#FDE8EE',
+        favorite: false,
+        movedToDaily: false,
+        createdAt: new Date().toISOString(),
+      };
+      updatePlanner((prev) => ({
+        ...prev,
+        brainDumpItems: [newBrain, ...(prev.brainDumpItems ?? [])],
+      }));
+      setQuickAddText('');
+      showQuickToast(language === 'id' ? 'Ditambahkan ke Brain Dump!' : 'Added to Brain Dump!');
+      return;
+    }
+
+    if (lower.startsWith('catatan:') || lower.startsWith('note:')) {
+      const content = trimmed.replace(/^(catatan|note):\s*/i, '').trim();
+      if (!content) return;
+      const newNote: NoteItem = {
+        id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        title: content.slice(0, 48),
+        content,
+        category: 'Quick Notes',
+        pinned: false,
+        date: toLocalDateKey(new Date()),
+        updatedAt: new Date().toISOString(),
+      };
+      updatePlanner((prev) => ({
+        ...prev,
+        notesList: [newNote, ...(prev.notesList ?? [])],
+      }));
+      setQuickAddText('');
+      showQuickToast(language === 'id' ? 'Tersimpan ke Catatan!' : 'Saved to Notes!');
+      return;
+    }
+
+    const expenseMatch = parseQuickExpense(trimmed);
+    if (expenseMatch) {
+      setPendingExpense({ ...expenseMatch, raw: trimmed });
+      return;
+    }
+
+    addQuickTask(trimmed);
+    setQuickAddText('');
+  };
+
+  const confirmQuickExpense = () => {
+    if (!pendingExpense) return;
+    const todayKey = toLocalDateKey(new Date());
+    const tx: BudgetTransaction = {
+      id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      title: pendingExpense.title,
+      amount: pendingExpense.amount,
+      type: 'expense',
+      category: 'Quick Add',
+      date: todayKey,
+    };
+    updatePlanner((prev) => ({
+      ...prev,
+      budgetTransactions: [tx, ...(prev.budgetTransactions ?? [])],
+      budget: {
+        ...prev.budget,
+        expenses: (prev.budget.expenses ?? 0) + pendingExpense.amount,
+      },
+    }));
+    setPendingExpense(null);
+    setQuickAddText('');
+    showQuickToast(language === 'id' ? 'Tersimpan ke Catatan Keuangan!' : 'Saved to Budget Tracker!');
+  };
 
   const quote = useMemo(() => getQuoteForToday(language), [language]);
   const now = useMemo(() => new Date(), []);
@@ -741,6 +888,71 @@ export const DashboardPage: React.FC = () => {
             <span>{t('dashboard.personalize')}</span>
           </button>
         </div>
+      </div>
+
+      {/* Quick-Add Bar ("Just Type It") */}
+      <div className="paper-card p-3.5 sm:p-4">
+        <form onSubmit={handleQuickAddSubmit} className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Sparkles className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]" />
+            <input
+              type="text"
+              value={quickAddText}
+              onChange={(e) => {
+                setQuickAddText(e.target.value);
+                if (pendingExpense) setPendingExpense(null);
+              }}
+              placeholder={
+                language === 'id'
+                  ? 'Ketik cepat: "beli kopi 25rb", "ide: tema jurnal", "catatan: ...", atau tugas hari ini...'
+                  : 'Just type it: "coffee 5", "ide: new layout", "note: ...", or a task for today...'
+              }
+              className="w-full rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] py-2.5 pr-4 pl-10 text-sm text-[var(--ink-primary)] outline-none transition focus:border-[var(--accent-primary)]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={!quickAddText.trim()}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" />
+            <span>{language === 'id' ? 'Catat Cepat' : 'Just Type It'}</span>
+          </button>
+        </form>
+
+        {pendingExpense && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-soft)]/60 px-3 py-2 text-xs">
+            <Coins className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+            <span className="font-semibold text-[var(--ink-primary)]">
+              {pendingExpense.title} · {formatCurrency(pendingExpense.amount, user.currency)}
+            </span>
+            <button
+              type="button"
+              onClick={confirmQuickExpense}
+              className="rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-bold text-white shadow-2xs hover:opacity-95"
+            >
+              {language === 'id' ? 'Masukkan ke Pengeluaran' : 'Add to Expenses'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                addQuickTask(pendingExpense.raw);
+                setPendingExpense(null);
+                setQuickAddText('');
+              }}
+              className="rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-1 text-[11px] font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)]"
+            >
+              {language === 'id' ? 'Jadikan Tugas' : 'Add as Task'}
+            </button>
+          </div>
+        )}
+
+        {quickToast && (
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+            <Check className="h-3.5 w-3.5" />
+            <span>{quickToast}</span>
+          </div>
+        )}
       </div>
 
       {/* Responsive Widget Grid */}

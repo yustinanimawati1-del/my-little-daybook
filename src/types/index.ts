@@ -42,6 +42,8 @@ export type NavSection =
   | 'groceries'
   | 'budget'
   | 'notes'
+  | 'braindump'
+  | 'vision'
   | 'reminders'
   | 'cycle'
   | 'growth'
@@ -417,6 +419,38 @@ export interface CycleTrackerData {
   logs: Record<string, CycleDayLog>;
 }
 
+export interface BrainDumpItem {
+  id: string;
+  text: string;
+  color: string;
+  favorite: boolean;
+  movedToDaily: boolean;
+  createdAt: string;
+}
+
+export type VisionCategory = 'career' | 'health' | 'finance' | 'travel' | 'self';
+
+export interface VisionCard {
+  id: string;
+  title: string;
+  category: VisionCategory;
+  color: string;
+  imageDataUrl?: string;
+  createdAt: string;
+}
+
+export interface VisionAffirmation {
+  id: string;
+  text: string;
+}
+
+export interface VisionBoardData {
+  wordOfTheYear: string;
+  yearIntention: string;
+  cards: VisionCard[];
+  affirmations: VisionAffirmation[];
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -445,6 +479,9 @@ export interface PlannerSnapshot {
   customWidgets?: CustomWidget[];
   // Cycle Tracker
   cycleTracker?: CycleTrackerData;
+  // Brain Dump & Vision Board
+  brainDumpItems?: BrainDumpItem[];
+  visionBoard?: VisionBoardData;
 }
 
 

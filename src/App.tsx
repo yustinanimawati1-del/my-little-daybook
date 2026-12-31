@@ -10,6 +10,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { CreativeProvider } from './context/CreativeContext';
 import { GrowthProvider } from './context/GrowthContext';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { BrainDumpPage } from './pages/BrainDumpPage';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { CycleTrackerPage } from './pages/CycleTrackerPage';
@@ -23,6 +24,7 @@ import { NotesPage } from './pages/NotesPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TrashPage } from './pages/TrashPage';
+import { VisionBoardPage } from './pages/VisionBoardPage';
 
 const AppContent: React.FC = () => {
   const { user, isLoading, entitlementLoading, isPremiumActive, isAdmin, activeSection } = useApp();
@@ -61,6 +63,8 @@ const AppContent: React.FC = () => {
       {activeSection === 'groceries' && <GroceryListPage />}
       {activeSection === 'budget' && <BudgetTrackerPage />}
       {activeSection === 'notes' && <NotesPage />}
+      {activeSection === 'braindump' && <BrainDumpPage />}
+      {activeSection === 'vision' && <VisionBoardPage />}
       {activeSection === 'reminders' && <RemindersPage />}
       {activeSection === 'cycle' && <CycleTrackerPage />}
       {activeSection === 'growth' && <GrowthGardenPage />}

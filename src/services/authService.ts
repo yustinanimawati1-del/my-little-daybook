@@ -472,6 +472,8 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       notesList: existing.notesList ?? initial.notesList,
       reminderItems: existing.reminderItems ?? initial.reminderItems,
       cycleTracker: existing.cycleTracker ?? initial.cycleTracker,
+      brainDumpItems: existing.brainDumpItems ?? initial.brainDumpItems,
+      visionBoard: existing.visionBoard ?? initial.visionBoard,
     };
   }
   await dbSet(`user:${userId}:planner`, initial);

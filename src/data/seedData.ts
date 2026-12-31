@@ -59,6 +59,13 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
       averagePeriodLength: 5,
       logs: {},
     },
+    brainDumpItems: [],
+    visionBoard: {
+      wordOfTheYear: '',
+      yearIntention: '',
+      cards: [],
+      affirmations: [],
+    },
   };
 }
 
@@ -687,6 +694,64 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
           updatedAt: new Date().toISOString(),
         },
       },
+    },
+    brainDumpItems: [
+      {
+        id: 'bd-1',
+        text: 'Prepare cute packaging thank-you card ideas for weekend journal batch',
+        color: '#FDE8EE',
+        favorite: true,
+        movedToDaily: false,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'bd-2',
+        text: 'Try iced hojicha oat latte recipe at home',
+        color: '#ECF6EE',
+        favorite: false,
+        movedToDaily: false,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'bd-3',
+        text: 'Sort digital bookshelves & cozy reading list',
+        color: '#FFF6DB',
+        favorite: false,
+        movedToDaily: true,
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    visionBoard: {
+      wordOfTheYear: 'Gentle Growth',
+      yearIntention: 'Move at a peaceful pace, stay consistent with small daily habits, and celebrate every milestone.',
+      cards: [
+        {
+          id: 'vb-1',
+          title: 'Build a cozy creative stationery shop',
+          category: 'career',
+          color: '#FDE8EE',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'vb-2',
+          title: 'Morning walks & 8 glasses of water daily',
+          category: 'health',
+          color: '#ECF6EE',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'vb-3',
+          title: 'Autumn trip to Kyoto cafes & bookstores',
+          category: 'travel',
+          color: '#E9F2FA',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      affirmations: [
+        { id: 'af-1', text: 'I am allowed to grow slowly and gently.' },
+        { id: 'af-2', text: 'Small daily steps create meaningful change.' },
+        { id: 'af-3', text: 'My peace and energy matter.' },
+      ],
     },
   };
 }
