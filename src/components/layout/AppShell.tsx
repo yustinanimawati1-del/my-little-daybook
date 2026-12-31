@@ -40,41 +40,42 @@ import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { THEMES } from '../../data/themes';
 import type { NavSection } from '../../types';
-import { AvatarDoodle, FlowerDoodle, HeartDoodle, StarDoodle } from '../doodles/DoodleIcons';
+import { AvatarDoodle, FlowerDoodle, StarDoodle } from '../doodles/DoodleIcons';
 
 interface NavItem {
   id: NavSection;
   label: string;
   shortLabel: string;
   icon: React.FC<{ className?: string }>;
+  group: 'main' | 'life';
   adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Home Dashboard', shortLabel: 'Home', icon: Home },
-  { id: 'daily', label: 'Daily Planner', shortLabel: 'Daily', icon: CheckSquare },
-  { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: CalendarDays },
-  { id: 'goals', label: 'Goals', shortLabel: 'Goals', icon: Target },
-  { id: 'habits', label: 'Habit Tracker', shortLabel: 'Habits', icon: Sparkles },
-  { id: 'meals', label: 'Meal Planner', shortLabel: 'Meals', icon: Utensils },
-  { id: 'recipes', label: 'Recipes', shortLabel: 'Recipes', icon: ChefHat },
-  { id: 'groceries', label: 'Grocery List', shortLabel: 'Groceries', icon: ShoppingBasket },
-  { id: 'budget', label: 'Budget Tracker', shortLabel: 'Budget', icon: Coins },
-  { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: FileText },
-  { id: 'chat', label: 'Chat Planner', shortLabel: 'Chat', icon: MessageCircle },
-  { id: 'bookjournal', label: 'Book Journal', shortLabel: 'Book', icon: BookOpenText },
-  { id: 'braindump', label: 'Brain Dump', shortLabel: 'Brain Dump', icon: Brain },
-  { id: 'vision', label: 'Vision Board', shortLabel: 'Vision', icon: LayoutGrid },
-  { id: 'focus', label: 'Focus Timer', shortLabel: 'Focus', icon: Timer },
-  { id: 'travel', label: 'Travel', shortLabel: 'Travel', icon: Plane },
-  { id: 'reading', label: 'Reading List', shortLabel: 'Reading', icon: BookOpen },
-  { id: 'occasions', label: 'Occasions', shortLabel: 'Occasions', icon: Gift },
-  { id: 'reminders', label: 'Reminders', shortLabel: 'Reminders', icon: Bell },
-  { id: 'cycle', label: 'Cycle Tracker', shortLabel: 'Cycle', icon: Droplets },
-  { id: 'growth', label: 'Growth Garden', shortLabel: 'Garden', icon: Sprout },
-  { id: 'trash', label: 'Trash', shortLabel: 'Trash', icon: Trash2 },
-  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
-  { id: 'admin', label: 'Admin', shortLabel: 'Admin', icon: Shield, adminOnly: true },
+  { id: 'dashboard', label: 'Home Dashboard', shortLabel: 'Home', icon: Home, group: 'main' },
+  { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: CalendarDays, group: 'main' },
+  { id: 'daily', label: 'Daily Planner', shortLabel: 'Daily', icon: CheckSquare, group: 'main' },
+  { id: 'chat', label: 'Chat Planner', shortLabel: 'Chat', icon: MessageCircle, group: 'main' },
+  { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: FileText, group: 'main' },
+  { id: 'bookjournal', label: 'Book Journal', shortLabel: 'Book', icon: BookOpenText, group: 'main' },
+  { id: 'braindump', label: 'Brain Dump', shortLabel: 'Brain', icon: Brain, group: 'main' },
+  { id: 'vision', label: 'Vision Board', shortLabel: 'Vision', icon: LayoutGrid, group: 'main' },
+  { id: 'budget', label: 'Budget Tracker', shortLabel: 'Budget', icon: Coins, group: 'main' },
+  { id: 'groceries', label: 'Grocery List', shortLabel: 'Groceries', icon: ShoppingBasket, group: 'main' },
+  { id: 'goals', label: 'Goals', shortLabel: 'Goals', icon: Target, group: 'life' },
+  { id: 'habits', label: 'Habit Tracker', shortLabel: 'Habits', icon: Sparkles, group: 'life' },
+  { id: 'meals', label: 'Meal Planner', shortLabel: 'Meals', icon: Utensils, group: 'life' },
+  { id: 'recipes', label: 'Recipes', shortLabel: 'Recipes', icon: ChefHat, group: 'life' },
+  { id: 'focus', label: 'Focus Timer', shortLabel: 'Focus', icon: Timer, group: 'life' },
+  { id: 'travel', label: 'Travel', shortLabel: 'Travel', icon: Plane, group: 'life' },
+  { id: 'reading', label: 'Reading List', shortLabel: 'Reading', icon: BookOpen, group: 'life' },
+  { id: 'occasions', label: 'Occasions', shortLabel: 'Occasions', icon: Gift, group: 'life' },
+  { id: 'cycle', label: 'Cycle Tracker', shortLabel: 'Cycle', icon: Droplets, group: 'life' },
+  { id: 'growth', label: 'Growth Garden', shortLabel: 'Garden', icon: Sprout, group: 'life' },
+  { id: 'reminders', label: 'Reminders', shortLabel: 'Reminders', icon: Bell, group: 'life' },
+  { id: 'trash', label: 'Trash', shortLabel: 'Trash', icon: Trash2, group: 'life' },
+  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings, group: 'life' },
+  { id: 'admin', label: 'Admin', shortLabel: 'Admin', icon: Shield, group: 'life', adminOnly: true },
 ];
 
 const MOBILE_PRIMARY: NavSection[] = ['dashboard', 'daily', 'calendar', 'habits'];
@@ -190,36 +191,103 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3" aria-label="Main navigation">
-          {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
-            const label = t(`nav.${item.id}`);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.id)}
-                title={sidebarCollapsed ? label : undefined}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-all ${
-                  active
-                    ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
-                } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
-              >
-                <Icon
-                  className={`h-4.5 w-4.5 shrink-0 ${
-                    active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
-                  }`}
-                />
-                {!sidebarCollapsed && <span className="truncate">{label}</span>}
-                {!sidebarCollapsed && active && showDoodles && (
-                  <HeartDoodle size={14} className="ml-auto shrink-0" />
+        {/* Navigation Links (2-column compact grid when expanded) */}
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3" aria-label="Main navigation">
+          {sidebarCollapsed ? (
+            <div className="space-y-1">
+              {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
+                const Icon = item.icon;
+                const active = activeSection === item.id;
+                const label = t(`nav.${item.id}`);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    title={label}
+                    className={`flex w-full items-center justify-center rounded-xl px-2 py-2 transition-all ${
+                      active
+                        ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4.5 w-4.5 shrink-0 ${
+                        active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-1.5">
+                {NAV_ITEMS.filter((item) => item.group === 'main' && (!item.adminOnly || isAdmin)).map(
+                  (item) => {
+                    const Icon = item.icon;
+                    const active = activeSection === item.id;
+                    const label = t(`nav.${item.id}`);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item.id)}
+                        title={label}
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-all ${
+                          active
+                            ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
+                            : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
+                          }`}
+                        />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    );
+                  },
                 )}
-              </button>
-            );
-          })}
+              </div>
+
+              <div className="border-t border-dashed border-[var(--border-dashed)] pt-2.5">
+                <div className="mb-1.5 px-1 font-hand text-base font-bold text-[var(--ink-secondary)]">
+                  {language === 'id' ? 'Kehidupanku' : 'My Life'}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {NAV_ITEMS.filter(
+                    (item) => item.group === 'life' && (!item.adminOnly || isAdmin),
+                  ).map((item) => {
+                    const Icon = item.icon;
+                    const active = activeSection === item.id;
+                    const label = t(`nav.${item.id}`);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item.id)}
+                        title={label}
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-all ${
+                          active
+                            ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
+                            : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
+                          }`}
+                        />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
         </nav>
 
         {/* Sidebar Footer */}
@@ -487,7 +555,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Mobile More Drawer */}
       {moreOpen && (
         <div className="fixed inset-0 z-50 flex items-end bg-black/30 backdrop-blur-xs md:hidden">
-          <div className="w-full rounded-t-3xl border-t border-[var(--border-paper)] bg-[var(--bg-paper)] p-5 shadow-xl">
+          <div className="max-h-[75vh] w-full overflow-y-auto rounded-t-3xl border-t border-[var(--border-paper)] bg-[var(--bg-paper)] p-5 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FlowerDoodle size={20} />
