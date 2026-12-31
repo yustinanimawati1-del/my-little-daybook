@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Bell,
   BookOpen,
+  BookOpenText,
   Brain,
   CalendarDays,
   CheckSquare,
@@ -59,6 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'groceries', label: 'Grocery List', shortLabel: 'Groceries', icon: ShoppingBasket },
   { id: 'budget', label: 'Budget Tracker', shortLabel: 'Budget', icon: Coins },
   { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: FileText },
+  { id: 'bookjournal', label: 'Book Journal', shortLabel: 'Book', icon: BookOpenText },
   { id: 'braindump', label: 'Brain Dump', shortLabel: 'Brain Dump', icon: Brain },
   { id: 'vision', label: 'Vision Board', shortLabel: 'Vision', icon: LayoutGrid },
   { id: 'focus', label: 'Focus Timer', shortLabel: 'Focus', icon: Timer },

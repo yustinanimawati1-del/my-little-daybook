@@ -166,6 +166,85 @@
   color: #191919;
 }
 
+/* Open-Book Journal Styles */
+.font-typewriter {
+  font-family: 'Courier Prime', ui-monospace, 'Courier New', monospace;
+}
+
+.book-paper-grid {
+  background-color: var(--bg-card);
+  background-image:
+    linear-gradient(to right, rgba(120, 105, 95, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 105, 95, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.book-paper-lined {
+  background-color: var(--bg-card);
+  background-image: linear-gradient(to bottom, transparent 27px, rgba(120, 105, 95, 0.14) 28px);
+  background-size: 100% 28px;
+}
+
+[data-dark='true'] .book-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(243, 236, 230, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 236, 230, 0.06) 1px, transparent 1px);
+}
+
+[data-dark='true'] .book-paper-lined {
+  background-image: linear-gradient(to bottom, transparent 27px, rgba(243, 236, 230, 0.09) 28px);
+}
+
+.book-spine-shadow {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(60, 40, 30, 0.06) 46%,
+    rgba(60, 40, 30, 0.14) 50%,
+    rgba(60, 40, 30, 0.06) 54%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+[data-dark='true'] .book-spine-shadow {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.25) 46%,
+    rgba(0, 0, 0, 0.45) 50%,
+    rgba(0, 0, 0, 0.25) 54%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.book-highlight-yellow {
+  background-color: #fde68a;
+  color: #3f2e15;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.book-highlight-mint {
+  background-color: #bbf7d0;
+  color: #143a24;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.book-highlight-pink {
+  background-color: #fbcfe8;
+  color: #4a1932;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.book-highlight-blue {
+  background-color: #bfdbfe;
+  color: #172e4d;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
 /* Custom scrollbar for cozy feel */
 ::-webkit-scrollbar {
   width: 7px;

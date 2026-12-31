@@ -71,6 +71,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     readingList: [],
     occasionsList: [],
     recipesList: [],
+    bookJournalEntries: [],
   };
 }
 
@@ -844,6 +845,56 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
         ],
         steps: 'Boil eggs 9 mins, mash with mayo and pinch of salt, spread between soft milk bread slices.',
         createdAt: new Date().toISOString(),
+      },
+    ],
+    bookJournalEntries: [
+      {
+        id: 'bj-1',
+        date: today,
+        title: 'A good ordinary day',
+        prompt: 'What helped you feel settled today?',
+        leftContent:
+          'I walked home the long way. The lights were coming on in the kitchens and everyone looked like they were in a little film.\n\nI did not finish my list. I finished the parts that mattered.',
+        rightContent:
+          'If I could keep one thing from this week it would be the ten minutes on the balcony after dinner, when the city went quiet and I did not reach for my phone.',
+        mood: 'Calm',
+        paperStyle: 'grid',
+        fontStyle: 'typewriter',
+        highlights: [
+          {
+            id: 'hl-1',
+            text: 'I finished the parts that mattered.',
+            color: 'mint',
+          },
+          {
+            id: 'hl-2',
+            text: 'the ten minutes on the balcony after dinner',
+            color: 'blue',
+          },
+        ],
+        photoCaption: 'ten quiet minutes',
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 'bj-2',
+        date: yesterday,
+        title: 'Warm matcha & rainy afternoon',
+        prompt: 'Write one small kindness you noticed today.',
+        leftContent:
+          'The rain tapped softly against the window while I brewed a warm cup of matcha. No rush, just gentle pages and quiet music.',
+        rightContent:
+          'Tomorrow I want to keep this same slow rhythm for my morning routine.',
+        mood: 'Cozy',
+        paperStyle: 'lined',
+        fontStyle: 'handwritten',
+        highlights: [
+          {
+            id: 'hl-3',
+            text: 'No rush, just gentle pages and quiet music.',
+            color: 'yellow',
+          },
+        ],
+        updatedAt: new Date().toISOString(),
       },
     ],
   };

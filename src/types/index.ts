@@ -42,6 +42,7 @@ export type NavSection =
   | 'groceries'
   | 'budget'
   | 'notes'
+  | 'bookjournal'
   | 'braindump'
   | 'vision'
   | 'focus'
@@ -531,6 +532,32 @@ export interface RecipeItem {
   createdAt: string;
 }
 
+export type BookPaperStyle = 'grid' | 'lined' | 'blank';
+export type BookFontStyle = 'typewriter' | 'handwritten' | 'clean';
+export type BookHighlightColor = 'yellow' | 'mint' | 'pink' | 'blue';
+
+export interface BookHighlight {
+  id: string;
+  text: string;
+  color: BookHighlightColor;
+}
+
+export interface BookJournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  prompt: string;
+  leftContent: string;
+  rightContent: string;
+  mood: string;
+  paperStyle: BookPaperStyle;
+  fontStyle: BookFontStyle;
+  highlights: BookHighlight[];
+  photoDataUrl?: string;
+  photoCaption?: string;
+  updatedAt: string;
+}
+
 export interface PlannerSnapshot {
   schedule: ScheduleBlock[];
   priorities: PriorityTask[];
@@ -568,6 +595,8 @@ export interface PlannerSnapshot {
   readingList?: ReadingBook[];
   occasionsList?: OccasionItem[];
   recipesList?: RecipeItem[];
+  // Open-Book Journal
+  bookJournalEntries?: BookJournalEntry[];
 }
 
 

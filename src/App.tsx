@@ -10,6 +10,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { CreativeProvider } from './context/CreativeContext';
 import { GrowthProvider } from './context/GrowthContext';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { BookJournalPage } from './pages/BookJournalPage';
 import { BrainDumpPage } from './pages/BrainDumpPage';
 import { BudgetTrackerPage } from './pages/BudgetTrackerPage';
 import { CalendarPage } from './pages/CalendarPage';
@@ -68,6 +69,7 @@ const AppContent: React.FC = () => {
       {activeSection === 'groceries' && <GroceryListPage />}
       {activeSection === 'budget' && <BudgetTrackerPage />}
       {activeSection === 'notes' && <NotesPage />}
+      {activeSection === 'bookjournal' && <BookJournalPage />}
       {activeSection === 'braindump' && <BrainDumpPage />}
       {activeSection === 'vision' && <VisionBoardPage />}
       {activeSection === 'focus' && <FocusTimerPage />}

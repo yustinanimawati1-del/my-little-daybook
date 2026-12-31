@@ -11,6 +11,7 @@ export type TranslationKey =
   | 'nav.groceries'
   | 'nav.budget'
   | 'nav.notes'
+  | 'nav.bookjournal'
   | 'nav.braindump'
   | 'nav.vision'
   | 'nav.focus'
@@ -197,6 +198,7 @@ const EN: Record<TranslationKey, string> = {
   'nav.groceries': 'Grocery List',
   'nav.budget': 'Budget Tracker',
   'nav.notes': 'Notes',
+  'nav.bookjournal': 'Book Journal',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
   'nav.focus': 'Focus Timer',
@@ -384,6 +386,7 @@ const ID: Partial<Record<TranslationKey, string>> = {
   'nav.groceries': 'Daftar Belanja',
   'nav.budget': 'Catatan Keuangan',
   'nav.notes': 'Catatan',
+  'nav.bookjournal': 'Jurnal Buku',
   'nav.braindump': 'Brain Dump',
   'nav.vision': 'Vision Board',
   'nav.focus': 'Fokus',
