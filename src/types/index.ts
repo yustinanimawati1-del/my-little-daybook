@@ -464,13 +464,22 @@ export type TravelStatus = 'dream' | 'planned' | 'completed';
 export interface TravelDayPlan {
   id: string;
   dayLabel: string;
+  time?: string;
   activity: string;
+  location?: string;
 }
 
 export interface TravelPackingItem {
   id: string;
   name: string;
   packed: boolean;
+}
+
+export interface TravelTicket {
+  id: string;
+  serviceName: string;
+  dateTime: string;
+  bookingCode: string;
 }
 
 export interface TravelExpense {
@@ -486,9 +495,18 @@ export interface TravelTrip {
   endDate: string;
   status: TravelStatus;
   estimatedBudget: number;
+  coverImageUrl?: string;
+  location?: string;
   dayPlans: TravelDayPlan[];
   packingList: TravelPackingItem[];
+  tickets?: TravelTicket[];
   expenses: TravelExpense[];
+}
+
+export interface TravelWorldPlace {
+  id: string;
+  name: string;
+  status: 'visited' | 'wishlist';
 }
 
 export type ReadingStatus = 'want' | 'reading' | 'finished';
@@ -609,6 +627,7 @@ export interface PlannerSnapshot {
   // Focus, Travel, Reading, Occasions, Recipes
   focusSessionsCompleted?: number;
   travelTrips?: TravelTrip[];
+  travelWorldPlaces?: TravelWorldPlace[];
   readingList?: ReadingBook[];
   occasionsList?: OccasionItem[];
   recipesList?: RecipeItem[];

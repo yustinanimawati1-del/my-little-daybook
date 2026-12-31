@@ -1,5 +1,7 @@
 import type { DashboardWidgetId, PlannerSnapshot } from '../types';
 import { addDays, toLocalDateKey } from '../utils/dateUtils';
+import parisCover from '../assets/travel/paris.jpg';
+import kyotoCover from '../assets/travel/kyoto.jpg';
 
 export const DEFAULT_WIDGET_ORDER: DashboardWidgetId[] = [
   'schedule',
@@ -68,6 +70,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
     },
     focusSessionsCompleted: 0,
     travelTrips: [],
+    travelWorldPlaces: [],
     readingList: [],
     occasionsList: [],
     recipesList: [],
@@ -763,26 +766,115 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
     focusSessionsCompleted: 2,
     travelTrips: [
       {
-        id: 'trip-1',
-        destination: 'Kyoto, Japan',
-        startDate: addDays(today, 45),
-        endDate: addDays(today, 50),
+        id: 'trip-paris',
+        destination: 'Paris, France',
+        startDate: addDays(today, 29),
+        endDate: addDays(today, 34),
         status: 'planned',
-        estimatedBudget: 1200,
+        estimatedBudget: 1850,
+        coverImageUrl: parisCover,
+        location: 'Eiffel Tower, Paris',
         dayPlans: [
-          { id: 'dp-1', dayLabel: 'Day 1', activity: 'Arashiyama Bamboo Grove & matcha cafe' },
-          { id: 'dp-2', dayLabel: 'Day 2', activity: 'Kiyomizu-dera & stationery shopping in Teramachi' },
+          {
+            id: 'dp-p1',
+            dayLabel: 'Day 1',
+            time: '09:00',
+            activity: 'Sarapan croissant di kafe lokal',
+            location: 'Le Marais, Paris',
+          },
+          {
+            id: 'dp-p2',
+            dayLabel: 'Day 1',
+            time: '11:00',
+            activity: 'Jalan santai di Taman Tuileries',
+            location: 'Tuileries Garden, Paris',
+          },
+          {
+            id: 'dp-p3',
+            dayLabel: 'Day 1',
+            time: '16:00',
+            activity: 'Foto senja dekat Menara Eiffel',
+            location: 'Eiffel Tower, Paris',
+          },
         ],
         packingList: [
-          { id: 'pk-1', name: 'Passport & IC Card', packed: true },
-          { id: 'pk-2', name: 'Travel journal & fountain pen', packed: false },
-          { id: 'pk-3', name: 'Comfortable walking shoes', packed: false },
+          { id: 'pk-p1', name: 'Paspor', packed: true },
+          { id: 'pk-p2', name: 'Jaket tipis', packed: false },
+          { id: 'pk-p3', name: 'Sepatu nyaman', packed: false },
+          { id: 'pk-p4', name: 'Kamera', packed: true },
+          { id: 'pk-p5', name: 'Adapter colokan', packed: false },
+        ],
+        tickets: [
+          {
+            id: 'tk-p1',
+            serviceName: 'Boutique Hotel Montmartre',
+            dateTime: `${addDays(today, 29)} 14:00`,
+            bookingCode: 'PRS-8821',
+          },
         ],
         expenses: [
-          { id: 'te-1', title: 'Boutique Ryokan Deposit', amount: 320 },
-          { id: 'te-2', title: 'JR Rail Pass', amount: 210 },
+          { id: 'te-p1', title: 'Hotel Deposit', amount: 480 },
+          { id: 'te-p2', title: 'Museum Pass', amount: 85 },
         ],
       },
+      {
+        id: 'trip-kyoto',
+        destination: 'Kyoto, Japan',
+        startDate: addDays(today, 62),
+        endDate: addDays(today, 67),
+        status: 'dream',
+        estimatedBudget: 1200,
+        coverImageUrl: kyotoCover,
+        location: 'Yasaka Pagoda, Kyoto',
+        dayPlans: [
+          {
+            id: 'dp-k1',
+            dayLabel: 'Day 1',
+            time: '08:30',
+            activity: 'Jalan pagi di Higashiyama',
+            location: 'Higashiyama Ward, Kyoto',
+          },
+          {
+            id: 'dp-k2',
+            dayLabel: 'Day 1',
+            time: '12:00',
+            activity: 'Makan siang & matcha parfait',
+            location: 'Gion, Kyoto',
+          },
+          {
+            id: 'dp-k3',
+            dayLabel: 'Day 1',
+            time: '16:00',
+            activity: 'Kunjungi kuil & belanja oleh-oleh',
+            location: 'Yasaka Pagoda, Kyoto',
+          },
+        ],
+        packingList: [
+          { id: 'pk-k1', name: 'Paspor', packed: true },
+          { id: 'pk-k2', name: 'Kartu IC / transportasi', packed: false },
+          { id: 'pk-k3', name: 'Payung lipat', packed: false },
+          { id: 'pk-k4', name: 'Pakaian lapis', packed: false },
+          { id: 'pk-k5', name: 'Botol minum', packed: true },
+        ],
+        tickets: [
+          {
+            id: 'tk-k1',
+            serviceName: 'Shinkansen Tokyo → Kyoto',
+            dateTime: `${addDays(today, 62)} 09:30`,
+            bookingCode: 'JR-KYT-402',
+          },
+        ],
+        expenses: [
+          { id: 'te-k1', title: 'Boutique Ryokan Deposit', amount: 320 },
+          { id: 'te-k2', title: 'JR Rail Pass', amount: 210 },
+        ],
+      },
+    ],
+    travelWorldPlaces: [
+      { id: 'wp-1', name: 'Indonesia (Bali)', status: 'visited' },
+      { id: 'wp-2', name: 'Singapore', status: 'visited' },
+      { id: 'wp-3', name: 'Japan (Tokyo)', status: 'visited' },
+      { id: 'wp-4', name: 'France (Paris)', status: 'wishlist' },
     ],
     readingList: [
       {

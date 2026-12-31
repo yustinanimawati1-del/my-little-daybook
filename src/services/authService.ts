@@ -476,6 +476,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       visionBoard: existing.visionBoard ?? initial.visionBoard,
       focusSessionsCompleted: existing.focusSessionsCompleted ?? initial.focusSessionsCompleted,
       travelTrips: existing.travelTrips ?? initial.travelTrips,
+      travelWorldPlaces: existing.travelWorldPlaces ?? initial.travelWorldPlaces,
       readingList: existing.readingList ?? initial.readingList,
       occasionsList: existing.occasionsList ?? initial.occasionsList,
       recipesList: existing.recipesList ?? initial.recipesList,
