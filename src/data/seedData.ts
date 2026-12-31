@@ -107,6 +107,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
       travel: true,
       visionBrain: true,
     },
+    contentPosts: [],
   };
 }
 
@@ -1311,6 +1312,65 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
       travel: true,
       visionBrain: true,
     },
+    contentPosts: [
+      {
+        id: 'cp-1',
+        title: '5-Min Morning Reset with My Little Daybook',
+        status: 'ready',
+        platform: 'Instagram',
+        vibe: 'Cozy Tip',
+        scheduledDate: today,
+        hook: 'Struggling to start your morning calmly? Try this 5-minute stationery reset.',
+        caption:
+          'Starting the morning gently with a warm cup of matcha and my top 3 priorities. Small peaceful habits make the whole day feel lighter.',
+        hashtags: '#cozyplanner #digitalstationery #mylittledaybook #morningroutine',
+        notes: 'Film overhead shot with pastel desk mat and soft morning sunlight.',
+        checklist: { hook: true, visual: true, caption: true, posted: false },
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'cp-2',
+        title: 'Behind the Scenes: Packing Sticker Orders',
+        status: 'drafting',
+        platform: 'TikTok',
+        vibe: 'BTS',
+        scheduledDate: tomorrow,
+        hook: 'Pack a cozy stationery order with me today!',
+        caption: 'Adding thank-you cards and pastel washi tape to every order.',
+        hashtags: '#smallbusiness #packingorders #kawaiistationery',
+        notes: 'Keep clips snappy (1–2s each) with lo-fi background music.',
+        checklist: { hook: true, visual: true, caption: false, posted: false },
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'cp-3',
+        title: 'How I Organize Student Notes on Tablet',
+        status: 'idea',
+        platform: 'YouTube',
+        vibe: 'Educational',
+        scheduledDate: inThreeDays,
+        hook: 'Ditch messy notebooks—here is my cozy digital study setup.',
+        caption: 'Walkthrough of Cornell Notes, stylus drawing, and exam countdowns.',
+        hashtags: '#studywithme #digitalnotes #studentlife',
+        notes: 'Record screen + tablet stylus close-ups.',
+        checklist: { hook: true, visual: false, caption: false, posted: false },
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'cp-4',
+        title: 'Pastel Theme Tour on Threads',
+        status: 'posted',
+        platform: 'Threads',
+        vibe: 'Storytime',
+        scheduledDate: yesterday,
+        hook: 'Which cozy theme matches your mood today: Matcha Days or Sakura Garden?',
+        caption: 'Sharing all 7 dual-tone themes inside My Little Daybook!',
+        hashtags: '#stationerylove #plannercommunity',
+        notes: 'Reply to comments and pin favorite theme poll.',
+        checklist: { hook: true, visual: true, caption: true, posted: true },
+        createdAt: new Date().toISOString(),
+      },
+    ],
   };
 }
 

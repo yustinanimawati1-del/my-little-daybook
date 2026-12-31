@@ -497,6 +497,7 @@ export async function getUserPlannerSnapshot(userId: string): Promise<PlannerSna
       businessTransactions: existing.businessTransactions ?? initial.businessTransactions,
       pregnancyData: existing.pregnancyData ?? initial.pregnancyData,
       menuVisibility: existing.menuVisibility ?? initial.menuVisibility,
+      contentPosts: existing.contentPosts ?? initial.contentPosts,
     };
   }
   await dbSet(`user:${userId}:planner`, initial);

@@ -52,6 +52,7 @@ export type NavSection =
   | 'studentnotes'
   | 'kids'
   | 'business'
+  | 'contentplanner'
   | 'braindump'
   | 'vision'
   | 'focus'
@@ -709,6 +710,8 @@ export interface PlannerSnapshot {
   businessTransactions?: BusinessTransaction[];
   pregnancyData?: PregnancyData;
   menuVisibility?: MenuVisibilityPrefs;
+  // Content Planner (Cozy Creator Studio)
+  contentPosts?: ContentPost[];
 }
 
 export type StudentPaperStyle = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell';
@@ -871,6 +874,45 @@ export interface MenuVisibilityPrefs {
   cycle: boolean;
   travel: boolean;
   visionBrain: boolean;
+}
+
+export type ContentPlatform =
+  | 'Threads'
+  | 'Instagram'
+  | 'TikTok'
+  | 'YouTube'
+  | 'Pinterest'
+  | 'Etsy';
+
+export type ContentStatus = 'idea' | 'drafting' | 'ready' | 'posted';
+
+export type ContentVibe =
+  | 'Cozy Tip'
+  | 'Educational'
+  | 'Promo'
+  | 'BTS'
+  | 'Storytime';
+
+export interface ContentChecklist {
+  hook: boolean;
+  visual: boolean;
+  caption: boolean;
+  posted: boolean;
+}
+
+export interface ContentPost {
+  id: string;
+  title: string;
+  status: ContentStatus;
+  platform: ContentPlatform;
+  vibe: ContentVibe;
+  scheduledDate: string; // YYYY-MM-DD
+  hook: string;
+  caption: string;
+  hashtags: string;
+  notes: string;
+  checklist: ContentChecklist;
+  createdAt: string;
 }
 
 
