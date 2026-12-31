@@ -619,6 +619,24 @@ export interface BookHighlight {
   color: BookHighlightColor;
 }
 
+export interface BookPhotoPosition {
+  x: number; // percentage 0..100 across 2-page spread
+  y: number; // percentage 0..100 across 2-page spread
+  rotation?: number; // degrees
+  scale?: number; // 0.7..1.5
+}
+
+export interface BookDecorItem {
+  id: string;
+  kind: 'stamp' | 'sticker';
+  itemId: string;
+  x: number; // percentage 0..100 across 2-page spread
+  y: number; // percentage 0..100 across 2-page spread
+  scale?: number;
+  rotation?: number;
+  tint?: string;
+}
+
 export interface BookJournalEntry {
   id: string;
   date: string; // YYYY-MM-DD
@@ -632,6 +650,8 @@ export interface BookJournalEntry {
   highlights: BookHighlight[];
   photoDataUrl?: string;
   photoCaption?: string;
+  photoPosition?: BookPhotoPosition;
+  decorItems?: BookDecorItem[];
   leftStrokes?: StudentStroke[];
   rightStrokes?: StudentStroke[];
   updatedAt: string;

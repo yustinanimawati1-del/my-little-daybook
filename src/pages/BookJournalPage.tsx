@@ -3,30 +3,42 @@ import {
   BookOpenText,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Edit3,
   Eraser,
   Eye,
   Highlighter,
   ImagePlus,
+  Move,
   PenTool,
   Plus,
   RefreshCw,
+  RotateCcw,
+  RotateCw,
   SlidersHorizontal,
   Sparkles,
+  Stamp,
+  Sticker,
   Trash2,
   Undo2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type {
+  BookDecorItem,
   BookFontStyle,
   BookHighlight,
   BookHighlightColor,
   BookJournalEntry,
   BookPaperStyle,
+  BookPhotoPosition,
   StudentStroke,
 } from '../types';
 import { BookSketchCanvas, type BookDrawTool } from '../components/book/BookSketchCanvas';
+import { BUILTIN_STICKERS } from '../data/builtinStickers';
+import { BOOK_STAMPS, STAMP_INK_COLORS } from '../data/bookStamps';
 import { parseLocalDateKey, toLocalDateKey } from '../utils/dateUtils';
 
 const PROMPTS_EN = [
@@ -154,6 +166,21 @@ export const BookJournalPage: React.FC = () => {
   >({});
   const [hlText, setHlText] = useState('');
   const [hlColor, setHlColor] = useState<BookHighlightColor>('mint');
+  const [decorOpen, setDecorOpen] = useState(false);
+  const [decorTab, setDecorTab] = useState<'stamp' | 'sticker'>('stamp');
+  const [stampColor, setStampColor] = useState(STAMP_INK_COLORS[0].hex);
+  const [stickerCat, setStickerCat] = useState<string>('All');
+  const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
+  const [dragPreview, setDragPreview] = useState<{ target: string; x: number; y: number } | null>(null);
+  const dragSessionRef = useRef<{
+    target: string;
+    startClientX: number;
+    startClientY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  } | null>(null);
+  const spreadRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const sortedEntries = useMemo(
@@ -232,10 +259,123 @@ export const BookJournalPage: React.FC = () => {
     if (!file || !activeEntry) return;
     try {
       const dataUrl = await compressPolaroid(file, 480);
-      updateActive({ photoDataUrl: dataUrl });
+      updateActive({
+        photoDataUrl: dataUrl,
+        photoPosition: activeEntry.photoPosition ?? { x: 75, y: 60, rotation: -2, scale: 1 },
+      });
+      setSelectedTarget('photo');
     } finally {
       if (photoInputRef.current) photoInputRef.current.value = '';
     }
+  };
+
+  const getPhotoPos = (): BookPhotoPosition =>
+    activeEntry?.photoPosition ?? { x: 75, y: 60, rotation: -2, scale: 1 };
+
+  const updatePhotoPos = (partial: Partial<BookPhotoPosition>) => {
+    const cur = getPhotoPos();
+    updateActive({ photoPosition: { ...cur, ...partial } });
+  };
+
+  const addDecorItem = (kind: 'stamp' | 'sticker', itemId: string, tint?: string) => {
+    if (!activeEntry) return;
+    const existing = activeEntry.decorItems ?? [];
+    const offset = (existing.length % 5) * 4;
+    const item: BookDecorItem = {
+      id: `bd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      kind,
+      itemId,
+      x: Math.min(82, 32 + offset * 2.5),
+      y: Math.min(78, 36 + offset * 2),
+      scale: 1,
+      rotation: kind === 'stamp' ? -6 + (existing.length % 4) * 4 : 0,
+      tint,
+    };
+    updateActive({ decorItems: [...existing, item] });
+    setSelectedTarget(item.id);
+  };
+
+  const updateDecorItem = (id: string, partial: Partial<BookDecorItem>) => {
+    if (!activeEntry) return;
+    updateActive({
+      decorItems: (activeEntry.decorItems ?? []).map((it) => (it.id === id ? { ...it, ...partial } : it)),
+    });
+  };
+
+  const deleteDecorItem = (id: string) => {
+    if (!activeEntry) return;
+    updateActive({
+      decorItems: (activeEntry.decorItems ?? []).filter((it) => it.id !== id),
+    });
+    if (selectedTarget === id) setSelectedTarget(null);
+  };
+
+  const duplicateDecorItem = (item: BookDecorItem) => {
+    if (!activeEntry) return;
+    const copy: BookDecorItem = {
+      ...item,
+      id: `bd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      x: Math.min(88, item.x + 5),
+      y: Math.min(88, item.y + 5),
+    };
+    updateActive({ decorItems: [...(activeEntry.decorItems ?? []), copy] });
+    setSelectedTarget(copy.id);
+  };
+
+  const handleItemPointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    target: string,
+    origX: number,
+    origY: number,
+  ) => {
+    if (drawOpen) return;
+    e.stopPropagation();
+    setSelectedTarget(target);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragSessionRef.current = {
+      target,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      origX,
+      origY,
+      moved: false,
+    };
+    setDragPreview({ target, x: origX, y: origY });
+  };
+
+  const handleItemPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const sess = dragSessionRef.current;
+    const spread = spreadRef.current;
+    if (!sess || !spread) return;
+    const rect = spread.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dx = e.clientX - sess.startClientX;
+    const dy = e.clientY - sess.startClientY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+      sess.moved = true;
+    }
+    const nextX = Math.max(8, Math.min(92, sess.origX + (dx / rect.width) * 100));
+    const nextY = Math.max(8, Math.min(92, sess.origY + (dy / rect.height) * 100));
+    setDragPreview({ target: sess.target, x: nextX, y: nextY });
+  };
+
+  const handleItemPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const sess = dragSessionRef.current;
+    if (!sess) return;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore if not captured
+    }
+    if (sess.moved && dragPreview && dragPreview.target === sess.target) {
+      if (sess.target === 'photo') {
+        updatePhotoPos({ x: dragPreview.x, y: dragPreview.y });
+      } else {
+        updateDecorItem(sess.target, { x: dragPreview.x, y: dragPreview.y });
+      }
+    }
+    dragSessionRef.current = null;
+    setDragPreview(null);
   };
 
   const paperClass = (style: BookPaperStyle) => {
@@ -344,7 +484,11 @@ export const BookJournalPage: React.FC = () => {
             )}
 
             {/* 2-Page Book Spread */}
-            <div className="relative grid grid-cols-1 overflow-hidden rounded-2xl border border-[var(--border-paper)] md:grid-cols-2">
+            <div
+              ref={spreadRef}
+              onClick={() => setSelectedTarget(null)}
+              className="relative grid grid-cols-1 overflow-hidden rounded-2xl border border-[var(--border-paper)] md:grid-cols-2"
+            >
               {/* Center Spine Shadow on Desktop/Tablet */}
               <div className="book-spine-shadow pointer-events-none absolute inset-y-0 left-1/2 z-10 hidden w-8 -translate-x-1/2 md:block" />
 
@@ -512,49 +656,230 @@ export const BookJournalPage: React.FC = () => {
                     ) : null}
                   </div>
 
-                  {/* Polaroid Photo on Right Page */}
-                  {activeEntry.photoDataUrl && (
-                    <div className="mx-auto w-48 -rotate-1 rounded-sm border border-[var(--border-paper)] bg-white p-2 pb-3 shadow-sm">
-                      <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-paper)]">
-                        <img
-                          src={activeEntry.photoDataUrl}
-                          alt={activeEntry.photoCaption || 'Journal memory'}
-                          className="h-full w-full object-cover"
-                        />
-                        {editMode && (
-                          <button
-                            type="button"
-                            onClick={() => updateActive({ photoDataUrl: undefined, photoCaption: '' })}
-                            aria-label="Remove photo"
-                            className="absolute top-1 right-1 rounded-full bg-black/60 p-1 text-white"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        )}
-                      </div>
-                      {editMode ? (
-                        <input
-                          type="text"
-                          value={activeEntry.photoCaption ?? ''}
-                          onChange={(e) => updateActive({ photoCaption: e.target.value })}
-                          placeholder={isId ? 'Keterangan foto...' : 'Photo caption...'}
-                          className="font-hand mt-1.5 w-full text-center text-sm text-[#4A3B35] outline-none"
-                        />
-                      ) : (
-                        activeEntry.photoCaption && (
-                          <div className="font-hand mt-1.5 text-center text-sm text-[#4A3B35]">
-                            {activeEntry.photoCaption}
-                          </div>
-                        )
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-4 text-right text-[10px] font-semibold text-[var(--ink-muted)]">
                   {safeIdx * 2 + 2}
                 </div>
               </div>
+
+              {/* Draggable Polaroid Photo (free placement across both pages) */}
+              {activeEntry.photoDataUrl && (() => {
+                const pos = getPhotoPos();
+                const curX = dragPreview?.target === 'photo' ? dragPreview.x : pos.x;
+                const curY = dragPreview?.target === 'photo' ? dragPreview.y : pos.y;
+                const isSel = selectedTarget === 'photo' && !drawOpen;
+                return (
+                  <div
+                    onPointerDown={(e) => handleItemPointerDown(e, 'photo', pos.x, pos.y)}
+                    onPointerMove={handleItemPointerMove}
+                    onPointerUp={handleItemPointerUp}
+                    onPointerCancel={handleItemPointerUp}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!drawOpen) setSelectedTarget('photo');
+                    }}
+                    style={{
+                      left: `${curX}%`,
+                      top: `${curY}%`,
+                      transform: `translate(-50%, -50%) rotate(${pos.rotation ?? -2}deg) scale(${pos.scale ?? 1})`,
+                      touchAction: drawOpen ? 'auto' : 'none',
+                    }}
+                    className={`absolute w-40 select-none rounded-sm border bg-white p-2 pb-2.5 shadow-md transition-shadow sm:w-44 ${
+                      drawOpen
+                        ? 'pointer-events-none z-10'
+                        : 'z-20 cursor-grab active:cursor-grabbing'
+                    } ${
+                      isSel
+                        ? 'border-dashed border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/40'
+                        : 'border-[var(--border-paper)]'
+                    }`}
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-paper)]">
+                      <img
+                        src={activeEntry.photoDataUrl}
+                        alt={activeEntry.photoCaption || 'Journal memory'}
+                        draggable={false}
+                        className="pointer-events-none h-full w-full object-cover"
+                      />
+                      <span
+                        className="pointer-events-none absolute top-1 left-1 inline-flex items-center gap-0.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[9px] font-bold text-white"
+                        title={isId ? 'Geser foto' : 'Drag photo'}
+                      >
+                        <Move className="h-2.5 w-2.5" />
+                      </span>
+                    </div>
+                    {editMode ? (
+                      <input
+                        type="text"
+                        value={activeEntry.photoCaption ?? ''}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => updateActive({ photoCaption: e.target.value })}
+                        placeholder={isId ? 'Keterangan foto...' : 'Photo caption...'}
+                        className="font-hand mt-1.5 w-full bg-transparent text-center text-sm text-[#4A3B35] outline-none"
+                      />
+                    ) : (
+                      activeEntry.photoCaption && (
+                        <div className="font-hand mt-1.5 text-center text-sm text-[#4A3B35]">
+                          {activeEntry.photoCaption}
+                        </div>
+                      )
+                    )}
+
+                    {isSel && (
+                      <div
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute -top-9 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 shadow-md"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => updatePhotoPos({ rotation: (pos.rotation ?? -2) - 8 })}
+                          title={isId ? 'Putar kiri' : 'Rotate left'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updatePhotoPos({ rotation: (pos.rotation ?? -2) + 8 })}
+                          title={isId ? 'Putar kanan' : 'Rotate right'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <RotateCw className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updatePhotoPos({ scale: Math.max(0.65, Number(((pos.scale ?? 1) - 0.12).toFixed(2))) })}
+                          title={isId ? 'Perkecil' : 'Smaller'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <ZoomOut className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updatePhotoPos({ scale: Math.min(1.5, Number(((pos.scale ?? 1) + 0.12).toFixed(2))) })}
+                          title={isId ? 'Perbesar' : 'Larger'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <ZoomIn className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateActive({ photoDataUrl: undefined, photoCaption: '', photoPosition: undefined });
+                            setSelectedTarget(null);
+                          }}
+                          title={isId ? 'Hapus foto' : 'Delete photo'}
+                          className="rounded-full p-1 text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Draggable Stamps & Stickers */}
+              {(activeEntry.decorItems ?? []).map((item) => {
+                const curX = dragPreview?.target === item.id ? dragPreview.x : item.x;
+                const curY = dragPreview?.target === item.id ? dragPreview.y : item.y;
+                const isSel = selectedTarget === item.id && !drawOpen;
+                const stampDef = item.kind === 'stamp' ? BOOK_STAMPS.find((s) => s.id === item.itemId) : null;
+                const stickerDef = item.kind === 'sticker' ? BUILTIN_STICKERS.find((s) => s.id === item.itemId) : null;
+                if (!stampDef && !stickerDef) return null;
+
+                return (
+                  <div
+                    key={item.id}
+                    onPointerDown={(e) => handleItemPointerDown(e, item.id, item.x, item.y)}
+                    onPointerMove={handleItemPointerMove}
+                    onPointerUp={handleItemPointerUp}
+                    onPointerCancel={handleItemPointerUp}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!drawOpen) setSelectedTarget(item.id);
+                    }}
+                    style={{
+                      left: `${curX}%`,
+                      top: `${curY}%`,
+                      transform: `translate(-50%, -50%) rotate(${item.rotation ?? 0}deg) scale(${item.scale ?? 1})`,
+                      touchAction: drawOpen ? 'auto' : 'none',
+                      color: item.tint ?? '#5C4033',
+                    }}
+                    className={`absolute select-none bg-transparent ${
+                      drawOpen ? 'pointer-events-none z-10' : 'z-20 cursor-grab active:cursor-grabbing'
+                    } ${isSel ? 'rounded-xl ring-2 ring-dashed ring-[var(--accent-primary)]/70' : ''}`}
+                  >
+                    <div
+                      className={`pointer-events-none ${item.kind === 'stamp' ? 'h-20 w-20 opacity-85' : 'h-20 w-20'}`}
+                      dangerouslySetInnerHTML={{ __html: stampDef ? stampDef.svg : stickerDef!.svg }}
+                    />
+                    {isSel && (
+                      <div
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute -top-9 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 shadow-md"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => updateDecorItem(item.id, { rotation: (item.rotation ?? 0) - 15 })}
+                          title={isId ? 'Putar kiri' : 'Rotate left'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateDecorItem(item.id, { rotation: (item.rotation ?? 0) + 15 })}
+                          title={isId ? 'Putar kanan' : 'Rotate right'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <RotateCw className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDecorItem(item.id, { scale: Math.max(0.6, Number(((item.scale ?? 1) - 0.15).toFixed(2))) })
+                          }
+                          title={isId ? 'Perkecil' : 'Smaller'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <ZoomOut className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDecorItem(item.id, { scale: Math.min(1.8, Number(((item.scale ?? 1) + 0.15).toFixed(2))) })
+                          }
+                          title={isId ? 'Perbesar' : 'Larger'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <ZoomIn className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => duplicateDecorItem(item)}
+                          title={isId ? 'Duplikat' : 'Duplicate'}
+                          className="rounded-full p-1 text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                        >
+                          <Copy className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteDecorItem(item.id)}
+                          title={isId ? 'Hapus' : 'Delete'}
+                          className="rounded-full p-1 text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -830,6 +1155,122 @@ export const BookJournalPage: React.FC = () => {
             </div>
           )}
 
+          {/* Stamp & Stiker Drawer */}
+          {decorOpen && (
+            <div className="paper-card mx-auto max-w-2xl space-y-3 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDecorTab('stamp')}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      decorTab === 'stamp'
+                        ? 'bg-[var(--accent-primary)] text-white shadow-sm'
+                        : 'bg-[var(--bg-soft)] text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <Stamp className="h-3.5 w-3.5" />
+                    <span>{isId ? 'Stamp (Cap)' : 'Stamps'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDecorTab('sticker')}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      decorTab === 'sticker'
+                        ? 'bg-[var(--accent-primary)] text-white shadow-sm'
+                        : 'bg-[var(--bg-soft)] text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <Sticker className="h-3.5 w-3.5" />
+                    <span>{isId ? 'Stiker' : 'Stickers'}</span>
+                  </button>
+                </div>
+
+                <span className="text-[11px] text-[var(--ink-secondary)]">
+                  {isId ? 'Ketuk untuk tempel, lalu geser di buku' : 'Tap to place, then drag on page'}
+                </span>
+              </div>
+
+              {decorTab === 'stamp' ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                      {isId ? 'Warna Tinta:' : 'Ink Color:'}
+                    </span>
+                    {STAMP_INK_COLORS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setStampColor(c.hex)}
+                        title={isId ? c.labelId : c.labelEn}
+                        className={`h-6 w-6 rounded-full border-2 transition ${
+                          stampColor === c.hex ? 'scale-110 border-[var(--accent-primary)] shadow-sm' : 'border-white/80'
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-2 sm:grid-cols-5">
+                    {BOOK_STAMPS.map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => addDecorItem('stamp', st.id, stampColor)}
+                        className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)]/70 p-2 transition hover:border-[var(--accent-primary)] hover:bg-[var(--bg-soft)]"
+                      >
+                        <div
+                          className="h-11 w-11"
+                          style={{ color: stampColor }}
+                          dangerouslySetInnerHTML={{ __html: st.svg }}
+                        />
+                        <span className="truncate text-[10px] font-semibold text-[var(--ink-secondary)]">
+                          {isId ? st.labelId : st.labelEn}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <div className="flex gap-1.5 overflow-x-auto pb-1">
+                    {['All', 'Cute', 'Cozy', 'Floral', 'Food & Drinks', 'Kawaii', 'Washi Tape'].map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setStickerCat(cat)}
+                        className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                          stickerCat === cat
+                            ? 'bg-[var(--accent-primary)] text-white'
+                            : 'bg-[var(--bg-soft)] text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        {cat === 'All' ? (isId ? 'Semua' : 'All') : cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid max-h-48 grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6">
+                    {BUILTIN_STICKERS.filter((s) => stickerCat === 'All' || s.category === stickerCat).map((stk) => (
+                      <button
+                        key={stk.id}
+                        type="button"
+                        onClick={() => addDecorItem('sticker', stk.id)}
+                        title={stk.name}
+                        className="flex flex-col items-center gap-1 rounded-xl border border-transparent bg-[var(--bg-paper)]/50 p-1.5 transition hover:border-[var(--accent-primary)] hover:bg-[var(--bg-soft)]"
+                      >
+                        <div className="h-12 w-12" dangerouslySetInnerHTML={{ __html: stk.svg }} />
+                        <span className="w-full truncate text-center text-[10px] text-[var(--ink-secondary)]">
+                          {stk.name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Bottom Book Toolbar */}
           <div className="paper-card mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-2 px-3 py-2.5">
             <button
@@ -860,6 +1301,7 @@ export const BookJournalPage: React.FC = () => {
                 setHighlightOpen((o) => !o);
                 setStyleOpen(false);
                 setDrawOpen(false);
+                setDecorOpen(false);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                 highlightOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
@@ -875,6 +1317,7 @@ export const BookJournalPage: React.FC = () => {
                 setDrawOpen((o) => !o);
                 setHighlightOpen(false);
                 setStyleOpen(false);
+                setDecorOpen(false);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                 drawOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
@@ -887,9 +1330,26 @@ export const BookJournalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setDecorOpen((o) => !o);
+                setHighlightOpen(false);
+                setStyleOpen(false);
+                setDrawOpen(false);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
+                decorOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
+              }`}
+            >
+              <Stamp className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span>{isId ? 'Stamp & Stiker' : 'Stamp & Sticker'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 setStyleOpen((o) => !o);
                 setHighlightOpen(false);
                 setDrawOpen(false);
+                setDecorOpen(false);
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                 styleOpen ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]'
