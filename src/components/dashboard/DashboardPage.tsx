@@ -967,9 +967,19 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Personalized Greeting Banner */}
-      <div className="paper-card flex flex-col justify-between gap-4 bg-gradient-to-r from-[var(--bg-paper)] via-[var(--bg-soft)]/60 to-[var(--bg-soft-alt)]/70 p-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3.5">
-          <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)] p-2 shadow-2xs shrink-0">
+      <div className="paper-card relative flex flex-col justify-between gap-4 overflow-hidden bg-gradient-to-r from-[var(--bg-paper)] via-[var(--bg-soft)]/60 to-[var(--bg-soft-alt)]/70 p-5 sm:flex-row sm:items-center">
+        {user.showDoodles !== false && (
+          <>
+            <TimeOfDayScene
+              period={getDayPeriod(now.getHours())}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)]/90 via-[var(--bg-card)]/65 to-transparent" />
+          </>
+        )}
+
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/95 p-2 shadow-2xs shrink-0">
             {user.theme === 'minimal-mono' ||
             user.theme === 'burgundy-rose' ||
             user.theme === 'cloud-blue' ? (
@@ -989,7 +999,7 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
           <div>
-            <h1 className="font-hand text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+            <h1 className="font-hand pr-1.5 text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
               {getDayPeriodLabel(getDayPeriod(now.getHours()), language === 'id')},{' '}
               {user.displayName || 'Friend'}!
             </h1>
@@ -1001,17 +1011,11 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 self-start sm:self-center">
-          {user.showDoodles !== false && (
-            <TimeOfDayScene
-              period={getDayPeriod(now.getHours())}
-              className="h-14 w-24 shrink-0 rounded-2xl shadow-2xs sm:h-16 sm:w-28"
-            />
-          )}
+        <div className="relative z-10 flex flex-wrap items-center gap-2 self-start sm:self-center">
           <button
             type="button"
             onClick={() => setCustomizeOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs transition hover:bg-[var(--bg-soft)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)]/95 px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] shadow-2xs backdrop-blur-xs transition hover:bg-[var(--bg-soft)]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>{t('dashboard.personalize')}</span>
