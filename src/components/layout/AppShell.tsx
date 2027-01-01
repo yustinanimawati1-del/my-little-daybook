@@ -93,60 +93,61 @@ interface TilePalette {
   border: string;
   iconBg: string;
   iconColor: string;
+  iconStroke: string;
 }
 
 const THEME_TILE_PALETTES: Record<ThemeId, TilePalette[]> = {
   'pastel-kawaii': [
-    { bg: '#FFEAF0', border: '#F6C2D0', iconBg: '#FFD5E2', iconColor: '#C94B72' },
-    { bg: '#FFF3D6', border: '#F3D69B', iconBg: '#FFE7B3', iconColor: '#B57B1C' },
-    { bg: '#E6F5EC', border: '#B9DEC7', iconBg: '#CEEBD9', iconColor: '#3B7D56' },
-    { bg: '#E5F2FC', border: '#BBD9F2', iconBg: '#CFE6FA', iconColor: '#3B6F9C' },
-    { bg: '#F2ECFA', border: '#D4C5EE', iconBg: '#E4D8F8', iconColor: '#6D4FA3' },
+    { bg: '#FFEAF0', border: '#F6C2D0', iconBg: '#FFD5E2', iconColor: '#F47B9C', iconStroke: '#5C3A45' },
+    { bg: '#FFF3D6', border: '#F3D69B', iconBg: '#FFE7B3', iconColor: '#F5B942', iconStroke: '#5C4524' },
+    { bg: '#E6F5EC', border: '#B9DEC7', iconBg: '#CEEBD9', iconColor: '#66B583', iconStroke: '#2D4F3A' },
+    { bg: '#E5F2FC', border: '#BBD9F2', iconBg: '#CFE6FA', iconColor: '#66A7DB', iconStroke: '#2B4A66' },
+    { bg: '#F2ECFA', border: '#D4C5EE', iconBg: '#E4D8F8', iconColor: '#9C7CD8', iconStroke: '#453563' },
   ],
   'sakura-garden': [
-    { bg: '#FFE9F0', border: '#F5BED0', iconBg: '#FFD4E2', iconColor: '#C84C77' },
-    { bg: '#FFF4E8', border: '#F2D2B6', iconBg: '#FFE5CC', iconColor: '#B56B45' },
-    { bg: '#F9E6F5', border: '#E4BEDD', iconBg: '#F2CEF0', iconColor: '#9C4B8B' },
-    { bg: '#E9F6EE', border: '#BDE0CA', iconBg: '#D4ECDD', iconColor: '#3E7E58' },
+    { bg: '#FFE9F0', border: '#F5BED0', iconBg: '#FFD4E2', iconColor: '#F27CA4', iconStroke: '#5D3646' },
+    { bg: '#FFF4E8', border: '#F2D2B6', iconBg: '#FFE5CC', iconColor: '#EE9B6B', iconStroke: '#5C3D2C' },
+    { bg: '#F9E6F5', border: '#E4BEDD', iconBg: '#F2CEF0', iconColor: '#D67CC7', iconStroke: '#573152' },
+    { bg: '#E9F6EE', border: '#BDE0CA', iconBg: '#D4ECDD', iconColor: '#68B486', iconStroke: '#2F4F3C' },
   ],
   'matcha-days': [
-    { bg: '#E6F4E8', border: '#B8DBBE', iconBg: '#CEE8D2', iconColor: '#3A7348' },
-    { bg: '#FBF3DF', border: '#EAD4A2', iconBg: '#F6E6BE', iconColor: '#9B7526' },
-    { bg: '#E3F3EE', border: '#B6DCD0', iconBg: '#CBE8DF', iconColor: '#2F7563' },
-    { bg: '#FCECE4', border: '#F0C7B5', iconBg: '#FAD8C8', iconColor: '#AE5B3B' },
+    { bg: '#E6F4E8', border: '#B8DBBE', iconBg: '#CEE8D2', iconColor: '#64AD75', iconStroke: '#2B4A33' },
+    { bg: '#FBF3DF', border: '#EAD4A2', iconBg: '#F6E6BE', iconColor: '#E5B24C', iconStroke: '#544320' },
+    { bg: '#E3F3EE', border: '#B6DCD0', iconBg: '#CBE8DF', iconColor: '#58AE98', iconStroke: '#264C42' },
+    { bg: '#FCECE4', border: '#F0C7B5', iconBg: '#FAD8C8', iconColor: '#E58B69', iconStroke: '#593629' },
   ],
   'creamy-cafe': [
-    { bg: '#FAECD9', border: '#E6C8A5', iconBg: '#F4DCB9', iconColor: '#8C5828' },
-    { bg: '#FCE8EE', border: '#F2C1CF', iconBg: '#F8D2DD', iconColor: '#B54E6E' },
-    { bg: '#FDF4DC', border: '#ECD7A1', iconBg: '#F8E8BC', iconColor: '#9E7422' },
-    { bg: '#EAEFE8', border: '#C4D4BF', iconBg: '#D7E4D3', iconColor: '#486D43' },
+    { bg: '#FAECD9', border: '#E6C8A5', iconBg: '#F4DCB9', iconColor: '#D49257', iconStroke: '#543921' },
+    { bg: '#FCE8EE', border: '#F2C1CF', iconBg: '#F8D2DD', iconColor: '#E87D9C', iconStroke: '#593340' },
+    { bg: '#FDF4DC', border: '#ECD7A1', iconBg: '#F8E8BC', iconColor: '#E4B24A', iconStroke: '#57441F' },
+    { bg: '#EAEFE8', border: '#C4D4BF', iconBg: '#D7E4D3', iconColor: '#78A670', iconStroke: '#31472E' },
   ],
   'burgundy-rose': [
-    { bg: '#FCE8EE', border: '#EAC2CD', iconBg: '#F7D2DD', iconColor: '#7B1E3A' },
-    { bg: '#F9ECEF', border: '#E5BCC8', iconBg: '#F2D7DF', iconColor: '#8E304C' },
-    { bg: '#FDF2F4', border: '#ECCAD3', iconBg: '#F7DCE3', iconColor: '#9B3D58' },
-    { bg: '#F5E6EC', border: '#DFB9C9', iconBg: '#ECD2DD', iconColor: '#6D213B' },
+    { bg: '#FCE8EE', border: '#EAC2CD', iconBg: '#F7D2DD', iconColor: '#C95477', iconStroke: '#4A1F2A' },
+    { bg: '#F9ECEF', border: '#E5BCC8', iconBg: '#F2D7DF', iconColor: '#D6708E', iconStroke: '#4A1F2A' },
+    { bg: '#FDF2F4', border: '#ECCAD3', iconBg: '#F7DCE3', iconColor: '#E07A96', iconStroke: '#4A1F2A' },
+    { bg: '#F5E6EC', border: '#DFB9C9', iconBg: '#ECD2DD', iconColor: '#AD486E', iconStroke: '#4A1F2A' },
   ],
   'cloud-blue': [
-    { bg: '#E6F2FC', border: '#BDD9F0', iconBg: '#D0E6FA', iconColor: '#366D99' },
-    { bg: '#EAEFFC', border: '#C3D0F2', iconBg: '#D6E0FA', iconColor: '#445C9E' },
-    { bg: '#E6F6F5', border: '#B9E2DF', iconBg: '#CEECEA', iconColor: '#2F7A75' },
-    { bg: '#FDF5DF', border: '#EBDAAB', iconBg: '#F9EBC3', iconColor: '#997423' },
+    { bg: '#E6F2FC', border: '#BDD9F0', iconBg: '#D0E6FA', iconColor: '#66A6DC', iconStroke: '#264159' },
+    { bg: '#EAEFFC', border: '#C3D0F2', iconBg: '#D6E0FA', iconColor: '#778EE0', iconStroke: '#28335C' },
+    { bg: '#E6F6F5', border: '#B9E2DF', iconBg: '#CEECEA', iconColor: '#5DB5AE', iconStroke: '#234A47' },
+    { bg: '#FDF5DF', border: '#EBDAAB', iconBg: '#F9EBC3', iconColor: '#E4B64D', iconStroke: '#54431D' },
   ],
   'minimal-mono': [
-    { bg: '#F7F7F5', border: '#E3E3E0', iconBg: '#ECECE9', iconColor: '#37352F' },
-    { bg: '#F3F3F1', border: '#DFDFDC', iconBg: '#E7E7E4', iconColor: '#37352F' },
+    { bg: '#F7F7F5', border: '#E3E3E0', iconBg: '#ECECE9', iconColor: '#CFCFC9', iconStroke: '#37352F' },
+    { bg: '#F3F3F1', border: '#DFDFDC', iconBg: '#E7E7E4', iconColor: '#BFBFB9', iconStroke: '#37352F' },
   ],
 };
 
 function getTilePalette(theme: ThemeId | undefined, idx: number, darkMode?: boolean): TilePalette {
   if (darkMode) {
-    const darkColors = [
-      { bg: 'rgba(244, 182, 194, 0.14)', border: 'rgba(244, 182, 194, 0.35)', iconBg: 'rgba(244, 182, 194, 0.24)', iconColor: '#F7B7C8' },
-      { bg: 'rgba(251, 230, 162, 0.13)', border: 'rgba(251, 230, 162, 0.32)', iconBg: 'rgba(251, 230, 162, 0.22)', iconColor: '#FBE6A2' },
-      { bg: 'rgba(183, 223, 200, 0.13)', border: 'rgba(183, 223, 200, 0.32)', iconBg: 'rgba(183, 223, 200, 0.22)', iconColor: '#B7DFC8' },
-      { bg: 'rgba(207, 231, 248, 0.13)', border: 'rgba(207, 231, 248, 0.32)', iconBg: 'rgba(207, 231, 248, 0.22)', iconColor: '#CFE7F8' },
-      { bg: 'rgba(220, 212, 245, 0.14)', border: 'rgba(220, 212, 245, 0.34)', iconBg: 'rgba(220, 212, 245, 0.24)', iconColor: '#DCD4F5' },
+    const darkColors: TilePalette[] = [
+      { bg: 'rgba(244, 182, 194, 0.14)', border: 'rgba(244, 182, 194, 0.35)', iconBg: 'rgba(244, 182, 194, 0.24)', iconColor: '#F48CA8', iconStroke: '#FFF5F7' },
+      { bg: 'rgba(251, 230, 162, 0.13)', border: 'rgba(251, 230, 162, 0.32)', iconBg: 'rgba(251, 230, 162, 0.22)', iconColor: '#F5CB64', iconStroke: '#FFFBEB' },
+      { bg: 'rgba(183, 223, 200, 0.13)', border: 'rgba(183, 223, 200, 0.32)', iconBg: 'rgba(183, 223, 200, 0.22)', iconColor: '#76C798', iconStroke: '#F0FDF4' },
+      { bg: 'rgba(207, 231, 248, 0.13)', border: 'rgba(207, 231, 248, 0.32)', iconBg: 'rgba(207, 231, 248, 0.22)', iconColor: '#7ABCEB', iconStroke: '#F0F9FF' },
+      { bg: 'rgba(220, 212, 245, 0.14)', border: 'rgba(220, 212, 245, 0.34)', iconBg: 'rgba(220, 212, 245, 0.24)', iconColor: '#B29CEB', iconStroke: '#F5F3FF' },
     ];
     return darkColors[idx % darkColors.length];
   }
@@ -306,28 +307,38 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {/* Navigation Links (2-column compact grid when expanded) */}
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3" aria-label="Main navigation">
           {sidebarCollapsed ? (
-            <div className="space-y-1">
-              {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && isNavVisible(item.id)).map((item) => {
+            <div className="space-y-1.5">
+              {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && isNavVisible(item.id)).map((item, idx) => {
                 const Icon = item.icon;
                 const active = activeSection === item.id;
                 const label = t(`nav.${item.id}`);
+                const pal = getTilePalette(user?.theme, idx, user?.darkMode);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     title={label}
-                    className={`flex w-full items-center justify-center rounded-xl px-2 py-2 transition-all ${
-                      active
-                        ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)] shadow-xs ring-1 ring-[var(--accent-primary)]/40'
-                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]'
+                    style={{
+                      backgroundColor: pal.bg,
+                      borderColor: active ? 'var(--accent-primary)' : pal.border,
+                    }}
+                    className={`flex w-full items-center justify-center rounded-xl border px-2 py-2 transition-all ${
+                      active ? 'shadow-sm ring-2 ring-[var(--accent-primary)]/45' : 'hover:brightness-98'
                     }`}
                   >
-                    <Icon
-                      className={`h-4.5 w-4.5 shrink-0 ${
-                        active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
-                      }`}
-                    />
+                    <span
+                      className="flex h-6 w-6 items-center justify-center rounded-lg"
+                      style={
+                        {
+                          backgroundColor: pal.iconBg,
+                          '--tile-icon-fill': pal.iconColor,
+                          '--tile-icon-stroke': pal.iconStroke,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <Icon className="kawaii-filled-icon h-4 w-4 shrink-0" />
+                    </span>
                   </button>
                 );
               })}
@@ -361,9 +372,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       >
                         <span
                           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                          style={{ backgroundColor: pal.iconBg, color: pal.iconColor }}
+                          style={
+                            {
+                              backgroundColor: pal.iconBg,
+                              '--tile-icon-fill': pal.iconColor,
+                              '--tile-icon-stroke': pal.iconStroke,
+                            } as React.CSSProperties
+                          }
                         >
-                          <Icon className="h-3.5 w-3.5" />
+                          <Icon className="kawaii-filled-icon h-4 w-4" />
                         </span>
                         <span className="whitespace-normal leading-tight break-words">{label}</span>
                       </button>
@@ -403,9 +420,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       >
                         <span
                           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                          style={{ backgroundColor: pal.iconBg, color: pal.iconColor }}
+                          style={
+                            {
+                              backgroundColor: pal.iconBg,
+                              '--tile-icon-fill': pal.iconColor,
+                              '--tile-icon-stroke': pal.iconStroke,
+                            } as React.CSSProperties
+                          }
                         >
-                          <Icon className="h-3.5 w-3.5" />
+                          <Icon className="kawaii-filled-icon h-4 w-4" />
                         </span>
                         <span className="whitespace-normal leading-tight break-words">{label}</span>
                       </button>
@@ -642,26 +665,34 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         aria-label="Mobile bottom navigation"
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--border-paper)] bg-[var(--bg-paper)]/95 px-2 py-1.5 backdrop-blur-md md:hidden"
       >
-        {MOBILE_PRIMARY.map((id) => {
+        {MOBILE_PRIMARY.map((id, idx) => {
           const item = NAV_ITEMS.find((n) => n.id === id)!;
           const Icon = item.icon;
           const active = activeSection === item.id;
+          const pal = getTilePalette(user?.theme, idx, user?.darkMode);
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
-              className={`flex min-w-[56px] flex-col items-center justify-center rounded-xl px-2 py-1.5 text-[11px] font-bold transition ${
+              className={`flex min-w-[56px] flex-col items-center justify-center rounded-xl px-2 py-1 text-[11px] font-bold transition ${
                 active
                   ? 'bg-[var(--accent-primary-soft)] text-[var(--ink-primary)]'
                   : 'text-[var(--ink-secondary)]'
               }`}
             >
-              <Icon
-                className={`h-5 w-5 ${
-                  active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
-                }`}
-              />
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-lg"
+                style={
+                  {
+                    backgroundColor: pal.iconBg,
+                    '--tile-icon-fill': pal.iconColor,
+                    '--tile-icon-stroke': pal.iconStroke,
+                  } as React.CSSProperties
+                }
+              >
+                <Icon className="kawaii-filled-icon h-4 w-4" />
+              </span>
               <span className="mt-0.5 truncate max-w-[64px]">{t(`nav.${item.id}`)}</span>
             </button>
           );
@@ -726,9 +757,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   >
                     <span
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: pal.iconBg, color: pal.iconColor }}
+                      style={
+                        {
+                          backgroundColor: pal.iconBg,
+                          '--tile-icon-fill': pal.iconColor,
+                          '--tile-icon-stroke': pal.iconStroke,
+                        } as React.CSSProperties
+                      }
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="kawaii-filled-icon h-4 w-4" />
                     </span>
                     <span className="whitespace-normal leading-tight break-words">{t(`nav.${item.id}`)}</span>
                   </button>

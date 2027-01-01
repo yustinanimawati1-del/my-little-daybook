@@ -398,3 +398,12 @@ h1.font-hand,
     opacity: 1;
   }
 }
+
+/* Full-color Kawaii filled menu icons (filled base + crisp outline) */
+.kawaii-filled-icon {
+  fill: var(--tile-icon-fill, currentColor);
+  stroke: var(--tile-icon-stroke, #4a3c39);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
