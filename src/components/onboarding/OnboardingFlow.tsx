@@ -17,7 +17,7 @@ import type {
   MenuVisibilityPrefs,
   ThemeId,
 } from '../../types';
-import { AvatarDoodle, FlowerDoodle } from '../doodles/DoodleIcons';
+import { AvatarDoodle, BearMascot } from '../doodles/DoodleIcons';
 import { ThemePicker } from '../ui/ThemePicker';
 
 const AVATARS: { id: AvatarId; label: string }[] = [
@@ -105,12 +105,11 @@ export const OnboardingFlow: React.FC = () => {
     <div className="stationery-grid-bg flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-xl">
         <div className="mb-5 text-center">
-          <div className="mb-1 flex items-center justify-center gap-2">
-            <FlowerDoodle size={24} />
+          <div className="mb-1 flex items-center justify-center gap-2.5">
+            <BearMascot mood="welcome" size={42} />
             <span className="font-hand text-3xl font-bold text-[var(--ink-primary)]">
               Personalize Your Daybook
             </span>
-            <FlowerDoodle size={24} />
           </div>
           <p className="text-xs text-[var(--ink-secondary)]">
             {isId ? `Langkah ${step} dari 4` : `Step ${step} of 4`}

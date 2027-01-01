@@ -49,6 +49,108 @@ export const BearDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 })
   </svg>
 );
 
+export const BearFocusDoodle: React.FC<DoodleProps> = ({ className = '', size = 44 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Ears */}
+    <circle cx="17" cy="20" r="8" fill="#E9C7A7" stroke={STROKE} strokeWidth="2.4" />
+    <circle cx="17" cy="20" r="4" fill="#F6B7C1" />
+    <circle cx="47" cy="20" r="8" fill="#E9C7A7" stroke={STROKE} strokeWidth="2.4" />
+    <circle cx="47" cy="20" r="4" fill="#F6B7C1" />
+    {/* Tiny focus sprout on top */}
+    <path d="M32 17V11" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+    <path
+      d="M32 12C32 8.5 36.5 7.5 38 10.5C36 12.5 33.5 12.5 32 12Z"
+      fill="#B7DFC8"
+      stroke={STROKE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    {/* Head */}
+    <path
+      d="M14 35C14 23 22 17 32 17C42 17 50 23 50 35C50 47 42 52 32 52C22 52 14 47 14 35Z"
+      fill="#F3D9BE"
+      stroke={STROKE}
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    {/* Muzzle & Cheeks */}
+    <ellipse cx="32" cy="39" rx="8.5" ry="6.5" fill="#FFF7EE" />
+    <ellipse cx="20.5" cy="38" rx="3.2" ry="2" fill="#F7B7C8" opacity="0.8" />
+    <ellipse cx="43.5" cy="38" rx="3.2" ry="2" fill="#F7B7C8" opacity="0.8" />
+    {/* Round glasses */}
+    <circle cx="24" cy="32" r="5.2" fill="#FFFFFF" fillOpacity="0.45" stroke={STROKE} strokeWidth="1.8" />
+    <circle cx="40" cy="32" r="5.2" fill="#FFFFFF" fillOpacity="0.45" stroke={STROKE} strokeWidth="1.8" />
+    <path d="M29.2 32H34.8" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+    {/* Eyes */}
+    <circle cx="24" cy="32" r="1.9" fill={STROKE} />
+    <circle cx="40" cy="32" r="1.9" fill={STROKE} />
+    {/* Nose & Smile */}
+    <ellipse cx="32" cy="36.5" rx="2.4" ry="1.6" fill={STROKE} />
+    <path d="M29 40C30.2 41.8 33.8 41.8 35 40" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+export const BearStudyDoodle: React.FC<DoodleProps> = ({ className = '', size = 44 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Ears */}
+    <circle cx="17" cy="18" r="8" fill="#E9C7A7" stroke={STROKE} strokeWidth="2.4" />
+    <circle cx="17" cy="18" r="4" fill="#F6B7C1" />
+    <circle cx="47" cy="18" r="8" fill="#E9C7A7" stroke={STROKE} strokeWidth="2.4" />
+    <circle cx="47" cy="18" r="4" fill="#F6B7C1" />
+    {/* Head */}
+    <path
+      d="M14 33C14 21 22 15 32 15C42 15 50 21 50 33C50 45 42 50 32 50C22 50 14 45 14 33Z"
+      fill="#F3D9BE"
+      stroke={STROKE}
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    {/* Muzzle & Cheeks */}
+    <ellipse cx="32" cy="37" rx="8.5" ry="6" fill="#FFF7EE" />
+    <ellipse cx="20.5" cy="36" rx="3.2" ry="2" fill="#F7B7C8" opacity="0.8" />
+    <ellipse cx="43.5" cy="36" rx="3.2" ry="2" fill="#F7B7C8" opacity="0.8" />
+    {/* Eyes */}
+    <circle cx="24" cy="30" r="2" fill={STROKE} />
+    <circle cx="40" cy="30" r="2" fill={STROKE} />
+    {/* Nose & Smile */}
+    <ellipse cx="32" cy="34.5" rx="2.4" ry="1.6" fill={STROKE} />
+    <path d="M29 38C30.2 39.8 33.8 39.8 35 38" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+    {/* Tiny open notebook below */}
+    <path
+      d="M18 47C23 44.5 28 45 32 48C36 45 41 44.5 46 47V57C41 54.5 36 55 32 58C28 55 23 54.5 18 57V47Z"
+      fill="#FFFDF9"
+      stroke={STROKE}
+      strokeWidth="2.1"
+      strokeLinejoin="round"
+    />
+    <path d="M32 48V58" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const BearMascot: React.FC<DoodleProps & { mood?: 'welcome' | 'focus' | 'study' }> = ({
+  mood = 'welcome',
+  className = '',
+  size = 44,
+}) => {
+  if (mood === 'focus') return <BearFocusDoodle className={className} size={size} />;
+  if (mood === 'study') return <BearStudyDoodle className={className} size={size} />;
+  return <BearDoodle className={className} size={size} />;
+};
+
 export const RabbitDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 }) => (
   <svg
     width={size}

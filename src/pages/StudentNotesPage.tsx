@@ -26,6 +26,7 @@ import type {
   StudentTimetableEntry,
 } from '../types';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { BearMascot } from '../components/doodles/DoodleIcons';
 import { StudentNoteEditor } from '../components/student/StudentNoteEditor';
 import { toLocalDateKey } from '../utils/dateUtils';
 
@@ -369,8 +370,12 @@ export const StudentNotesPage: React.FC = () => {
       <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/95 p-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)] text-[var(--accent-primary)]">
-              <GraduationCap className="h-5 w-5" strokeWidth={1.8} />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)] text-[var(--accent-primary)]">
+              {user?.showDoodles !== false ? (
+                <BearMascot mood="study" size={40} />
+              ) : (
+                <GraduationCap className="h-5 w-5" strokeWidth={1.8} />
+              )}
             </div>
             <div>
               <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">

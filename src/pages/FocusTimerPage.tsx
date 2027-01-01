@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Pause, Play, RotateCcw, Sparkles, Timer } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { StationeryCard } from '../components/ui/StationeryCard';
+import { BearMascot } from '../components/doodles/DoodleIcons';
 
 const PRESETS = [15, 25, 45, 60];
 
@@ -68,8 +69,12 @@ export const FocusTimerPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)] text-[var(--accent-primary)]">
-            <Timer className="h-5 w-5" strokeWidth={1.7} />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)] text-[var(--accent-primary)]">
+            {user.showDoodles ? (
+              <BearMascot mood="focus" size={40} />
+            ) : (
+              <Timer className="h-5 w-5" strokeWidth={1.7} />
+            )}
           </div>
           <div>
             <h1 className="font-hand text-3xl font-bold leading-none text-[var(--ink-primary)]">
