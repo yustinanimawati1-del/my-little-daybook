@@ -35,6 +35,7 @@ import {
 } from '../doodles/DoodleIcons';
 import { StationeryCard } from '../ui/StationeryCard';
 import { CustomizeDashboardModal } from './CustomizeDashboardModal';
+import { DailyRitualCard } from './DailyRitualCard';
 
 function formatUserDate(date: Date, format: DateFormat): string {
   const d = String(date.getDate()).padStart(2, '0');
@@ -954,6 +955,9 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Gentle Daily Rituals (Pagi 3 Menit & Reset Malam) */}
+      <DailyRitualCard />
 
       {/* Responsive Widget Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

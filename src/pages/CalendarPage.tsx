@@ -3,6 +3,7 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  Download,
   Edit3,
   Globe,
   ImagePlus,
@@ -28,6 +29,7 @@ import {
   parseLocalDateKey,
   toLocalDateKey,
 } from '../utils/dateUtils';
+import { downloadIcsFile } from '../utils/icsExport';
 import { CloudDoodle, FlowerDoodle, StarDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
 
@@ -327,6 +329,18 @@ export const CalendarPage: React.FC = () => {
               + {t('calendar.newEvent')}
             </span>
           )}
+          <button
+            type="button"
+            disabled={(planner.calendarEvents ?? []).length === 0}
+            onClick={() =>
+              downloadIcsFile('my-little-daybook-schedule.ics', planner.calendarEvents ?? [], 'My Little Daybook')
+            }
+            title={tx('Download all scheduled events (.ics) for phone calendar', 'Unduh semua jadwal penting (.ics) ke kalender HP')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] transition hover:bg-[var(--bg-soft)] disabled:opacity-45"
+          >
+            <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            <span>{tx('Export .ics', 'Unduh .ics')}</span>
+          </button>
           {/* View Tabs */}
           <div className="inline-flex rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-1">
             {(['month', 'week', 'day', 'year'] as CalendarView[]).map((v) => (
@@ -1203,6 +1217,21 @@ export const CalendarPage: React.FC = () => {
                           </span>
                         ) : (
                           <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadIcsFile(
+                                  `${ev.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'event'}.ics`,
+                                  [ev],
+                                  'My Little Daybook',
+                                )
+                              }
+                              aria-label="Download .ics"
+                              title={tx('Save to phone calendar (.ics)', 'Simpan ke kalender HP (.ics)')}
+                              className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--accent-primary)]"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEditEvent(ev)}

@@ -734,6 +734,20 @@ export interface PlannerSnapshot {
   menuVisibility?: MenuVisibilityPrefs;
   // Content Planner (Cozy Creator Studio)
   contentPosts?: ContentPost[];
+  // Daily Rituals (Pagi 3 Menit & Reset Malam)
+  dailyRituals?: Record<string, DailyRitualLog>;
+}
+
+export interface DailyRitualLog {
+  morningWater: boolean;
+  morningPriority: boolean;
+  morningGratitude: boolean;
+  morningNote?: string;
+  eveningDone: boolean;
+  eveningTidy: boolean;
+  eveningMoment: boolean;
+  eveningNote?: string;
+  updatedAt: string;
 }
 
 export type StudentPaperStyle = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell';
