@@ -37,6 +37,7 @@ import {
 import { StationeryCard } from '../ui/StationeryCard';
 import { CustomizeDashboardModal } from './CustomizeDashboardModal';
 import { DailyRitualCard } from './DailyRitualCard';
+import { getDayPeriod, getDayPeriodLabel, TimeOfDayScene } from '../doodles/TimeOfDayScene';
 
 function formatUserDate(date: Date, format: DateFormat): string {
   const d = String(date.getDate()).padStart(2, '0');
@@ -45,13 +46,6 @@ function formatUserDate(date: Date, format: DateFormat): string {
   if (format === 'MM/DD/YYYY') return `${m}/${d}/${y}`;
   if (format === 'YYYY-MM-DD') return `${y}-${m}-${d}`;
   return `${d}/${m}/${y}`;
-}
-
-function getGreetingKey(): 'greeting.morning' | 'greeting.afternoon' | 'greeting.evening' {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'greeting.morning';
-  if (hour < 17) return 'greeting.afternoon';
-  return 'greeting.evening';
 }
 
 export const DashboardPage: React.FC = () => {
@@ -996,7 +990,8 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div>
             <h1 className="font-hand text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
-              {t(getGreetingKey())}, {user.displayName || 'Friend'}!
+              {getDayPeriodLabel(getDayPeriod(now.getHours()), language === 'id')},{' '}
+              {user.displayName || 'Friend'}!
             </h1>
             <p className="mt-0.5 text-xs font-semibold text-[var(--ink-secondary)]">
               {now.toLocaleDateString(locale, { weekday: 'long' })} ·{' '}
@@ -1006,7 +1001,13 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-center">
+          {user.showDoodles !== false && (
+            <TimeOfDayScene
+              period={getDayPeriod(now.getHours())}
+              className="h-14 w-24 shrink-0 rounded-2xl shadow-2xs sm:h-16 sm:w-28"
+            />
+          )}
           <button
             type="button"
             onClick={() => setCustomizeOpen(true)}
