@@ -18,7 +18,17 @@ export type FontSize = 'small' | 'medium' | 'large';
 
 export type CardDensity = 'cozy' | 'compact';
 
-export type AvatarId = 'bear' | 'rabbit' | 'cat' | 'chick' | 'strawberry' | 'teacup';
+export type AvatarId =
+  | 'bear'
+  | 'rabbit'
+  | 'cat'
+  | 'chick'
+  | 'strawberry'
+  | 'teacup'
+  | 'chibi-sakura'
+  | 'chibi-matcha'
+  | 'chibi-bakery'
+  | 'chibi-star';
 
 export type FirstDayOfWeek = 'sunday' | 'monday';
 
@@ -129,6 +139,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   avatar: AvatarId;
+  avatarPhotoDataUrl?: string;
   country: string;
   region: string;
   city?: string;

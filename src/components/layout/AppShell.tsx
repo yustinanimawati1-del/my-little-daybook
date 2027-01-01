@@ -163,7 +163,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--border-dashed)] px-4 py-4">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              {useCleanLucideBrand ? (
+              {user?.avatarPhotoDataUrl ? (
+                <img
+                  src={user.avatarPhotoDataUrl}
+                  alt={user.displayName || 'Profile'}
+                  className="h-9 w-9 shrink-0 rounded-xl border border-[var(--border-paper)] object-cover"
+                />
+              ) : useCleanLucideBrand ? (
                 <BookOpen
                   className={`h-6 w-6 shrink-0 ${
                     isBurgundyRose
@@ -195,7 +201,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           )}
           {sidebarCollapsed && (
             <div className="mx-auto">
-              {useCleanLucideBrand ? (
+              {user?.avatarPhotoDataUrl ? (
+                <img
+                  src={user.avatarPhotoDataUrl}
+                  alt={user.displayName || 'Profile'}
+                  className="h-9 w-9 rounded-xl border border-[var(--border-paper)] object-cover"
+                />
+              ) : useCleanLucideBrand ? (
                 <BookOpen
                   className={`h-6 w-6 ${
                     isBurgundyRose

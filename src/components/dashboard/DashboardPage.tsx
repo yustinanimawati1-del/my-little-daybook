@@ -1,19 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Camera,
   Check,
   Coins,
   Plus,
   SlidersHorizontal,
   Sparkles,
   Sunrise,
+  Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatCurrency } from '../../data/countries';
 import { getQuoteForToday } from '../../data/quotes';
 import { addDays, toLocalDateKey } from '../../utils/dateUtils';
 import type {
+  AvatarId,
   BrainDumpItem,
   BudgetTransaction,
   DailyTask,
@@ -28,6 +33,7 @@ import {
   CloudDoodle,
   FlowerDoodle,
   HeartDoodle,
+  KAWAII_AVATAR_OPTIONS,
   PlantDoodle,
   ShoppingBasketDoodle,
   StarDoodle,
@@ -38,6 +44,34 @@ import { StationeryCard } from '../ui/StationeryCard';
 import { CustomizeDashboardModal } from './CustomizeDashboardModal';
 import { DailyRitualCard } from './DailyRitualCard';
 import { getDayPeriod, getDayPeriodLabel, TimeOfDayScene } from '../doodles/TimeOfDayScene';
+
+async function compressProfilePhoto(file: File, size = 240): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas not supported'));
+          return;
+        }
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
 
 function formatUserDate(date: Date, format: DateFormat): string {
   const d = String(date.getDate()).padStart(2, '0');
@@ -63,9 +97,13 @@ export const DashboardPage: React.FC = () => {
     toggleReminder,
     toggleGrocery,
     updatePlanner,
+    updateProfile,
   } = useApp();
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const [showAllPriorities, setShowAllPriorities] = useState(false);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
@@ -979,10 +1017,26 @@ export const DashboardPage: React.FC = () => {
         )}
 
         <div className="relative z-10 flex items-center gap-3.5">
-          <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/95 p-2 shadow-2xs shrink-0">
-            {user.theme === 'minimal-mono' ||
-            user.theme === 'burgundy-rose' ||
-            user.theme === 'cloud-blue' ? (
+          <button
+            type="button"
+            onClick={() => {
+              setAvatarUploadError(null);
+              setAvatarModalOpen(true);
+            }}
+            title={language === 'id' ? 'Ubah foto profil atau karakter' : 'Change profile photo or character'}
+            aria-label={language === 'id' ? 'Ubah foto profil atau karakter' : 'Change profile photo or character'}
+            className="group relative rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]/95 p-1.5 shadow-2xs shrink-0 transition hover:scale-105 hover:border-[var(--accent-primary)]"
+          >
+            {user.avatarPhotoDataUrl ? (
+              <img
+                src={user.avatarPhotoDataUrl}
+                alt={user.displayName || 'Profile'}
+                className="h-12 w-12 rounded-xl object-cover"
+              />
+            ) : (user.theme === 'minimal-mono' ||
+                user.theme === 'burgundy-rose' ||
+                user.theme === 'cloud-blue') &&
+              !user.avatar.startsWith('chibi-') ? (
               <div
                 className={`flex h-12 w-12 items-center justify-center ${
                   user.theme === 'burgundy-rose'
@@ -997,7 +1051,10 @@ export const DashboardPage: React.FC = () => {
             ) : (
               <AvatarDoodle avatar={user.avatar} size={48} />
             )}
-          </div>
+            <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-paper)] bg-[var(--accent-primary)] text-white shadow-xs transition group-hover:scale-110">
+              <Camera className="h-2.5 w-2.5" />
+            </span>
+          </button>
           <div>
             <h1 className="font-hand pr-1.5 text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
               {getDayPeriodLabel(getDayPeriod(now.getHours()), language === 'id')},{' '}
@@ -1097,6 +1154,129 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <CustomizeDashboardModal open={customizeOpen} onClose={() => setCustomizeOpen(false)} />
+
+      {/* Profile Photo & Kawaii Chibi Character Picker Modal */}
+      {avatarModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setAvatarModalOpen(false)}
+        >
+          <div
+            className="paper-card max-h-[88vh] w-full max-w-md overflow-y-auto p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-hand text-2xl font-bold leading-none text-[var(--ink-primary)]">
+                  {language === 'id' ? 'Foto Profil & Karakter' : 'Profile Photo & Character'}
+                </h2>
+                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                  {language === 'id'
+                    ? 'Unggah fotomu sendiri atau pilih karakter Kawaii chibi.'
+                    : 'Upload your own photo or pick a cute Kawaii chibi character.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAvatarModalOpen(false)}
+                aria-label={language === 'id' ? 'Tutup' : 'Close'}
+                className="rounded-full border border-[var(--border-paper)] p-1.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Current Preview + Upload Photo */}
+            <div className="mb-4 flex flex-wrap items-center gap-3.5 rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-paper)] p-3.5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-card)]">
+                {user.avatarPhotoDataUrl ? (
+                  <img
+                    src={user.avatarPhotoDataUrl}
+                    alt={user.displayName || 'Profile'}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <AvatarDoodle avatar={user.avatar} size={52} />
+                )}
+              </div>
+              <div className="flex flex-1 flex-wrap gap-2">
+                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{language === 'id' ? 'Unggah Foto' : 'Upload Photo'}</span>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setAvatarUploadError(null);
+                      try {
+                        const dataUrl = await compressProfilePhoto(file, 240);
+                        await updateProfile({ avatarPhotoDataUrl: dataUrl });
+                      } catch {
+                        setAvatarUploadError(
+                          language === 'id'
+                            ? 'Gagal memproses foto. Pilih gambar lain.'
+                            : 'Could not process image. Please try another.',
+                        );
+                      } finally {
+                        if (avatarInputRef.current) avatarInputRef.current.value = '';
+                      }
+                    }}
+                  />
+                </label>
+
+                {user.avatarPhotoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => void updateProfile({ avatarPhotoDataUrl: undefined })}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>{language === 'id' ? 'Hapus Foto' : 'Remove Photo'}</span>
+                  </button>
+                )}
+              </div>
+              {avatarUploadError && (
+                <p className="w-full text-xs font-semibold text-rose-600">{avatarUploadError}</p>
+              )}
+            </div>
+
+            {/* Kawaii Chibi & Stationery Characters */}
+            <div>
+              <div className="mb-2 text-xs font-bold text-[var(--ink-secondary)]">
+                {language === 'id' ? 'Pilih Karakter Kawaii Chibi' : 'Choose Kawaii Chibi Character'}
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {KAWAII_AVATAR_OPTIONS.map((item) => {
+                  const isSelected = !user.avatarPhotoDataUrl && user.avatar === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        void updateProfile({ avatar: item.id as AvatarId, avatarPhotoDataUrl: undefined });
+                      }}
+                      className={`flex flex-col items-center gap-1 rounded-2xl border p-2 text-center transition ${
+                        isSelected
+                          ? 'border-[var(--accent-primary)] bg-[var(--bg-soft)] ring-2 ring-[var(--accent-primary)]/30'
+                          : 'border-[var(--border-paper)] bg-[var(--bg-paper)] hover:bg-[var(--bg-soft)]/60'
+                      }`}
+                    >
+                      <AvatarDoodle avatar={item.id} size={42} />
+                      <span className="w-full truncate text-[10px] font-bold text-[var(--ink-primary)]">
+                        {language === 'id' ? item.labelId : item.labelEn}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

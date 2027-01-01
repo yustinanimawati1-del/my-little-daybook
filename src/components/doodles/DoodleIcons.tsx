@@ -479,12 +479,118 @@ export const CloudDoodle: React.FC<DoodleProps> = ({ className = '', size = 32 }
   </svg>
 );
 
+export const ChibiSakuraDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Hair back */}
+    <path d="M14 34C14 19 21 12 32 12C43 12 50 19 50 34V47C50 50 47 52 44 52H20C17 52 14 50 14 47V34Z" fill="#F9C5D5" stroke={STROKE} strokeWidth="2.3" strokeLinejoin="round" />
+    {/* Face */}
+    <circle cx="32" cy="34" r="14.5" fill="#FFF2E8" stroke={STROKE} strokeWidth="2.2" />
+    {/* Bangs */}
+    <path d="M18 30C21 22 27 20 32 20C37 20 43 22 46 30C42 26 37 25 32 27C27 25 22 26 18 30Z" fill="#F9C5D5" stroke={STROKE} strokeWidth="2" strokeLinejoin="round" />
+    {/* Sakura hairpin */}
+    <circle cx="43" cy="21" r="4" fill="#F48FB1" stroke={STROKE} strokeWidth="1.7" />
+    <circle cx="43" cy="21" r="1.4" fill="#FFF59D" />
+    {/* Eyes & Blush */}
+    <circle cx="26.5" cy="35" r="2.2" fill={STROKE} />
+    <circle cx="37.5" cy="35" r="2.2" fill={STROKE} />
+    <circle cx="25.8" cy="34.2" r="0.8" fill="#FFFFFF" />
+    <circle cx="36.8" cy="34.2" r="0.8" fill="#FFFFFF" />
+    <ellipse cx="22.5" cy="39" rx="3" ry="1.8" fill="#F7A8B8" opacity="0.85" />
+    <ellipse cx="41.5" cy="39" rx="3" ry="1.8" fill="#F7A8B8" opacity="0.85" />
+    {/* Smile */}
+    <path d="M29.5 40.5C31 42 33 42 34.5 40.5" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+  </svg>
+);
+
+export const ChibiMatchaDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Hair buns */}
+    <circle cx="17" cy="20" r="6.5" fill="#7D9B76" stroke={STROKE} strokeWidth="2.2" />
+    <circle cx="47" cy="20" r="6.5" fill="#7D9B76" stroke={STROKE} strokeWidth="2.2" />
+    {/* Head */}
+    <circle cx="32" cy="35" r="15" fill="#FFF3E6" stroke={STROKE} strokeWidth="2.3" />
+    {/* Hair & bangs */}
+    <path d="M17 31C18 20 24 16 32 16C40 16 46 20 47 31C42 26 37 25 32 27C27 25 22 26 17 31Z" fill="#8EAD86" stroke={STROKE} strokeWidth="2.1" strokeLinejoin="round" />
+    {/* Eyes & Blush */}
+    <circle cx="26.5" cy="35.5" r="2.2" fill={STROKE} />
+    <circle cx="37.5" cy="35.5" r="2.2" fill={STROKE} />
+    <circle cx="25.8" cy="34.7" r="0.8" fill="#FFFFFF" />
+    <circle cx="36.8" cy="34.7" r="0.8" fill="#FFFFFF" />
+    <ellipse cx="22.5" cy="39.5" rx="3" ry="1.8" fill="#F7B7C8" opacity="0.85" />
+    <ellipse cx="41.5" cy="39.5" rx="3" ry="1.8" fill="#F7B7C8" opacity="0.85" />
+    {/* Smile */}
+    <path d="M29.5 41C31 42.5 33 42.5 34.5 41" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+  </svg>
+);
+
+export const ChibiBakeryDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Beret hat */}
+    <path d="M17 24C17 15 24 12 32 12C40 12 47 15 47 24H17Z" fill="#E6C29F" stroke={STROKE} strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M32 12V8.5" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+    {/* Hair */}
+    <path d="M16 34C16 25 22 21 32 21C42 21 48 25 48 34V47C48 49.5 45.5 51 43 51H21C18.5 51 16 49.5 16 47V34Z" fill="#A47551" stroke={STROKE} strokeWidth="2.2" />
+    {/* Face */}
+    <circle cx="32" cy="36" r="13.5" fill="#FFF3E6" stroke={STROKE} strokeWidth="2.2" />
+    {/* Bangs */}
+    <path d="M19 32C22 26 27 25 32 27C37 25 42 26 45 32C42 24 37 22 32 22C27 22 22 24 19 32Z" fill="#A47551" stroke={STROKE} strokeWidth="1.8" />
+    {/* Eyes & Blush */}
+    <circle cx="26.5" cy="36.5" r="2.1" fill={STROKE} />
+    <circle cx="37.5" cy="36.5" r="2.1" fill={STROKE} />
+    <ellipse cx="22.5" cy="40" rx="2.8" ry="1.7" fill="#F7B7C8" opacity="0.85" />
+    <ellipse cx="41.5" cy="40" rx="2.8" ry="1.7" fill="#F7B7C8" opacity="0.85" />
+    <path d="M29.8 41.5C31 43 33 43 34.2 41.5" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const ChibiStarDoodle: React.FC<DoodleProps> = ({ className = '', size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Hair */}
+    <path d="M16 33C16 20 23 14 32 14C41 14 48 20 48 33V46C48 49 45.5 51 43 51H21C18.5 51 16 49 16 46V33Z" fill="#C7B8EA" stroke={STROKE} strokeWidth="2.2" />
+    {/* Face */}
+    <circle cx="32" cy="35" r="14" fill="#FFF3E6" stroke={STROKE} strokeWidth="2.2" />
+    {/* Bangs */}
+    <path d="M19 30C22 23 27 21 32 21C37 21 42 23 45 30C41 26 36.5 25 32 27C27.5 25 23 26 19 30Z" fill="#C7B8EA" stroke={STROKE} strokeWidth="1.9" />
+    {/* Star clip */}
+    <path d="M22 18L23.5 21L26.8 21.5L24.4 23.8L25 27L22 25.4L19 27L19.6 23.8L17.2 21.5L20.5 21L22 18Z" fill="#FDE293" stroke={STROKE} strokeWidth="1.5" strokeLinejoin="round" />
+    {/* Eyes & Blush */}
+    <circle cx="26.5" cy="35.5" r="2.1" fill={STROKE} />
+    <circle cx="37.5" cy="35.5" r="2.1" fill={STROKE} />
+    <circle cx="25.9" cy="34.7" r="0.8" fill="#FFFFFF" />
+    <circle cx="36.9" cy="34.7" r="0.8" fill="#FFFFFF" />
+    <ellipse cx="22.5" cy="39.5" rx="2.8" ry="1.7" fill="#F7B7C8" opacity="0.85" />
+    <ellipse cx="41.5" cy="39.5" rx="2.8" ry="1.7" fill="#F7B7C8" opacity="0.85" />
+    <path d="M29.8 41C31 42.3 33 42.3 34.2 41" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const KAWAII_AVATAR_OPTIONS: { id: AvatarId; labelId: string; labelEn: string }[] = [
+  { id: 'chibi-sakura', labelId: 'Chibi Sakura', labelEn: 'Sakura Chibi' },
+  { id: 'chibi-matcha', labelId: 'Chibi Matcha', labelEn: 'Matcha Chibi' },
+  { id: 'chibi-bakery', labelId: 'Chibi Bakery', labelEn: 'Bakery Chibi' },
+  { id: 'chibi-star', labelId: 'Chibi Bintang', labelEn: 'Starry Chibi' },
+  { id: 'bear', labelId: 'Honey Bear', labelEn: 'Honey Bear' },
+  { id: 'rabbit', labelId: 'Mochi Bunny', labelEn: 'Mochi Bunny' },
+  { id: 'cat', labelId: 'Milk Cat', labelEn: 'Milk Cat' },
+  { id: 'chick', labelId: 'Butter Chick', labelEn: 'Butter Chick' },
+  { id: 'strawberry', labelId: 'Berry', labelEn: 'Berry' },
+  { id: 'teacup', labelId: 'Teh Hangat', labelEn: 'Warm Tea' },
+];
+
 export const AvatarDoodle: React.FC<{ avatar: AvatarId; size?: number; className?: string }> = ({
   avatar,
   size = 40,
   className = '',
 }) => {
   switch (avatar) {
+    case 'chibi-sakura':
+      return <ChibiSakuraDoodle size={size} className={className} />;
+    case 'chibi-matcha':
+      return <ChibiMatchaDoodle size={size} className={className} />;
+    case 'chibi-bakery':
+      return <ChibiBakeryDoodle size={size} className={className} />;
+    case 'chibi-star':
+      return <ChibiStarDoodle size={size} className={className} />;
     case 'bear':
       return <BearDoodle size={size} className={className} />;
     case 'rabbit':
