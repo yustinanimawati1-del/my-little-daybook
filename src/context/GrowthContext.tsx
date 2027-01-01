@@ -28,6 +28,7 @@ export interface GrowthToast {
 interface GrowthContextValue {
   garden: GrowthGardenState;
   isLoaded: boolean;
+  restPausedDays: number;
   toasts: GrowthToast[];
   dismissToast: (id: string) => void;
   bloomCelebration: { plantName: string; speciesId: PlantSpeciesId } | null;
@@ -62,6 +63,7 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     createInitialGrowthGardenState(todayKey),
   );
   const [isLoaded, setIsLoaded] = useState(false);
+  const [restPausedDays, setRestPausedDays] = useState(0);
   const [toasts, setToasts] = useState<GrowthToast[]>([]);
   const [bloomCelebration, setBloomCelebration] = useState<{
     plantName: string;
@@ -148,9 +150,13 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const currDate = new Date(todayKey + 'T12:00:00');
         const diffDays = Math.round((currDate.getTime() - prevDate.getTime()) / 86400000);
         if (diffDays >= 2) {
+          setRestPausedDays(diffDays);
           pushToast({
             kind: 'welcome',
-            message: 'Welcome back! Your garden is happy to see you.',
+            message:
+              user?.language === 'id'
+                ? 'Istirahat itu juga bagian dari tumbuh. Tamanmu senang menyambutmu kembali!'
+                : 'Rest is also part of growing. Your garden is happy to see you!',
           });
         }
       }
@@ -636,6 +642,7 @@ export const GrowthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         garden,
         isLoaded,
+        restPausedDays,
         toasts,
         dismissToast,
         bloomCelebration,

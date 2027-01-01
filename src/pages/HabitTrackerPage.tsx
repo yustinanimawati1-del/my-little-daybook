@@ -6,6 +6,7 @@ import type { HabitFrequency, HabitItem } from '../types';
 import {
   addDays,
   calculateHabitStreak,
+  getGentleHabitStreak,
   parseLocalDateKey,
   toLocalDateKey,
 } from '../utils/dateUtils';
@@ -263,7 +264,7 @@ export const HabitTrackerPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {filteredHabits.map((habit) => {
-            const streak = calculateHabitStreak(habit.completedDates, todayKey);
+            const gentle = getGentleHabitStreak(habit.completedDates, todayKey);
             return (
               <StationeryCard key={habit.id} washi washiColor={habit.color}>
                 <div className="flex items-start justify-between gap-2">
@@ -282,8 +283,22 @@ export const HabitTrackerPage: React.FC = () => {
                               ? tx('Weekly', 'Mingguan')
                               : tx('Monthly', 'Bulanan')}
                       </span>
-                      <span className="rounded-full bg-[var(--bg-soft-alt)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-primary)]">
-                        {streak} {tx('d gentle streak', 'hari beruntun')}
+                      <span
+                        className="rounded-full bg-[var(--bg-soft-alt)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-primary)]"
+                        title={
+                          gentle.isPaused
+                            ? tx(
+                                'Rest is also part of growing.',
+                                'Istirahat itu juga bagian dari tumbuh.',
+                              )
+                            : undefined
+                        }
+                      >
+                        {gentle.isPaused
+                          ? `${gentle.streak} ${tx('d paused · rest is growth', 'hari dijeda · istirahat itu juga bagian dari tumbuh')}`
+                          : gentle.streak === 0
+                            ? tx('Ready to start gently', 'Siap dimulai pelan')
+                            : `${gentle.streak} ${tx('d gentle streak', 'hari beruntun')}`}
                       </span>
                     </div>
                     <h2 className="font-round mt-1.5 text-base font-bold text-[var(--ink-primary)]">

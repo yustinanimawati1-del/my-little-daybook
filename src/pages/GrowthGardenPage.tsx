@@ -46,6 +46,7 @@ export const GrowthGardenPage: React.FC = () => {
   const { language, t } = useApp();
   const {
     garden,
+    restPausedDays,
     toasts,
     dismissToast,
     bloomCelebration,
@@ -244,16 +245,26 @@ export const GrowthGardenPage: React.FC = () => {
       {/* SUBMENU 1: MY GARDEN */}
       {subTab === 'garden' && (
         <div className="space-y-4">
+          {restPausedDays >= 2 && (
+            <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+              <Sprout className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                {language === 'id'
+                  ? `Kamu beristirahat ${restPausedDays} hari — tanaman dan poinmu hanya dijeda sementara dan tetap aman. Istirahat itu juga bagian dari tumbuh.`
+                  : `You rested for ${restPausedDays} days — your plants and points gently paused and stayed safe. Rest is also part of growing.`}
+              </span>
+            </div>
+          )}
           <GrowthGardenCanvas onOpenPlantModal={() => setPlantModalOpen(true)} />
           <StationeryCard className="bg-[var(--bg-soft)]/55">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
               <span>
                 {language === 'id'
-                  ? 'Tips lembut: Selesaikan tugas (+5 GP), kebiasaan (+10 GP), jurnal harian (+10 GP), atau target (+25–100 GP) untuk menumbuhkan tamanmu.'
-                  : 'Gentle tip: Complete tasks (+5 GP), habits (+10 GP), daily journal (+10 GP), or goals (+25–100 GP) to help your garden grow.'}
+                  ? 'Hari yang terlewat hanya menjeda pertumbuhan — tanaman tidak pernah layu atau reset ke nol.'
+                  : 'Missed days only pause growth — your plants never wither or reset to zero.'}
               </span>
               <span className="font-bold text-[var(--ink-primary)]">
-                {language === 'id' ? 'Setiap langkah kecil berarti.' : 'Every little step helps your garden grow.'}
+                {language === 'id' ? 'Istirahat itu juga bagian dari tumbuh.' : 'Rest is also part of growing.'}
               </span>
             </div>
           </StationeryCard>

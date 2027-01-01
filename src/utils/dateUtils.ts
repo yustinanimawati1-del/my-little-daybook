@@ -56,3 +56,31 @@ export function calculateHabitStreak(completedDates: string[], todayKey: string)
   }
   return streak;
 }
+
+export function getGentleHabitStreak(
+  completedDates: string[],
+  todayKey: string,
+): { streak: number; isPaused: boolean; totalDays: number } {
+  const uniqueSorted = Array.from(new Set(completedDates))
+    .filter((d) => d <= todayKey)
+    .sort();
+  const totalDays = uniqueSorted.length;
+  if (totalDays === 0) {
+    return { streak: 0, isPaused: false, totalDays: 0 };
+  }
+
+  const activeStreak = calculateHabitStreak(uniqueSorted, todayKey);
+  if (activeStreak > 0) {
+    return { streak: activeStreak, isPaused: false, totalDays };
+  }
+
+  // Missed 2+ days: pause at the most recent streak instead of resetting to 0
+  const set = new Set(uniqueSorted);
+  let cursor = uniqueSorted[uniqueSorted.length - 1];
+  let pausedStreak = 0;
+  while (set.has(cursor)) {
+    pausedStreak += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return { streak: pausedStreak, isPaused: true, totalDays };
+}
