@@ -3,12 +3,18 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { COUNTRIES, LANGUAGE_OPTIONS, getCountryByName } from '../../data/countries';
 import { FONT_PAIRINGS } from '../../data/themes';
+import {
+  ALL_MENUS_VISIBLE,
+  CORE_ONLY_MENU_VISIBILITY,
+  OPTIONAL_MENU_ITEMS,
+} from '../../data/menuVisibility';
 import type {
   AppLanguage,
   AvatarId,
   DateFormat,
   FirstDayOfWeek,
   FontPairingId,
+  MenuVisibilityPrefs,
   ThemeId,
 } from '../../types';
 import { AvatarDoodle, FlowerDoodle } from '../doodles/DoodleIcons';
@@ -24,7 +30,7 @@ const AVATARS: { id: AvatarId; label: string }[] = [
 ];
 
 export const OnboardingFlow: React.FC = () => {
-  const { user, updateProfile, setTheme, setFontPairing } = useApp();
+  const { user, updateProfile, updatePlanner, setTheme, setFontPairing } = useApp();
   const [step, setStep] = useState(1);
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
@@ -43,7 +49,11 @@ export const OnboardingFlow: React.FC = () => {
   const [selectedFont, setSelectedFont] = useState<FontPairingId>(
     user?.fontPairing || 'caveat-nunito',
   );
+  const [menuVisibility, setMenuVisibility] = useState<MenuVisibilityPrefs>({
+    ...CORE_ONLY_MENU_VISIBILITY,
+  });
 
+  const isId = language === 'id';
   const countryMeta = getCountryByName(country) ?? COUNTRIES[0];
 
   const handleCountryChange = (newCountryName: string) => {
@@ -70,6 +80,10 @@ export const OnboardingFlow: React.FC = () => {
   };
 
   const handleFinish = async () => {
+    updatePlanner((prev) => ({
+      ...prev,
+      menuVisibility: { ...menuVisibility },
+    }));
     await updateProfile({
       displayName: displayName.trim() || 'Friend',
       avatar,
@@ -98,9 +112,11 @@ export const OnboardingFlow: React.FC = () => {
             </span>
             <FlowerDoodle size={24} />
           </div>
-          <p className="text-xs text-[var(--ink-secondary)]">Step {step} of 3</p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            {isId ? `Langkah ${step} dari 4` : `Step ${step} of 4`}
+          </p>
           <div className="mx-auto mt-2.5 flex max-w-xs gap-2">
-            {[1, 2, 3].map((s) => (
+            {[1, 2, 3, 4].map((s) => (
               <div
                 key={s}
                 className={`h-2 flex-1 rounded-full transition-all ${
@@ -343,6 +359,92 @@ export const OnboardingFlow: React.FC = () => {
             </div>
           )}
 
+          {step === 4 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-round text-lg font-bold text-[var(--ink-primary)]">
+                  {isId ? 'Tampilkan Menu Sesuai Kebutuhan' : 'Show Menus You Need'}
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                  {isId
+                    ? 'Agar tetap rapi, 6 menu inti aktif terlebih dahulu. Kamu bebas menyalakan menu lainnya sekarang atau kapan saja di Pengaturan.'
+                    : 'To keep things tidy, 6 core menus start active. Feel free to turn on any extra menus now or anytime in Settings.'}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--border-paper)] bg-[var(--bg-soft)]/50 p-3">
+                <div className="mb-2 text-[11px] font-bold text-[var(--ink-secondary)]">
+                  {isId ? '6 Menu Inti (Selalu Aktif):' : '6 Core Menus (Always Active):'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(isId
+                    ? ['Beranda', 'Rencana Harian', 'Kalender', 'Catatan', 'Habit Tracker', 'Pengaturan']
+                    : ['Home', 'Daily Planner', 'Calendar', 'Notes', 'Habit Tracker', 'Settings']
+                  ).map((lbl) => (
+                    <span
+                      key={lbl}
+                      className="rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)]"
+                    >
+                      ✓ {lbl}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--ink-secondary)]">
+                  {isId ? 'Menu Tambahan (Opsional):' : 'Optional Menus:'}
+                </span>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMenuVisibility({ ...CORE_ONLY_MENU_VISIBILITY })}
+                    className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+                  >
+                    {isId ? '6 Menu Inti Saja' : '6 Core Only'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMenuVisibility({ ...ALL_MENUS_VISIBLE })}
+                    className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-95"
+                  >
+                    {isId ? 'Nyalakan Semua' : 'Turn All On'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                {OPTIONAL_MENU_ITEMS.map((item) => {
+                  const enabled = menuVisibility[item.key] !== false;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() =>
+                        setMenuVisibility((prev) => ({
+                          ...prev,
+                          [item.key]: !enabled,
+                        }))
+                      }
+                      className="flex min-h-[40px] items-center justify-between gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-left transition hover:bg-[var(--bg-soft)]/60"
+                    >
+                      <span className="text-xs font-bold text-[var(--ink-primary)]">
+                        {isId ? item.idLabel : item.enLabel}
+                      </span>
+                      <span
+                        className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
+                          enabled ? 'bg-[var(--accent-primary)] justify-end' : 'bg-[var(--border-paper)] justify-start'
+                        }`}
+                      >
+                        <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="mt-6 flex items-center justify-between gap-3 border-t border-dashed border-[var(--border-dashed)] pt-4">
             {step > 1 ? (
               <button
@@ -357,7 +459,7 @@ export const OnboardingFlow: React.FC = () => {
               <div />
             )}
 
-            {step < 3 ? (
+            {step < 4 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => s + 1)}

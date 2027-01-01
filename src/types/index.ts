@@ -896,6 +896,19 @@ export interface MenuVisibilityPrefs {
   cycle: boolean;
   travel: boolean;
   visionBrain: boolean;
+  bookjournal?: boolean;
+  chat?: boolean;
+  budget?: boolean;
+  groceries?: boolean;
+  goals?: boolean;
+  mealsRecipes?: boolean;
+  focus?: boolean;
+  reading?: boolean;
+  occasions?: boolean;
+  contentplanner?: boolean;
+  growth?: boolean;
+  reminders?: boolean;
+  trash?: boolean;
 }
 
 export type ContentPlatform =

@@ -3,6 +3,11 @@ import { Check, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { COUNTRIES, LANGUAGE_OPTIONS, getCountryByName } from '../data/countries';
 import { FONT_PAIRINGS } from '../data/themes';
+import {
+  ALL_MENUS_VISIBLE,
+  CORE_ONLY_MENU_VISIBILITY,
+  OPTIONAL_MENU_ITEMS,
+} from '../data/menuVisibility';
 import type { AppLanguage, AvatarId, DateFormat, FirstDayOfWeek, FontSize } from '../types';
 import { AvatarDoodle, FlowerDoodle } from '../components/doodles/DoodleIcons';
 import { StationeryCard } from '../components/ui/StationeryCard';
@@ -482,33 +487,47 @@ export const SettingsPage: React.FC = () => {
 
       {/* Menu Visibility ("Tampilkan Menu Sesuai Kebutuhan") */}
       <StationeryCard>
-        <h2 className="font-round mb-1 text-base font-bold text-[var(--ink-primary)]">
-          {isId ? 'Tampilkan Menu Sesuai Kebutuhan' : 'Show Menus You Need'}
-        </h2>
-        <p className="mb-3 text-xs text-[var(--ink-secondary)]">
-          {isId
-            ? 'Sembunyikan menu opsional agar sidebar tetap rapi. Menu inti (Beranda, Rencana Harian, Kalender, Catatan, Pengaturan) selalu aktif.'
-            : 'Toggle optional menus on or off. Core menus (Home, Daily, Calendar, Notes, Settings) always stay visible.'}
-        </p>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-round mb-1 text-base font-bold text-[var(--ink-primary)]">
+              {isId ? 'Tampilkan Menu Sesuai Kebutuhan' : 'Show Menus You Need'}
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {isId
+                ? '6 menu inti (Beranda, Rencana Harian, Kalender, Catatan, Habit Tracker, Pengaturan) selalu aktif. Nyalakan menu lain sesuai kebutuhanmu.'
+                : '6 core menus (Home, Daily, Calendar, Notes, Habit Tracker, Settings) always stay visible. Toggle other menus anytime.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                updatePlanner((prev) => ({
+                  ...prev,
+                  menuVisibility: { ...CORE_ONLY_MENU_VISIBILITY },
+                }))
+              }
+              className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-[11px] font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+            >
+              {isId ? 'Hanya 6 Menu Inti' : '6 Core Menus Only'}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updatePlanner((prev) => ({
+                  ...prev,
+                  menuVisibility: { ...ALL_MENUS_VISIBLE },
+                }))
+              }
+              className="rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-95"
+            >
+              {isId ? 'Tampilkan Semua' : 'Show All'}
+            </button>
+          </div>
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(
-            [
-              { key: 'studentnotes', idLabel: 'Catatan Belajar (Student Notes)', enLabel: 'Student Notes' },
-              { key: 'kids', idLabel: 'Anak (Kids)', enLabel: 'Kids' },
-              { key: 'business', idLabel: 'Bisnis (Business)', enLabel: 'Business' },
-              { key: 'cycle', idLabel: 'Pelacak Siklus & Kehamilan', enLabel: 'Cycle & Pregnancy Tracker' },
-              { key: 'travel', idLabel: 'Travel Planner', enLabel: 'Travel Planner' },
-              { key: 'visionBrain', idLabel: 'Vision Board & Brain Dump', enLabel: 'Vision Board & Brain Dump' },
-            ] as const
-          ).map((item) => {
-            const vis = planner.menuVisibility ?? {
-              studentnotes: true,
-              kids: true,
-              business: true,
-              cycle: true,
-              travel: true,
-              visionBrain: true,
-            };
+          {OPTIONAL_MENU_ITEMS.map((item) => {
+            const vis = planner.menuVisibility ?? ALL_MENUS_VISIBLE;
             const enabled = vis[item.key] !== false;
             return (
               <button
@@ -516,14 +535,7 @@ export const SettingsPage: React.FC = () => {
                 type="button"
                 onClick={() =>
                   updatePlanner((prev) => {
-                    const cur = prev.menuVisibility ?? {
-                      studentnotes: true,
-                      kids: true,
-                      business: true,
-                      cycle: true,
-                      travel: true,
-                      visionBrain: true,
-                    };
+                    const cur = prev.menuVisibility ?? ALL_MENUS_VISIBLE;
                     return {
                       ...prev,
                       menuVisibility: {

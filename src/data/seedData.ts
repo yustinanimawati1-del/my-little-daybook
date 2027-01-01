@@ -3,6 +3,7 @@ import { addDays, toLocalDateKey } from '../utils/dateUtils';
 import parisCover from '../assets/travel/paris.jpg';
 import kyotoCover from '../assets/travel/kyoto.jpg';
 import { createSampleStudentData } from './studentSampleData';
+import { ALL_MENUS_VISIBLE, CORE_ONLY_MENU_VISIBILITY } from './menuVisibility';
 
 export const DEFAULT_WIDGET_ORDER: DashboardWidgetId[] = [
   'schedule',
@@ -99,14 +100,7 @@ export function createEmptyPlannerSnapshot(): PlannerSnapshot {
       ],
       doctorNotes: '',
     },
-    menuVisibility: {
-      studentnotes: true,
-      kids: true,
-      business: true,
-      cycle: true,
-      travel: true,
-      visionBrain: true,
-    },
+    menuVisibility: { ...CORE_ONLY_MENU_VISIBILITY },
     contentPosts: [],
   };
 }
@@ -1304,14 +1298,7 @@ export function createInitialPlannerSnapshot(): PlannerSnapshot {
       ],
       doctorNotes: 'Tanyakan jadwal USG berikutnya & vitamin zat besi.',
     },
-    menuVisibility: {
-      studentnotes: true,
-      kids: true,
-      business: true,
-      cycle: true,
-      travel: true,
-      visionBrain: true,
-    },
+    menuVisibility: { ...ALL_MENUS_VISIBLE },
     contentPosts: [
       {
         id: 'cp-1',

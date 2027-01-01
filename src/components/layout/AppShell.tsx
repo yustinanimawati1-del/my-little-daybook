@@ -124,6 +124,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (id === 'cycle') return vis.cycle !== false;
     if (id === 'travel') return vis.travel !== false;
     if (id === 'vision' || id === 'braindump') return vis.visionBrain !== false;
+    if (id === 'bookjournal') return vis.bookjournal !== false;
+    if (id === 'chat') return vis.chat !== false;
+    if (id === 'budget') return vis.budget !== false;
+    if (id === 'groceries') return vis.groceries !== false;
+    if (id === 'goals') return vis.goals !== false;
+    if (id === 'meals' || id === 'recipes') return vis.mealsRecipes !== false;
+    if (id === 'focus') return vis.focus !== false;
+    if (id === 'reading') return vis.reading !== false;
+    if (id === 'occasions') return vis.occasions !== false;
+    if (id === 'contentplanner') return vis.contentplanner !== false;
+    if (id === 'growth') return vis.growth !== false;
+    if (id === 'reminders') return vis.reminders !== false;
+    if (id === 'trash') return vis.trash !== false;
     return true;
   };
 
