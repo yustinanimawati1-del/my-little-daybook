@@ -412,13 +412,13 @@ export const DashboardPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleAddPriority} className="mb-3 flex gap-2">
+            <form onSubmit={handleAddPriority} className="mb-3 flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 value={newPriorityText}
                 onChange={(e) => setNewPriorityText(e.target.value)}
                 placeholder={t('dashboard.addPriorityPlaceholder')}
-                className="min-w-0 flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
+                className="min-w-[175px] flex-1 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
               <select
                 value={newPriorityLevel}
@@ -462,7 +462,7 @@ export const DashboardPage: React.FC = () => {
                       {task.completed ? <Check className="h-3 w-3" /> : idx + 1}
                     </span>
                     <span
-                      className={`flex-1 truncate text-xs font-semibold ${
+                      className={`flex-1 line-clamp-2 text-xs font-semibold leading-snug ${
                         task.completed
                           ? 'line-through text-[var(--ink-muted)]'
                           : 'text-[var(--ink-primary)]'

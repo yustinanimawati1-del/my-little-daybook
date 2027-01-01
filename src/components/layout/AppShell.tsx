@@ -156,7 +156,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Desktop / Tablet Collapsible Sidebar */}
       <aside
         className={`hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen border-r border-[var(--border-paper)] bg-[var(--bg-sidebar)] transition-all duration-200 shrink-0 ${
-          sidebarCollapsed ? 'md:w-20' : 'md:w-68'
+          sidebarCollapsed ? 'md:w-20' : 'md:w-76'
         }`}
       >
         {/* Brand Header */}
@@ -281,7 +281,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             active ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
                           }`}
                         />
-                        <span className="truncate">{label}</span>
+                        <span className="whitespace-normal leading-tight break-words">{label}</span>
                       </button>
                     );
                   },
@@ -317,7 +317,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             active ? 'text-[var(--accent-secondary)]' : 'text-[var(--ink-muted)]'
                           }`}
                         />
-                        <span className="truncate">{label}</span>
+                        <span className="whitespace-normal leading-tight break-words">{label}</span>
                       </button>
                     );
                   })}

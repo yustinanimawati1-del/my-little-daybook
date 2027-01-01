@@ -9,7 +9,8 @@ import {
 import type { ReminderItem } from '../../types';
 
 export const ReminderSchedulerBanner: React.FC = () => {
-  const { user, planner, updatePlanner } = useApp();
+  const { user, language, planner, updatePlanner } = useApp();
+  const isId = language === 'id';
   const [activeAlert, setActiveAlert] = useState<ReminderItem | null>(null);
 
   useEffect(() => {
@@ -37,6 +38,13 @@ export const ReminderSchedulerBanner: React.FC = () => {
     const timer = window.setInterval(checkDue, 30_000);
     return () => window.clearInterval(timer);
   }, [user, planner.reminderItems, updatePlanner]);
+
+  // Auto-dismiss toast gently after 8 seconds
+  useEffect(() => {
+    if (!activeAlert) return;
+    const hideTimer = window.setTimeout(() => setActiveAlert(null), 8000);
+    return () => window.clearTimeout(hideTimer);
+  }, [activeAlert]);
 
   if (!activeAlert || !user || user.notificationsEnabled === false) return null;
 
@@ -80,38 +88,40 @@ export const ReminderSchedulerBanner: React.FC = () => {
   };
 
   return (
-    <div className="fixed right-4 bottom-20 z-40 w-[calc(100%-2rem)] max-w-sm md:bottom-5">
-      <div className="paper-card flex items-start gap-3 border-2 border-[var(--accent-primary)] bg-[var(--bg-card)] p-3.5 shadow-lg">
-        <div className="rounded-xl bg-[var(--accent-primary-soft)] p-2 text-[var(--accent-primary)] shrink-0">
-          <Bell className="h-4 w-4" />
+    <div className="fixed right-5 bottom-24 z-40 w-[calc(100%-2.5rem)] max-w-xs md:right-6 md:bottom-6">
+      <div className="paper-card flex items-start gap-2.5 border border-[var(--accent-primary)]/60 bg-[var(--bg-card)]/95 p-3 shadow-md backdrop-blur-xs">
+        <div className="rounded-lg bg-[var(--accent-primary-soft)] p-1.5 text-[var(--accent-primary)] shrink-0">
+          <Bell className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-bold uppercase text-[var(--accent-primary)]">
+          <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent-primary)]">
             {activeAlert.source}
           </div>
-          <div className="text-xs font-bold text-[var(--ink-primary)]">{activeAlert.title}</div>
+          <div className="mt-0.5 text-xs font-bold leading-snug text-[var(--ink-primary)]">
+            {activeAlert.title}
+          </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={handleSnooze}
-              className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-secondary)]"
+              className="rounded-lg border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1 text-[10px] font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]"
             >
-              Snooze {snoozeMinutes}m
+              {isId ? `Tunda ${snoozeMinutes}m` : `Snooze ${snoozeMinutes}m`}
             </button>
             <button
               type="button"
               onClick={handleComplete}
-              className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-[11px] font-bold text-white"
+              className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-[10px] font-bold text-white hover:opacity-95"
             >
-              Mark Done
+              {isId ? 'Selesai' : 'Mark Done'}
             </button>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setActiveAlert(null)}
-          aria-label="Dismiss reminder"
-          className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-soft)]"
+          aria-label={isId ? 'Tutup pengingat' : 'Dismiss reminder'}
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-paper)] bg-[var(--bg-paper)] text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink-primary)]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
