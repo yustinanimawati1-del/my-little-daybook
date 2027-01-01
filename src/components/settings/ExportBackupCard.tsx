@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, FileJson, Upload } from 'lucide-react';
+import { Check, Clock, Download, Lock, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useCreative } from '../../context/CreativeContext';
 import { formatBytes } from '../../services/creativeStorage';
@@ -10,24 +10,43 @@ import {
 } from '../../services/exportService';
 import { StationeryCard } from '../ui/StationeryCard';
 
+const LAST_BACKUP_KEY_PREFIX = 'mld_last_backup_at_';
+
 export const ExportBackupCard: React.FC = () => {
-  const { user, language, planner, restoreBackup, t } = useApp();
+  const { user, language, locale, planner, restoreBackup, t } = useApp();
   const { creative, replaceCreativeData, storageUsage, autosaveError } = useCreative();
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [pendingBackup, setPendingBackup] = useState<DaybookBackupPayload | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => {
+    if (!user) return null;
+    try {
+      return window.localStorage.getItem(`${LAST_BACKUP_KEY_PREFIX}${user.id}`);
+    } catch {
+      return null;
+    }
+  });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!user) return null;
 
+  const isId = language === 'id';
+
   const notify = (msg: string) => {
     setExportStatus(msg);
-    setTimeout(() => setExportStatus(null), 3000);
+    setTimeout(() => setExportStatus(null), 3500);
   };
 
-  const handleJsonExport = () => {
+  const handleSaveDataCopy = () => {
     exportBackupAsJson(user, planner, creative);
-    notify('Full JSON backup downloaded!');
+    const nowIso = new Date().toISOString();
+    setLastBackupAt(nowIso);
+    try {
+      window.localStorage.setItem(`${LAST_BACKUP_KEY_PREFIX}${user.id}`, nowIso);
+    } catch {
+      // ignore storage quota errors
+    }
+    notify(isId ? 'Salinan data berhasil disimpan!' : 'Data copy saved!');
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,7 +64,9 @@ export const ExportBackupCard: React.FC = () => {
       }
       setPendingBackup(result.backup);
     } catch {
-      setRestoreError('Could not read the selected file.');
+      setRestoreError(
+        isId ? 'File yang dipilih tidak dapat dibaca.' : 'Could not read the selected file.',
+      );
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -58,8 +79,18 @@ export const ExportBackupCard: React.FC = () => {
       await replaceCreativeData(pendingBackup.creative);
     }
     setPendingBackup(null);
-    notify('Backup restored successfully!');
+    notify(isId ? 'Salinan data berhasil dipulihkan!' : 'Data copy restored successfully!');
   };
+
+  const formattedLastBackup = lastBackupAt
+    ? new Date(lastBackupAt).toLocaleString(locale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
 
   return (
     <StationeryCard>
@@ -73,10 +104,10 @@ export const ExportBackupCard: React.FC = () => {
           </p>
           {storageUsage.usedBytes > 0 && (
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--ink-muted)]">
-              {language === 'id' ? 'Penyimpanan Lokal Terpakai:' : 'Local Storage Used:'}{' '}
+              {isId ? 'Penyimpanan Lokal Terpakai:' : 'Local Storage Used:'}{' '}
               {formatBytes(storageUsage.usedBytes)}
               {storageUsage.quotaBytes > 0
-                ? ` ${language === 'id' ? 'dari' : 'of'} ${formatBytes(storageUsage.quotaBytes)}`
+                ? ` ${isId ? 'dari' : 'of'} ${formatBytes(storageUsage.quotaBytes)}`
                 : ''}
             </p>
           )}
@@ -91,19 +122,42 @@ export const ExportBackupCard: React.FC = () => {
         )}
       </div>
 
-      {/* JSON Backup */}
-      <div className="flex flex-wrap gap-2">
+      {/* Save Data Copy + Last Backup Date */}
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={handleJsonExport}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]"
+          onClick={handleSaveDataCopy}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-95"
         >
-          <FileJson className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          {t('settings.exportJson')}
+          <Download className="h-3.5 w-3.5" />
+          <span>{t('settings.exportJson')}</span>
         </button>
+
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+          <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          <span>
+            {formattedLastBackup
+              ? isId
+                ? `Backup terakhir: ${formattedLastBackup}`
+                : `Last backup: ${formattedLastBackup}`
+              : isId
+                ? 'Belum pernah menyimpan salinan data'
+                : 'No backup saved yet'}
+          </span>
+        </div>
       </div>
 
-      {/* JSON Restore with Validation & Confirmation */}
+      {/* Account Privacy Reassurance */}
+      <div className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-soft)]/50 px-3 py-2 text-[11px] text-[var(--ink-secondary)]">
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+        <span>
+          {isId
+            ? `Data jurnal Anda tersimpan pribadi hanya untuk akun ${user.email || 'ini'} dan tidak dapat dilihat atau tertukar dengan akun pengguna lain.`
+            : `Your journal data is stored privately for ${user.email || 'this account'} only and cannot be viewed or mixed with other accounts.`}
+        </span>
+      </div>
+
+      {/* Restore with Validation & Confirmation */}
       <div className="mt-4 rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--bg-paper)] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -111,12 +165,12 @@ export const ExportBackupCard: React.FC = () => {
               {t('settings.restoreJson')}
             </div>
             <p className="text-[11px] text-[var(--ink-secondary)]">
-              {language === 'id'
-                ? 'File cadangan divalidasi sebelum data yang ada digantikan.'
-                : 'Backups are validated before any existing data is replaced.'}
+              {isId
+                ? 'File salinan diperiksa terlebih dahulu sebelum menggantikan data yang ada.'
+                : 'Your saved copy is verified before any existing data is replaced.'}
             </p>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
+          <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--bg-soft)]">
             <Upload className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>{t('settings.chooseFile')}</span>
             <input
@@ -137,11 +191,15 @@ export const ExportBackupCard: React.FC = () => {
 
         {pendingBackup && (
           <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-            <div className="font-bold">Confirm Backup Restore</div>
+            <div className="font-bold">
+              {isId ? 'Konfirmasi Pulihkan Salinan Data' : 'Confirm Data Copy Restore'}
+            </div>
             <p className="mt-1">
-              Valid backup exported on{' '}
-              <strong>{new Date(pendingBackup.exportedAt).toLocaleString()}</strong>. Restoring will
-              replace your current planner data and preferences.
+              {isId ? 'Salinan data valid dibuat pada ' : 'Valid data copy saved on '}
+              <strong>{new Date(pendingBackup.exportedAt).toLocaleString(locale)}</strong>.{' '}
+              {isId
+                ? 'Memulihkan akan menggantikan data dan pengaturan jurnal Anda saat ini.'
+                : 'Restoring will replace your current journal data and preferences.'}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button
@@ -149,14 +207,14 @@ export const ExportBackupCard: React.FC = () => {
                 onClick={() => void confirmRestore()}
                 className="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-bold text-white"
               >
-                Confirm Restore
+                {isId ? 'Ya, Pulihkan Data' : 'Confirm Restore'}
               </button>
               <button
                 type="button"
                 onClick={() => setPendingBackup(null)}
                 className="rounded-xl border border-amber-400 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-900"
               >
-                Cancel
+                {isId ? 'Batal' : 'Cancel'}
               </button>
             </div>
           </div>
@@ -165,3 +223,4 @@ export const ExportBackupCard: React.FC = () => {
     </StationeryCard>
   );
 };
+
