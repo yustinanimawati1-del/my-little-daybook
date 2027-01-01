@@ -7,11 +7,12 @@ import {
   Plus,
   SlidersHorizontal,
   Sparkles,
+  Sunrise,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatCurrency } from '../../data/countries';
 import { getQuoteForToday } from '../../data/quotes';
-import { toLocalDateKey } from '../../utils/dateUtils';
+import { addDays, toLocalDateKey } from '../../utils/dateUtils';
 import type {
   BrainDumpItem,
   BudgetTransaction,
@@ -71,6 +72,7 @@ export const DashboardPage: React.FC = () => {
   } = useApp();
 
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [showAllPriorities, setShowAllPriorities] = useState(false);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [newPriorityLevel, setNewPriorityLevel] = useState<PriorityLevel>('medium');
   const [quickAddText, setQuickAddText] = useState('');
@@ -84,6 +86,65 @@ export const DashboardPage: React.FC = () => {
   const showQuickToast = (msg: string) => {
     setQuickToast(msg);
     window.setTimeout(() => setQuickToast(null), 3000);
+  };
+
+  const todayKey = toLocalDateKey(new Date());
+  const tomorrowKey = addDays(todayKey, 1);
+
+  const carryoverTasks = useMemo(
+    () => (planner.dailyTasks ?? []).filter((t) => !t.completed && t.date < todayKey),
+    [planner.dailyTasks, todayKey],
+  );
+
+  const movePriorityToTomorrow = (taskId: string, title: string, priority: PriorityLevel, category: string) => {
+    const normTitle = title.trim().toLowerCase();
+    updatePlanner((prev) => {
+      const existingDaily = (prev.dailyTasks ?? []).find(
+        (d) =>
+          d.id === taskId ||
+          (!d.completed && d.date === todayKey && d.title.trim().toLowerCase() === normTitle),
+      );
+      const nextDailyTasks = existingDaily
+        ? (prev.dailyTasks ?? []).map((d) =>
+            d.id === existingDaily.id ? { ...d, date: tomorrowKey } : d,
+          )
+        : [
+            {
+              id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              title,
+              date: tomorrowKey,
+              priority,
+              category: category || 'General',
+              completed: false,
+              recurrence: 'none' as const,
+            },
+            ...(prev.dailyTasks ?? []),
+          ];
+      return {
+        ...prev,
+        priorities: (prev.priorities ?? []).filter((p) => p.id !== taskId),
+        dailyTasks: nextDailyTasks,
+      };
+    });
+    showQuickToast(
+      language === 'id'
+        ? 'Dipindahkan ke besok — istirahatlah dengan tenang.'
+        : 'Moved to tomorrow — take it easy.',
+    );
+  };
+
+  const moveCarryoverToTomorrow = () => {
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: (prev.dailyTasks ?? []).map((t) =>
+        !t.completed && t.date < todayKey ? { ...t, date: tomorrowKey } : t,
+      ),
+    }));
+    showQuickToast(
+      language === 'id'
+        ? 'Tugas kemarin dipindahkan ke besok dengan tenang.'
+        : 'Yesterday’s tasks gently moved to tomorrow.',
+    );
   };
 
   const parseQuickExpense = (raw: string): { title: string; amount: number } | null => {
@@ -314,19 +375,31 @@ export const DashboardPage: React.FC = () => {
           </StationeryCard>
         );
 
-      case 'priorities':
+      case 'priorities': {
+        const isId = language === 'id';
+        const top3 = planner.priorities.slice(0, 3);
+        const extraPriorities = planner.priorities.slice(3);
+        const displayedPriorities = showAllPriorities ? planner.priorities : top3;
+        const top3Done = top3.filter((p) => p.completed).length;
+
         return (
           <StationeryCard key="priorities" washi washiColor="var(--accent-primary-soft)">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {showDoodles && <StarDoodle size={24} />}
                 <div>
-                  <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
-                    {t('dashboard.priorities')}
-                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="font-round text-base font-bold text-[var(--ink-primary)]">
+                      {isId ? 'Top 3 Hari Ini' : 'Top 3 Today'}
+                    </h2>
+                    <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-primary)]">
+                      {top3Done}/{Math.min(3, planner.priorities.length || 3)}
+                    </span>
+                  </div>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    {planner.priorities.filter((p) => p.completed).length} /{' '}
-                    {planner.priorities.length} {t('dashboard.doneOf')}
+                    {isId
+                      ? 'Fokus 3 hal terpenting dulu — sisanya bisa menyusul pelan.'
+                      : 'Focus on 3 key things first — the rest can wait gently.'}
                   </p>
                 </div>
               </div>
@@ -350,12 +423,12 @@ export const DashboardPage: React.FC = () => {
               <select
                 value={newPriorityLevel}
                 onChange={(e) => setNewPriorityLevel(e.target.value as PriorityLevel)}
-                aria-label={language === 'id' ? 'Tingkat prioritas' : 'Priority level'}
+                aria-label={isId ? 'Tingkat prioritas' : 'Priority level'}
                 className="rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]"
               >
-                <option value="high">{language === 'id' ? 'Tinggi' : 'High'}</option>
-                <option value="medium">{language === 'id' ? 'Sedang' : 'Med'}</option>
-                <option value="low">{language === 'id' ? 'Rendah' : 'Low'}</option>
+                <option value="high">{isId ? 'Utama' : 'Focus'}</option>
+                <option value="medium">{isId ? 'Sedang' : 'Med'}</option>
+                <option value="low">{isId ? 'Santai' : 'Light'}</option>
               </select>
               <button
                 type="submit"
@@ -367,57 +440,111 @@ export const DashboardPage: React.FC = () => {
             </form>
 
             <div className="space-y-2">
-              {planner.priorities.map((task) => (
-                <button
+              {displayedPriorities.map((task, idx) => (
+                <div
                   key={task.id}
-                  type="button"
-                  onClick={() => togglePriority(task.id)}
-                  className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 text-left transition hover:bg-[var(--bg-soft)]"
+                  className="flex items-center gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-paper)] px-3 py-2 transition hover:bg-[var(--bg-soft)]/60"
                 >
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                      task.completed
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                        : 'border-[var(--border-dashed)] bg-white'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => togglePriority(task.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
-                    {task.completed && <Check className="h-3 w-3" />}
-                  </span>
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-extrabold ${
+                        task.completed
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                          : idx < 3
+                            ? 'border-[var(--accent-primary)]/50 bg-[var(--bg-soft)] text-[var(--accent-primary)]'
+                            : 'border-[var(--border-dashed)] bg-white text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {task.completed ? <Check className="h-3 w-3" /> : idx + 1}
+                    </span>
+                    <span
+                      className={`flex-1 truncate text-xs font-semibold ${
+                        task.completed
+                          ? 'line-through text-[var(--ink-muted)]'
+                          : 'text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {task.title}
+                    </span>
+                  </button>
+
+                  {!task.completed && (
+                    <button
+                      type="button"
+                      onClick={() => movePriorityToTomorrow(task.id, task.title, task.priority, task.category)}
+                      title={isId ? 'Pindahkan ke Besok' : 'Move to Tomorrow'}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 text-[10px] font-bold text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                    >
+                      <Sunrise className="h-3 w-3 text-[var(--accent-primary)]" />
+                      <span>{isId ? 'Besok' : 'Tomorrow'}</span>
+                    </button>
+                  )}
+
                   <span
-                    className={`flex-1 text-xs font-semibold ${
-                      task.completed
-                        ? 'line-through text-[var(--ink-muted)]'
-                        : 'text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    {task.title}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       task.priority === 'high'
-                        ? 'bg-rose-100 text-rose-700'
+                        ? 'bg-[var(--bg-soft)] text-[var(--accent-primary)] border border-[var(--border-paper)]'
                         : task.priority === 'medium'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-emerald-100 text-emerald-700'
+                          ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                          : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
                     }`}
                   >
                     {task.priority === 'high'
-                      ? language === 'id'
-                        ? 'Tinggi'
-                        : 'High'
+                      ? isId
+                        ? 'Utama'
+                        : 'Focus'
                       : task.priority === 'medium'
-                        ? language === 'id'
+                        ? isId
                           ? 'Sedang'
-                          : 'Medium'
-                        : language === 'id'
-                          ? 'Rendah'
-                          : 'Low'}
+                          : 'Med'
+                        : isId
+                          ? 'Santai'
+                          : 'Light'}
                   </span>
-                </button>
+                </div>
               ))}
             </div>
+
+            {extraPriorities.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllPriorities((s) => !s)}
+                className="mt-2.5 w-full rounded-xl border border-dashed border-[var(--border-dashed)] py-1.5 text-[11px] font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-soft)]/50"
+              >
+                {showAllPriorities
+                  ? isId
+                    ? 'Tampilkan Top 3 Saja'
+                    : 'Show Top 3 Only'
+                  : isId
+                    ? `Lihat ${extraPriorities.length} tugas lainnya`
+                    : `Show ${extraPriorities.length} more tasks`}
+              </button>
+            )}
+
+            {carryoverTasks.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-paper)] bg-[var(--bg-soft)]/50 px-3 py-2 text-[11px]">
+                <span className="font-semibold text-[var(--ink-secondary)]">
+                  {isId
+                    ? `${carryoverTasks.length} tugas dari hari sebelumnya belum selesai — tidak apa-apa.`
+                    : `${carryoverTasks.length} earlier task(s) still waiting — no rush.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={moveCarryoverToTomorrow}
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-card)] px-2.5 py-1 text-[10px] font-bold text-[var(--accent-primary)] shadow-2xs hover:bg-[var(--bg-paper)]"
+                >
+                  <Sunrise className="h-3 w-3" />
+                  <span>{isId ? 'Pindahkan ke Besok' : 'Move to Tomorrow'}</span>
+                </button>
+              </div>
+            )}
           </StationeryCard>
         );
+      }
 
       case 'calendar':
         return (

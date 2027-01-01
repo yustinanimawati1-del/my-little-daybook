@@ -9,6 +9,7 @@ import {
   Edit3,
   Plus,
   Repeat,
+  Sunrise,
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -256,6 +257,16 @@ export const DailyPlannerPage: React.FC = () => {
     updatePlanner((prev) => ({
       ...prev,
       dailyTasks: (prev.dailyTasks ?? []).filter((t) => t.id !== id),
+    }));
+  };
+
+  const moveTaskToTomorrow = (task: DailyTask) => {
+    const todayStr = toLocalDateKey(new Date());
+    const nextDate = task.date < todayStr ? addDays(todayStr, 1) : addDays(task.date, 1);
+    updatePlanner((prev) => ({
+      ...prev,
+      dailyTasks: (prev.dailyTasks ?? []).map((t) => (t.id === task.id ? { ...t, date: nextDate } : t)),
+      priorities: (prev.priorities ?? []).filter((p) => p.id !== task.id),
     }));
   };
 
@@ -669,19 +680,19 @@ export const DailyPlannerPage: React.FC = () => {
                         {task.title}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           task.priority === 'high'
-                            ? 'bg-rose-100 text-rose-700'
+                            ? 'border border-[var(--border-paper)] bg-[var(--bg-soft)] text-[var(--accent-primary)]'
                             : task.priority === 'medium'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-100 text-emerald-700'
+                              ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
                         }`}
                       >
                         {task.priority === 'high'
-                          ? tx('High', 'Tinggi')
+                          ? tx('Focus', 'Utama')
                           : task.priority === 'medium'
-                            ? tx('Medium', 'Sedang')
-                            : tx('Low', 'Rendah')}
+                            ? tx('Med', 'Sedang')
+                            : tx('Light', 'Santai')}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
@@ -709,6 +720,17 @@ export const DailyPlannerPage: React.FC = () => {
                     )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    {!task.completed && (
+                      <button
+                        type="button"
+                        onClick={() => moveTaskToTomorrow(task)}
+                        title={tx('Move to Tomorrow', 'Pindahkan ke Besok')}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-paper)] bg-[var(--bg-card)] px-2 py-1 text-[10px] font-bold text-[var(--ink-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                      >
+                        <Sunrise className="h-3 w-3 text-[var(--accent-primary)]" />
+                        <span className="hidden sm:inline">{tx('Tomorrow', 'Besok')}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => duplicateTask(task)}
