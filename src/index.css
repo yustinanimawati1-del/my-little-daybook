@@ -128,16 +128,21 @@ h1.font-hand,
 .washi-tape::before {
   content: "";
   position: absolute;
-  top: -8px;
+  top: -9px;
   left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-  width: 68px;
-  height: 16px;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 82px;
+  height: 18px;
   background-color: var(--accent-primary-soft);
-  border-left: 2px dotted rgba(255, 255, 255, 0.7);
-  border-right: 2px dotted rgba(255, 255, 255, 0.7);
-  opacity: 0.92;
-  border-radius: 2px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.55) 0px,
+    rgba(255, 255, 255, 0.55) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+  clip-path: polygon(3% 0%, 97% 0%, 100% 25%, 96% 50%, 100% 75%, 97% 100%, 3% 100%, 0% 75%, 4% 50%, 0% 25%);
+  opacity: 0.94;
   pointer-events: none;
 }
 
